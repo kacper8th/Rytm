@@ -354,6 +354,7 @@ export function ShoppingListScreen() {
                         type="checkbox"
                         className="shopping-check"
                         checked={item.checked}
+                        disabled={action.status === "saving"}
                         aria-label={`Kupione: ${item.name}`}
                         onChange={() => toggle(item)}
                       />

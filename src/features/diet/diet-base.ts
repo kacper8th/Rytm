@@ -44,17 +44,30 @@ export function subscribeDietBase(listener: () => void): () => void {
 
 export const isDietBaseLoaded = () => base !== null;
 
-/** Loads the base from the server; `force` loads it again (after an import). */
+/** Number of the latest load started, and of the latest one put into the base. */
+let startedLoads = 0;
+let appliedLoad = 0;
+
+/**
+ * Loads the base from the server; `force` loads it again (after an import). When loads overlap, a response older than
+ * the one already in the base is ignored, so a slow first load cannot bring back data from before an import.
+ */
 export function loadDietBase(force = false): Promise<void> {
   if (base && !force) return Promise.resolve();
   if (loading && !force) return loading;
-  loading = request("/api/diet-base")
+  const number = ++startedLoads;
+  const current: Promise<void> = request("/api/diet-base")
     .then((response) => response.json() as Promise<DietBase>)
-    .then((loaded) => setBase(loaded, true))
+    .then((loaded) => {
+      if (number < appliedLoad) return;
+      appliedLoad = number;
+      setBase(loaded, true);
+    })
     .finally(() => {
-      loading = null;
+      if (loading === current) loading = null;
     });
-  return loading;
+  loading = current;
+  return current;
 }
 
 /** The loaded base. Only used inside DietBaseGate, so it is always loaded there. */

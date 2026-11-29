@@ -85,5 +85,6 @@ export function downloadFile(fileName: string, content: string, type = "text/csv
   document.body.appendChild(link);
   link.click();
   link.remove();
-  URL.revokeObjectURL(url);
+  // Revoked later: some browsers (e.g. Safari) start the download after click() returns and cancel it without the URL.
+  setTimeout(() => URL.revokeObjectURL(url), 10_000);
 }

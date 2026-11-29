@@ -170,6 +170,7 @@ export function WeekPlanScreen() {
         onPrevious={() => goToWeek(shiftWeek(weekStart, -1))}
         onNext={() => goToWeek(shiftWeek(weekStart, 1))}
         onReset={isCurrentWeek ? undefined : () => goToWeek(currentWeekStart())}
+        disabled={busy}
       />
 
       {action.status === "saving" && <p className="status">Zapisywanie…</p>}
