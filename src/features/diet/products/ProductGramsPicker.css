@@ -1,0 +1,24 @@
+/* Chosen product and its grams (ProductGramsPicker); the search and results use the meals-* classes. */
+
+.product-grams {
+  display: grid;
+  gap: var(--space-3);
+  margin-bottom: var(--space-3);
+}
+
+.product-grams-chosen {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  background: var(--color-surface);
+  border: 1px solid var(--color-accent);
+  border-radius: var(--radius-lg);
+}
+
+.product-grams-field {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}

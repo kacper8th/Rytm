@@ -1,6 +1,6 @@
 /* Manual items reuses the Meals / Week plan / Shopping list classes (meals-*, week-*, shopping-*); only its own parts are here. */
 
-/* add screen */
+/* add screen: "own item" row of the search results, and the own item form (a product with grams: ProductGramsPicker) */
 .manual-own-option {
   border-style: dashed;
 }
@@ -9,17 +9,6 @@
   display: grid;
   gap: var(--space-3);
   margin-bottom: var(--space-3);
-}
-
-.manual-chosen {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-3);
-  padding: var(--space-3) var(--space-4);
-  background: var(--color-surface);
-  border: 1px solid var(--color-accent);
-  border-radius: var(--radius-lg);
 }
 
 .manual-field {

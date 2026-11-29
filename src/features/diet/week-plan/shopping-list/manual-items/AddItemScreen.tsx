@@ -1,6 +1,7 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router";
-import { getProducts, productMatches, type Product } from "../../../products/products";
+import type { Product } from "../../../products/products";
+import { ProductGramsPicker } from "../../../products/ProductGramsPicker";
 import { dateRangeLabel } from "../../../../../shared/dates";
 import { getShoppingList, type ShoppingList } from "../shopping-list";
 import { addOwnItem, addProduct } from "./manual-items";
@@ -8,9 +9,6 @@ import "../../../meals/MealsScreen.css";
 import "../../WeekPlanScreen.css";
 import "../ShoppingList.css";
 import "./ManualItems.css";
-
-/** Search results shown at most — the query narrows them down. */
-const MAX_RESULTS = 30;
 
 type Choice = { kind: "none" } | { kind: "product"; product: Product } | { kind: "own" };
 
@@ -40,11 +38,6 @@ export function AddItemScreen() {
       cancelled = true;
     };
   }, [id]);
-
-  const results = useMemo(
-    () => (query.trim() ? getProducts().filter((p) => productMatches(p, query)).slice(0, MAX_RESULTS) : []),
-    [query],
-  );
 
   const gramsValue = Number(grams.replace(",", "."));
   const canAdd =
@@ -77,64 +70,23 @@ export function AddItemScreen() {
         {list && <p className="meals-count">{dateRangeLabel(list.from, list.to)}</p>}
       </header>
 
-      {choice.kind === "none" && (
-        <>
-          <input
-            type="search"
-            className="meals-search"
-            placeholder="Szukaj produktu…"
-            value={query}
-            autoFocus
-            onChange={(e) => setQuery(e.target.value)}
-          />
-          {query.trim() && (
-            <ul className="meals-list">
-              {results.map((product) => (
-                <li key={product.id} className="meals-item">
-                  <button
-                    type="button"
-                    className="meals-item-summary"
-                    onClick={() => setChoice({ kind: "product", product })}
-                  >
-                    <span className="meals-item-name">{product.name}</span>
-                    <span className="meals-item-macros">
-                      {[product.brand, product.category].filter(Boolean).join(" · ")}
-                    </span>
-                  </button>
-                </li>
-              ))}
-              <li className="meals-item manual-own-option">
-                <button type="button" className="meals-item-summary" onClick={chooseOwn}>
-                  <span className="meals-item-name">Dodaj jako własną pozycję: „{query.trim()}”</span>
-                  <span className="meals-item-macros">poza bazą produktów - trafi do grupy „Inne”</span>
-                </button>
-              </li>
-            </ul>
-          )}
-        </>
-      )}
-
-      {choice.kind === "product" && (
-        <div className="manual-form">
-          <div className="manual-chosen">
-            <span className="meals-item-name">{choice.product.name}</span>
-            <button type="button" className="button" onClick={() => setChoice({ kind: "none" })}>
-              Zmień
-            </button>
-          </div>
-          <label className="manual-field">
-            <span className="meals-sort-label">Ilość (g)</span>
-            <input
-              type="number"
-              inputMode="decimal"
-              min="0"
-              className="meals-sort-select"
-              value={grams}
-              autoFocus
-              onChange={(e) => setGrams(e.target.value)}
-            />
-          </label>
-        </div>
+      {choice.kind !== "own" && (
+        <ProductGramsPicker
+          query={query}
+          onQuery={setQuery}
+          product={choice.kind === "product" ? choice.product : null}
+          onProduct={(product) => setChoice(product ? { kind: "product", product } : { kind: "none" })}
+          grams={grams}
+          onGrams={setGrams}
+          extraResult={
+            <li className="meals-item manual-own-option">
+              <button type="button" className="meals-item-summary" onClick={chooseOwn}>
+                <span className="meals-item-name">Dodaj jako własną pozycję: „{query.trim()}”</span>
+                <span className="meals-item-macros">poza bazą produktów - trafi do grupy „Inne”</span>
+              </button>
+            </li>
+          }
+        />
       )}
 
       {choice.kind === "own" && (
