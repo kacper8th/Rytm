@@ -35,6 +35,7 @@ import {
   type WeekPlanSource,
   type WeekSummary,
 } from "./week-plan";
+import { DietRow } from "../DietRow";
 import "./WeekPlanScreen.css";
 import "../DietList.css";
 
@@ -335,16 +336,12 @@ function WeekDays({ weekStart, plan, openDay, busy, onToggle, onPick, onClear, o
             const isOpen = openDay === day;
             const source = sourceLabel(saved.source);
             return (
-              <li
+              <DietRow
                 key={day}
-                className={"diet-row week-day" + (isToday ? " is-today" : "") + (isOpen ? " is-open" : "")}
-              >
-                <button
-                  type="button"
-                  className="diet-row-summary"
-                  aria-expanded={isOpen}
-                  onClick={() => onToggle(day)}
-                >
+                className={"week-day" + (isToday ? " is-today" : "")}
+                open={isOpen}
+                onToggle={() => onToggle(day)}
+                summary={
                   <PlanCardSummary
                     title={
                       <>
@@ -355,11 +352,11 @@ function WeekDays({ weekStart, plan, openDay, busy, onToggle, onPick, onClear, o
                     totals={itemsTotals(saved.items)}
                     targetKcal={variantOf(saved.source)?.targetKcal}
                   />
-                </button>
-
+                }
+              >
                 {/* phone: details under the card */}
-                {isOpen && <div className="diet-details diet-details-inline">{details(saved)}</div>}
-              </li>
+                {details(saved)}
+              </DietRow>
             );
           })}
         </ul>
@@ -463,13 +460,11 @@ function PlanPicker({ title, current, busy, onPick, onCancel }: PlanPickerProps)
               {variant.plans.map((plan) => {
                 const isOpen = openId === plan.id;
                 return (
-                  <li key={plan.id} className={"diet-row" + (isOpen ? " is-open" : "")}>
-                    <button
-                      type="button"
-                      className="diet-row-summary"
-                      aria-expanded={isOpen}
-                      onClick={() => setOpenId(isOpen ? null : plan.id)}
-                    >
+                  <DietRow
+                    key={plan.id}
+                    open={isOpen}
+                    onToggle={() => setOpenId(isOpen ? null : plan.id)}
+                    summary={
                       <PlanCardSummary
                         title={
                           <>
@@ -480,11 +475,11 @@ function PlanPicker({ title, current, busy, onPick, onCancel }: PlanPickerProps)
                         totals={totals.get(plan.id)!}
                         targetKcal={variant.targetKcal}
                       />
-                    </button>
-
+                    }
+                  >
                     {/* phone: details under the card */}
-                    {isOpen && <div className="diet-details diet-details-inline">{details(plan)}</div>}
-                  </li>
+                    {details(plan)}
+                  </DietRow>
                 );
               })}
             </ul>

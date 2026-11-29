@@ -6,10 +6,10 @@ import { matchesWords } from "../../../shared/text";
 import { exportMeals } from "./meals-export";
 import { downloadFile } from "../../../shared/csv";
 import { toIsoDate } from "../../../shared/dates";
-import { collapseOnClick } from "../../../shared/ui/collapseOnClick";
 import { ExportButton } from "../../../shared/ui/ExportButton";
 import { ImportButton } from "../../../shared/ui/ImportButton";
 import { checkMealsFile } from "./meals-import";
+import { DietRow } from "../DietRow";
 import "./MealsScreen.css";
 import "../DietList.css";
 
@@ -121,41 +121,38 @@ export function MealsScreen() {
             const isOpen = openId === meal.id;
             const totals = baseTotals.get(meal.id)!;
             return (
-              <li key={meal.id} className={"diet-row" + (isOpen ? " is-open" : "")}>
-                <button
-                  type="button"
-                  className="diet-row-summary"
-                  aria-expanded={isOpen}
-                  onClick={() => setOpenId(isOpen ? null : meal.id)}
-                >
-                  <span className="meals-item-main">
-                    <span className="diet-row-name">{meal.name}</span>
-                    <Tags meal={meal} />
-                  </span>
-                  <span className={"diet-row-kcal" + (sort.key === "kcal" ? " is-sorted" : "")}>
-                    {number.format(totals.kcal)}
-                    <span className="diet-unit"> kcal</span>
-                  </span>
-                  <span className="diet-row-macros">
-                    {MACROS_ON_CARD.map((key) => (
-                      <span key={key} className={sort.key === key ? "is-sorted" : undefined}>
-                        {nutrientShort(key)} {number.format(totals[key])} g
-                      </span>
-                    ))}
-                  </span>
-                </button>
-
+              <DietRow
+                key={meal.id}
+                open={isOpen}
+                onToggle={() => setOpenId(isOpen ? null : meal.id)}
+                collapseOnDetailsClick
+                summary={
+                  <>
+                    <span className="meals-item-main">
+                      <span className="diet-row-name">{meal.name}</span>
+                      <Tags meal={meal} />
+                    </span>
+                    <span className={"diet-row-kcal" + (sort.key === "kcal" ? " is-sorted" : "")}>
+                      {number.format(totals.kcal)}
+                      <span className="diet-unit"> kcal</span>
+                    </span>
+                    <span className="diet-row-macros">
+                      {MACROS_ON_CARD.map((key) => (
+                        <span key={key} className={sort.key === key ? "is-sorted" : undefined}>
+                          {nutrientShort(key)} {number.format(totals[key])} g
+                        </span>
+                      ))}
+                    </span>
+                  </>
+                }
+              >
                 {/* phone: details under the card */}
-                {isOpen && (
-                  <div className="diet-details diet-details-inline" onClick={collapseOnClick(() => setOpenId(null))}>
-                    <MealDetails
-                      meal={meal}
-                      steps={steps[meal.id] ?? {}}
-                      onStep={(key, change) => changeStep(meal.id, key, change)}
-                    />
-                  </div>
-                )}
-              </li>
+                <MealDetails
+                  meal={meal}
+                  steps={steps[meal.id] ?? {}}
+                  onStep={(key, change) => changeStep(meal.id, key, change)}
+                />
+              </DietRow>
             );
           })}
         </ul>

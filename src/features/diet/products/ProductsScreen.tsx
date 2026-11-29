@@ -12,10 +12,10 @@ import {
 import { exportProducts } from "./products-export";
 import { downloadFile } from "../../../shared/csv";
 import { toIsoDate } from "../../../shared/dates";
-import { collapseOnClick } from "../../../shared/ui/collapseOnClick";
 import { ExportButton } from "../../../shared/ui/ExportButton";
 import { ImportButton } from "../../../shared/ui/ImportButton";
 import { checkProductsFile } from "./products-import";
+import { DietRow } from "../DietRow";
 import "./ProductsScreen.css";
 import "../DietList.css";
 
@@ -147,58 +147,56 @@ export function ProductsScreen() {
         {products.map((product) => {
           const isOpen = openId === product.id;
           return (
-            <li key={product.id} className={"diet-row" + (isOpen ? " is-open" : "")}>
-              <button
-                type="button"
-                className="diet-row-summary"
-                aria-expanded={isOpen}
-                onClick={() => setOpenId(isOpen ? null : product.id)}
-              >
-                <span className="products-item-main">
-                  <span className="diet-row-name">{product.name}</span>
-                  <span className="products-item-sub">{productSubtitle(product)}</span>
-                </span>
-                <span className="diet-row-kcal">
-                  {number.format(product.nutrients.kcal)}
-                  <span className="diet-unit"> kcal</span>
-                </span>
-                <span className="diet-row-macros">
-                  {MACROS_ON_CARD.map((key) => {
-                    const nutrient = NUTRIENTS.find((n) => n.key === key)!;
-                    return (
-                      <span key={key} className={sort.key === key ? "is-sorted" : undefined}>
-                        {nutrient.short} <Amount value={product.nutrients[key]} unit="g" />
+            <DietRow
+              key={product.id}
+              open={isOpen}
+              onToggle={() => setOpenId(isOpen ? null : product.id)}
+              detailsClassName="products-details"
+              collapseOnDetailsClick
+              summary={
+                <>
+                  <span className="products-item-main">
+                    <span className="diet-row-name">{product.name}</span>
+                    <span className="products-item-sub">{productSubtitle(product)}</span>
+                  </span>
+                  <span className="diet-row-kcal">
+                    {number.format(product.nutrients.kcal)}
+                    <span className="diet-unit"> kcal</span>
+                  </span>
+                  <span className="diet-row-macros">
+                    {MACROS_ON_CARD.map((key) => {
+                      const nutrient = NUTRIENTS.find((n) => n.key === key)!;
+                      return (
+                        <span key={key} className={sort.key === key ? "is-sorted" : undefined}>
+                          {nutrient.short} <Amount value={product.nutrients[key]} unit="g" />
+                        </span>
+                      );
+                    })}
+                    {extraKey && (
+                      <span className="is-sorted">
+                        {nutrientLabel(extraKey)}: <Amount value={product.nutrients[extraKey]} />
                       </span>
-                    );
-                  })}
-                  {extraKey && (
-                    <span className="is-sorted">
-                      {nutrientLabel(extraKey)}: <Amount value={product.nutrients[extraKey]} />
-                    </span>
-                  )}
-                </span>
-              </button>
-
-              {isOpen && (
-                <div className="products-details" onClick={collapseOnClick(() => setOpenId(null))}>
-                  {NUTRIENT_GROUPS.map(({ group, label }) => (
-                    <section key={group} className="products-details-group">
-                      <h2 className="products-details-title">{label}</h2>
-                      <dl className="products-details-list">
-                        {NUTRIENTS.filter((n) => n.group === group).map((n) => (
-                          <div key={n.key} className={sort.key === n.key ? "is-sorted" : undefined}>
-                            <dt>{n.label}</dt>
-                            <dd>
-                              <Amount value={product.nutrients[n.key]} unit={n.unit} />
-                            </dd>
-                          </div>
-                        ))}
-                      </dl>
-                    </section>
-                  ))}
-                </div>
-              )}
-            </li>
+                    )}
+                  </span>
+                </>
+              }
+            >
+              {NUTRIENT_GROUPS.map(({ group, label }) => (
+                <section key={group} className="products-details-group">
+                  <h2 className="products-details-title">{label}</h2>
+                  <dl className="products-details-list">
+                    {NUTRIENTS.filter((n) => n.group === group).map((n) => (
+                      <div key={n.key} className={sort.key === n.key ? "is-sorted" : undefined}>
+                        <dt>{n.label}</dt>
+                        <dd>
+                          <Amount value={product.nutrients[n.key]} unit={n.unit} />
+                        </dd>
+                      </div>
+                    ))}
+                  </dl>
+                </section>
+              ))}
+            </DietRow>
           );
         })}
       </ul>

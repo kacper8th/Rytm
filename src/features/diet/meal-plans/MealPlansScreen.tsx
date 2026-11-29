@@ -24,6 +24,7 @@ import { ExportButton } from "../../../shared/ui/ExportButton";
 import { ImportButton } from "../../../shared/ui/ImportButton";
 import { NameForm } from "../../../shared/ui/NameForm";
 import { checkMealPlansFile } from "./meal-plans-import";
+import { DietRow } from "../DietRow";
 import "./MealPlansScreen.css";
 import "../DietList.css";
 
@@ -222,19 +223,15 @@ export function MealPlansScreen() {
           {variant.plans.map((plan) => {
             const isOpen = openId === plan.id;
             return (
-              <li key={plan.id} className={"diet-row" + (isOpen ? " is-open" : "")}>
-                <button
-                  type="button"
-                  className="diet-row-summary"
-                  aria-expanded={isOpen}
-                  onClick={() => open(isOpen ? null : plan.id)}
-                >
-                  <PlanCardSummary title={plan.name} totals={totals.get(plan.id)!} targetKcal={variant.targetKcal} />
-                </button>
-
+              <DietRow
+                key={plan.id}
+                open={isOpen}
+                onToggle={() => open(isOpen ? null : plan.id)}
+                summary={<PlanCardSummary title={plan.name} totals={totals.get(plan.id)!} targetKcal={variant.targetKcal} />}
+              >
                 {/* phone: details under the card */}
-                {isOpen && <div className="diet-details diet-details-inline">{details(plan)}</div>}
-              </li>
+                {details(plan)}
+              </DietRow>
             );
           })}
         </ul>
