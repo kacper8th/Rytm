@@ -1,43 +1,35 @@
-import type { ComponentType } from "react";
+import { lazy, type ComponentType } from "react";
 import type { RouteObject } from "react-router";
 import { HomeScreen } from "../features/home/HomeScreen";
-import { DietScreen } from "../features/diet/DietScreen";
-import { withDietBase } from "../features/diet/DietBaseGate";
-import { ProductsScreen } from "../features/diet/products/ProductsScreen";
-import { MealsScreen } from "../features/diet/meals/MealsScreen";
-import { MealPlansScreen } from "../features/diet/meal-plans/MealPlansScreen";
-import { WeekPlanScreen } from "../features/diet/week-plan/WeekPlanScreen";
-import { TodayMenuScreen } from "../features/diet/week-plan/today-menu/TodayMenuScreen";
-import { WeekStatisticsScreen } from "../features/diet/week-plan/week-statistics/WeekStatisticsScreen";
-import { ShoppingListsScreen } from "../features/diet/week-plan/shopping-list/ShoppingListsScreen";
-import { NewShoppingListScreen } from "../features/diet/week-plan/shopping-list/NewShoppingListScreen";
-import { ShoppingListScreen } from "../features/diet/week-plan/shopping-list/ShoppingListScreen";
-import { AddItemScreen } from "../features/diet/week-plan/shopping-list/manual-items/AddItemScreen";
-import { PantryScreen } from "../features/diet/pantry/PantryScreen";
-import { AddPantryItemScreen } from "../features/diet/pantry/AddPantryItemScreen";
-import { TrainingScreen } from "../features/training/TrainingScreen";
-import { ExercisesScreen } from "../features/training/exercises/ExercisesScreen";
-import { ProfileScreen } from "../features/training/profile/ProfileScreen";
-import { WeightHistoryScreen } from "../features/training/profile/weight-history/WeightHistoryScreen";
-import { TasksScreen } from "../features/tasks/TasksScreen";
-import { CurrentTasksScreen } from "../features/tasks/current/CurrentTasksScreen";
-import { RecurringTasksScreen } from "../features/tasks/recurring/RecurringTasksScreen";
-import { AddRecurringTaskScreen } from "../features/tasks/recurring/AddRecurringTaskScreen";
-import { EditRecurringTaskScreen } from "../features/tasks/recurring/EditRecurringTaskScreen";
-import { HabitsScreen } from "../features/habits/HabitsScreen";
-import { GoalsScreen } from "../features/habits/goals/GoalsScreen";
-import { GoalsListScreen } from "../features/habits/goals/GoalsListScreen";
-import { AddGoalScreen } from "../features/habits/goals/AddGoalScreen";
-import { EditGoalScreen } from "../features/habits/goals/EditGoalScreen";
-import { LimitsScreen } from "../features/habits/limits/LimitsScreen";
-import { LimitsListScreen } from "../features/habits/limits/LimitsListScreen";
-import { AddLimitScreen } from "../features/habits/limits/AddLimitScreen";
-import { EditLimitScreen } from "../features/habits/limits/EditLimitScreen";
-import { CountersScreen } from "../features/habits/counters/CountersScreen";
-import { AddCounterScreen } from "../features/habits/counters/AddCounterScreen";
-import { EditCounterScreen } from "../features/habits/counters/EditCounterScreen";
-import { StatisticsScreen } from "../features/habits/statistics/StatisticsScreen";
-import { SettingsScreen as HabitSettingsScreen } from "../features/habits/settings/SettingsScreen";
+
+// Screens of each module come from its screens.ts, loaded on the first visit (one chunk per module).
+const diet = () => import("../features/diet/screens");
+const training = () => import("../features/training/screens");
+const tasks = () => import("../features/tasks/screens");
+const habits = () => import("../features/habits/screens");
+
+/** sessionStorage key: set while the page reloads after a failed chunk load, so it reloads only once. */
+const CHUNK_RELOAD_KEY = "rytm-chunk-reload";
+
+/**
+ * A screen exported from a module's screens.ts, loaded on first use (shown through Suspense in App.tsx).
+ * When the module's file cannot be loaded (e.g. a newer version was published meanwhile), the page reloads once;
+ * if that does not help, the router's error screen is shown.
+ */
+function lazyScreen<M extends Record<string, ComponentType>>(load: () => Promise<M>, name: keyof M & string): ComponentType {
+  return lazy(async (): Promise<{ default: ComponentType }> => {
+    try {
+      const screens = await load();
+      sessionStorage.removeItem(CHUNK_RELOAD_KEY);
+      return { default: screens[name] };
+    } catch (error) {
+      if (sessionStorage.getItem(CHUNK_RELOAD_KEY)) throw error;
+      sessionStorage.setItem(CHUNK_RELOAD_KEY, "1");
+      window.location.reload();
+      return new Promise<never>(() => {}); // the page is reloading
+    }
+  });
+}
 
 /**
  * Module registry — the single place where top-level modules are added.
@@ -68,21 +60,21 @@ export const MODULES: AppModule[] = [
     label: "Dieta",
     icon: "🍽️",
     path: "/diet",
-    Screen: withDietBase(DietScreen),
+    Screen: lazyScreen(diet, "DietScreen"),
     inBottomBar: true,
     subRoutes: [
-      { path: "today", Component: withDietBase(TodayMenuScreen) },
-      { path: "products", Component: withDietBase(ProductsScreen) },
-      { path: "meals", Component: withDietBase(MealsScreen) },
-      { path: "meal-plans", Component: withDietBase(MealPlansScreen) },
-      { path: "week-plan", Component: withDietBase(WeekPlanScreen) },
-      { path: "week-plan/statistics", Component: withDietBase(WeekStatisticsScreen) },
-      { path: "shopping-lists", Component: withDietBase(ShoppingListsScreen) },
-      { path: "shopping-lists/new", Component: withDietBase(NewShoppingListScreen) },
-      { path: "shopping-lists/:id", Component: withDietBase(ShoppingListScreen) },
-      { path: "shopping-lists/:id/add", Component: withDietBase(AddItemScreen) },
-      { path: "pantry", Component: withDietBase(PantryScreen) },
-      { path: "pantry/add", Component: withDietBase(AddPantryItemScreen) },
+      { path: "today", Component: lazyScreen(diet, "TodayMenuScreen") },
+      { path: "products", Component: lazyScreen(diet, "ProductsScreen") },
+      { path: "meals", Component: lazyScreen(diet, "MealsScreen") },
+      { path: "meal-plans", Component: lazyScreen(diet, "MealPlansScreen") },
+      { path: "week-plan", Component: lazyScreen(diet, "WeekPlanScreen") },
+      { path: "week-plan/statistics", Component: lazyScreen(diet, "WeekStatisticsScreen") },
+      { path: "shopping-lists", Component: lazyScreen(diet, "ShoppingListsScreen") },
+      { path: "shopping-lists/new", Component: lazyScreen(diet, "NewShoppingListScreen") },
+      { path: "shopping-lists/:id", Component: lazyScreen(diet, "ShoppingListScreen") },
+      { path: "shopping-lists/:id/add", Component: lazyScreen(diet, "AddItemScreen") },
+      { path: "pantry", Component: lazyScreen(diet, "PantryScreen") },
+      { path: "pantry/add", Component: lazyScreen(diet, "AddPantryItemScreen") },
     ],
   },
   {
@@ -90,12 +82,12 @@ export const MODULES: AppModule[] = [
     label: "Trening",
     icon: "🏋️",
     path: "/training",
-    Screen: TrainingScreen,
+    Screen: lazyScreen(training, "TrainingScreen"),
     inBottomBar: true,
     subRoutes: [
-      { path: "profile", Component: ProfileScreen },
-      { path: "profile/weight-history", Component: WeightHistoryScreen },
-      { path: "exercises", Component: ExercisesScreen },
+      { path: "profile", Component: lazyScreen(training, "ProfileScreen") },
+      { path: "profile/weight-history", Component: lazyScreen(training, "WeightHistoryScreen") },
+      { path: "exercises", Component: lazyScreen(training, "ExercisesScreen") },
     ],
   },
   {
@@ -103,13 +95,13 @@ export const MODULES: AppModule[] = [
     label: "Zadania",
     icon: "📋",
     path: "/tasks",
-    Screen: TasksScreen,
+    Screen: lazyScreen(tasks, "TasksScreen"),
     inBottomBar: true,
     subRoutes: [
-      { path: "current", Component: CurrentTasksScreen },
-      { path: "recurring", Component: RecurringTasksScreen },
-      { path: "recurring/add", Component: AddRecurringTaskScreen },
-      { path: "recurring/:id/edit", Component: EditRecurringTaskScreen },
+      { path: "current", Component: lazyScreen(tasks, "CurrentTasksScreen") },
+      { path: "recurring", Component: lazyScreen(tasks, "RecurringTasksScreen") },
+      { path: "recurring/add", Component: lazyScreen(tasks, "AddRecurringTaskScreen") },
+      { path: "recurring/:id/edit", Component: lazyScreen(tasks, "EditRecurringTaskScreen") },
     ],
   },
   {
@@ -117,22 +109,22 @@ export const MODULES: AppModule[] = [
     label: "Nawyki",
     icon: "✔️",
     path: "/habits",
-    Screen: HabitsScreen,
+    Screen: lazyScreen(habits, "HabitsScreen"),
     inBottomBar: false,
     subRoutes: [
-      { path: "goals", Component: GoalsScreen },
-      { path: "goals/list", Component: GoalsListScreen },
-      { path: "goals/add", Component: AddGoalScreen },
-      { path: "goals/:id/edit", Component: EditGoalScreen },
-      { path: "limits", Component: LimitsScreen },
-      { path: "limits/list", Component: LimitsListScreen },
-      { path: "limits/add", Component: AddLimitScreen },
-      { path: "limits/:id/edit", Component: EditLimitScreen },
-      { path: "counters", Component: CountersScreen },
-      { path: "counters/add", Component: AddCounterScreen },
-      { path: "counters/:id/edit", Component: EditCounterScreen },
-      { path: "statistics", Component: StatisticsScreen },
-      { path: "settings", Component: HabitSettingsScreen },
+      { path: "goals", Component: lazyScreen(habits, "GoalsScreen") },
+      { path: "goals/list", Component: lazyScreen(habits, "GoalsListScreen") },
+      { path: "goals/add", Component: lazyScreen(habits, "AddGoalScreen") },
+      { path: "goals/:id/edit", Component: lazyScreen(habits, "EditGoalScreen") },
+      { path: "limits", Component: lazyScreen(habits, "LimitsScreen") },
+      { path: "limits/list", Component: lazyScreen(habits, "LimitsListScreen") },
+      { path: "limits/add", Component: lazyScreen(habits, "AddLimitScreen") },
+      { path: "limits/:id/edit", Component: lazyScreen(habits, "EditLimitScreen") },
+      { path: "counters", Component: lazyScreen(habits, "CountersScreen") },
+      { path: "counters/add", Component: lazyScreen(habits, "AddCounterScreen") },
+      { path: "counters/:id/edit", Component: lazyScreen(habits, "EditCounterScreen") },
+      { path: "statistics", Component: lazyScreen(habits, "StatisticsScreen") },
+      { path: "settings", Component: lazyScreen(habits, "SettingsScreen") },
     ],
   },
 ];

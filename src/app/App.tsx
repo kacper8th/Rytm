@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import { NavLink, Outlet, ScrollRestoration, useLocation } from "react-router";
 import { MODULES, MORE_ITEM } from "./modules";
 import "./App.css";
@@ -57,7 +58,10 @@ export function App() {
       </nav>
 
       <main className="app-content">
-        <Outlet />
+        {/* a module's screens load on its first visit (see modules.ts) */}
+        <Suspense fallback={<p className="screen-empty">Ładowanie…</p>}>
+          <Outlet />
+        </Suspense>
       </main>
 
       <ScrollRestoration />

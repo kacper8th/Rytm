@@ -36,7 +36,7 @@ export function DietBaseGate({ children }: { children: ReactNode }) {
   return <p className="diet-gate">Ładowanie…</p>;
 }
 
-/** A Diet screen shown inside DietBaseGate — used for the routes in src/app/modules.ts. */
+/** A Diet screen shown inside DietBaseGate — used for the screens in screens.ts (the module registry's routes). */
 export function withDietBase(Screen: ComponentType) {
   return function DietBaseScreen() {
     return (
