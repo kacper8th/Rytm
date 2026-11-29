@@ -88,7 +88,7 @@ export function HealthSection({ profile, editMode, busy, run, update }: SectionP
       <h2 className="profile-section-title">Stan zdrowia</h2>
 
       {profile.bodyAreas.length === 0 && (
-        <p className="profile-empty">{editMode ? "Brak obszarów. Dodaj pierwszy poniżej." : "Brak wpisów."}</p>
+        <p className="screen-empty">{editMode ? "Brak obszarów. Dodaj pierwszy poniżej." : "Brak wpisów."}</p>
       )}
 
       {profile.bodyAreas.map((area) => {
@@ -134,7 +134,7 @@ export function HealthSection({ profile, editMode, busy, run, update }: SectionP
               </div>
             )}
 
-            {conditions.length === 0 && !editMode && <p className="profile-empty">Brak wpisów.</p>}
+            {conditions.length === 0 && !editMode && <p className="screen-empty">Brak wpisów.</p>}
 
             {conditions.length > 0 && (
               <ul className="profile-list">

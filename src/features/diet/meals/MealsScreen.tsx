@@ -175,7 +175,7 @@ export function MealsScreen() {
         </aside>
       </div>
 
-      {meals.length === 0 && <p className="diet-empty">Brak dań dla „{query}”.</p>}
+      {meals.length === 0 && <p className="screen-empty">Brak dań dla „{query}”.</p>}
     </div>
   );
 }

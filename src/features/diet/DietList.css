@@ -150,13 +150,6 @@
   display: none;
 }
 
-/* empty list or no data */
-.diet-empty {
-  margin: var(--space-4) 0;
-  text-align: center;
-  color: var(--color-text-muted);
-}
-
 /* buttons above a list */
 .diet-actions {
   margin-bottom: var(--space-3);

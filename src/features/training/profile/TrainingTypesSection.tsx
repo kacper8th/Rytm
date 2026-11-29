@@ -28,7 +28,7 @@ export function TrainingTypesSection({ profile, editMode, busy, run, update }: S
       <h2 className="profile-section-title">Rodzaje treningu</h2>
 
       {profile.trainingTypes.length === 0 ? (
-        <p className="profile-empty">Brak rodzajów treningu.</p>
+        <p className="screen-empty">Brak rodzajów treningu.</p>
       ) : (
         <ul className="profile-list">
           {profile.trainingTypes.map((type) => (

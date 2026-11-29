@@ -91,7 +91,7 @@ export function NewShoppingListScreen() {
               {range.missing > 0 && <span className="shopping-missing"> · pominięte (brak w bazie): {range.missing}</span>}
             </p>
           )}
-          {range && range.plannedDays === 0 && <p className="diet-empty">Brak zaplanowanych dni w tym zakresie.</p>}
+          {range && range.plannedDays === 0 && <p className="screen-empty">Brak zaplanowanych dni w tym zakresie.</p>}
         </>
       )}
 

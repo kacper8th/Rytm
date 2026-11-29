@@ -144,11 +144,11 @@ export function LimitsScreen() {
       )}
 
       {limits && !hasLimits && (
-        <p className="habits-empty">
+        <p className="screen-empty">
           Brak limitów. <Link to="/habits/limits/add">Dodaj limit</Link>.
         </p>
       )}
-      {limits && hasLimits && limits.length === 0 && <p className="habits-empty">Brak limitów na ten dzień.</p>}
+      {limits && hasLimits && limits.length === 0 && <p className="screen-empty">Brak limitów na ten dzień.</p>}
 
       {limits && limits.length > 0 && (
         <ul className="habits-cards">

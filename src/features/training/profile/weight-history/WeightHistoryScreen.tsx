@@ -89,7 +89,7 @@ export function WeightHistoryScreen() {
         </div>
       )}
 
-      {load.status === "loading" && <p className="profile-empty">Ładowanie…</p>}
+      {load.status === "loading" && <p className="screen-empty">Ładowanie…</p>}
 
       {load.status === "error" && (
         <div className="status is-error" role="alert">
@@ -100,7 +100,7 @@ export function WeightHistoryScreen() {
         </div>
       )}
 
-      {load.status === "ready" && months.length === 0 && <p className="profile-empty">Brak pomiarów.</p>}
+      {load.status === "ready" && months.length === 0 && <p className="screen-empty">Brak pomiarów.</p>}
 
       {months.map((m, i) => {
         const expanded = (i === 0) !== toggled.has(m.month);

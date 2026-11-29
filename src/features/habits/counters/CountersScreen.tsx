@@ -94,7 +94,7 @@ export function CountersScreen() {
       )}
 
       {load.status === "ready" && load.counters.length === 0 && (
-        <p className="habits-empty">
+        <p className="screen-empty">
           Brak liczników. <Link to="/habits/counters/add">Dodaj licznik</Link>.
         </p>
       )}

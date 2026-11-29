@@ -39,7 +39,7 @@ export function TodayMenuScreen() {
         <h1 className="screen-title">Dzisiejsze menu</h1>
       </header>
 
-      {load.status === "loading" && <p className="diet-empty">Ładowanie…</p>}
+      {load.status === "loading" && <p className="screen-empty">Ładowanie…</p>}
 
       {load.status === "error" && (
         <div className="status is-error" role="alert">
@@ -55,7 +55,7 @@ export function TodayMenuScreen() {
           <TodayDay title={dayLabel(weekStart, day)} saved={load.saved} />
         ) : (
           <div className="today-menu-empty">
-            <p className="diet-empty">Na dziś nie ma planu.</p>
+            <p className="screen-empty">Na dziś nie ma planu.</p>
             <Link to="/diet/week-plan" className="button">
               Plan tygodnia
             </Link>

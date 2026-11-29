@@ -11,8 +11,7 @@
   margin-top: var(--space-2);
 }
 
-/* empty texts and hints */
-.profile-empty,
+/* hints */
 .profile-hint {
   margin: var(--space-2) 0;
   font-size: var(--font-size-sm);

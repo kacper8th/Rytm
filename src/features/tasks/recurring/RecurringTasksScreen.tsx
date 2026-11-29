@@ -77,7 +77,7 @@ export function RecurringTasksScreen() {
         </div>
       )}
 
-      {load.status === "ready" && load.tasks.length === 0 && <p className="tasks-empty">Brak zadań cyklicznych.</p>}
+      {load.status === "ready" && load.tasks.length === 0 && <p className="screen-empty">Brak zadań cyklicznych.</p>}
 
       {load.status === "ready" && load.tasks.length > 0 && (
         <ul className="tasks-list">

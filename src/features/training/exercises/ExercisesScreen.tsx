@@ -105,7 +105,7 @@ export function ExercisesScreen() {
         </select>
       </div>
 
-      {exercises.length === 0 && <p className="exercises-empty">Brak ćwiczeń.</p>}
+      {exercises.length === 0 && <p className="screen-empty">Brak ćwiczeń.</p>}
 
       <ul className="exercises-list">
         {exercises.map((exercise) => (

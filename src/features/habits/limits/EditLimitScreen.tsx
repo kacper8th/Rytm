@@ -53,7 +53,7 @@ export function EditLimitScreen() {
           </button>
         </div>
       )}
-      {load.status === "missing" && <p className="habits-empty">Nie znaleziono limitu - mógł zostać usunięty.</p>}
+      {load.status === "missing" && <p className="screen-empty">Nie znaleziono limitu - mógł zostać usunięty.</p>}
 
       {load.status === "ready" && (
         <>

@@ -17,11 +17,6 @@
   font: inherit;
 }
 
-.exercises-empty {
-  margin: 0;
-  color: var(--color-text-muted);
-}
-
 .exercises-list {
   display: flex;
   flex-direction: column;

@@ -185,7 +185,7 @@ export function WeekPlanScreen() {
         </div>
       )}
 
-      {load.status === "loading" && <p className="diet-empty">Ładowanie…</p>}
+      {load.status === "loading" && <p className="screen-empty">Ładowanie…</p>}
 
       {load.status === "error" && (
         <div className="status is-error" role="alert">
@@ -428,7 +428,7 @@ function PlanPicker({ title, current, busy, onPick, onCancel }: PlanPickerProps)
       </div>
 
       {!variant ? (
-        <p className="diet-empty">Brak jadłospisów.</p>
+        <p className="screen-empty">Brak jadłospisów.</p>
       ) : (
         <>
           <div className="diet-sort">
@@ -538,7 +538,7 @@ function WeekCopyPicker({ weekStart, busy, onPick, onCancel }: WeekCopyPickerPro
         </button>
       </div>
 
-      {weeks.status === "loading" && <p className="diet-empty">Ładowanie…</p>}
+      {weeks.status === "loading" && <p className="screen-empty">Ładowanie…</p>}
 
       {weeks.status === "error" && (
         <div className="status is-error" role="alert">
@@ -551,7 +551,7 @@ function WeekCopyPicker({ weekStart, busy, onPick, onCancel }: WeekCopyPickerPro
 
       {weeks.status === "ready" &&
         (weeks.weeks.length === 0 ? (
-          <p className="diet-empty">Brak innych zaplanowanych tygodni.</p>
+          <p className="screen-empty">Brak innych zaplanowanych tygodni.</p>
         ) : (
           <ul className="diet-rows week-picker-list">
             {weeks.weeks.map((week) => (

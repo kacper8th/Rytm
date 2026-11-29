@@ -122,7 +122,7 @@ export function PantryScreen() {
         </div>
       )}
 
-      {load.status === "loading" && <p className="diet-empty">Ładowanie…</p>}
+      {load.status === "loading" && <p className="screen-empty">Ładowanie…</p>}
 
       {load.status === "error" && (
         <div className="status is-error" role="alert">
@@ -141,7 +141,7 @@ export function PantryScreen() {
             </Link>
           </div>
 
-          {items.length === 0 && <p className="diet-empty">Magazyn jest pusty.</p>}
+          {items.length === 0 && <p className="screen-empty">Magazyn jest pusty.</p>}
 
           {groups.map((group) => (
             <section key={group.category} className="diet-group">

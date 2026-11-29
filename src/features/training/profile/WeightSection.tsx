@@ -37,7 +37,7 @@ export function WeightSection({ profile, busy, run, update }: SectionProps) {
           </div>
         </dl>
       ) : (
-        <p className="profile-empty">Brak pomiarów.</p>
+        <p className="screen-empty">Brak pomiarów.</p>
       )}
 
       <div className="profile-form is-inline">

@@ -115,7 +115,7 @@ export function HabitList({ kind }: { kind: Kind }) {
         </div>
       )}
 
-      {load.status === "ready" && load.habits.length === 0 && <p className="habits-empty">{texts.empty}</p>}
+      {load.status === "ready" && load.habits.length === 0 && <p className="screen-empty">{texts.empty}</p>}
 
       {load.status === "ready" && load.habits.length > 0 && (
         <ul className="habits-list">

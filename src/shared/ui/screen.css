@@ -38,3 +38,13 @@
   font-size: var(--font-size-sm);
   color: var(--color-text-muted);
 }
+
+/* text in place of an empty list, also loading / not found messages */
+.screen-empty {
+  margin: var(--space-4) 0;
+  color: var(--color-text-muted);
+}
+
+.screen-empty a {
+  color: var(--color-accent);
+}

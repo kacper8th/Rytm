@@ -39,7 +39,7 @@ export function ShoppingListsScreen() {
         </Link>
       </div>
 
-      {load.status === "loading" && <p className="diet-empty">Ładowanie…</p>}
+      {load.status === "loading" && <p className="screen-empty">Ładowanie…</p>}
 
       {load.status === "error" && (
         <div className="status is-error" role="alert">
@@ -52,7 +52,7 @@ export function ShoppingListsScreen() {
 
       {load.status === "ready" &&
         (load.lists.length === 0 ? (
-          <p className="diet-empty">Brak list zakupów.</p>
+          <p className="screen-empty">Brak list zakupów.</p>
         ) : (
           <ul className="diet-rows">
             {load.lists.map((list) => (

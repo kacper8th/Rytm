@@ -247,7 +247,7 @@ export function ProductsScreen() {
         </table>
       </div>
 
-      {products.length === 0 && <p className="products-empty">Brak produktów dla „{query}”.</p>}
+      {products.length === 0 && <p className="screen-empty">Brak produktów dla „{query}”.</p>}
 
       {warnings.length > 0 && (
         <section className="products-warnings">

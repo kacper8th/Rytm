@@ -10,15 +10,6 @@
   cursor: pointer;
 }
 
-/* status and empty texts */
-.habits-empty {
-  color: var(--color-text-muted);
-}
-
-.habits-empty a {
-  color: var(--color-accent);
-}
-
 /* list rows (lists of goals / limits / counters) */
 .habits-list {
   margin: 0;

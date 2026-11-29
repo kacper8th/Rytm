@@ -149,11 +149,11 @@ export function GoalsScreen() {
       )}
 
       {goals && !hasGoals && (
-        <p className="habits-empty">
+        <p className="screen-empty">
           Brak celów. <Link to="/habits/goals/add">Dodaj cel</Link>.
         </p>
       )}
-      {goals && hasGoals && goals.length === 0 && <p className="habits-empty">Brak celów na ten dzień.</p>}
+      {goals && hasGoals && goals.length === 0 && <p className="screen-empty">Brak celów na ten dzień.</p>}
 
       {goals && goals.length > 0 && (
         <ul className="habits-cards">

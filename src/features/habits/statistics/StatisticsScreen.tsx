@@ -136,7 +136,7 @@ export function StatisticsScreen() {
           onReset={weekStart === currentWeek ? undefined : () => setWeek(currentWeek)}
         />
 
-        {rows && rows.length === 0 && <p className="habits-empty">Brak celów i limitów w tym tygodniu.</p>}
+        {rows && rows.length === 0 && <p className="screen-empty">Brak celów i limitów w tym tygodniu.</p>}
         {rows && rows.length > 0 && (
           <ul className="habits-cards">
             {rows.map(({ habit, cells }) => (
@@ -174,7 +174,7 @@ export function StatisticsScreen() {
 
       <section className="habits-section">
         <h2 className="habits-section-title">Liczniki - historia serii</h2>
-        {data && counters.length === 0 && <p className="habits-empty">Brak liczników.</p>}
+        {data && counters.length === 0 && <p className="screen-empty">Brak liczników.</p>}
         {data && counters.length > 0 && (
           <ul className="habits-cards">
             {counters.map((counter) => (

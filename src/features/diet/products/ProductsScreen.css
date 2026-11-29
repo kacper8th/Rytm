@@ -12,12 +12,6 @@
   font-style: italic;
 }
 
-.products-empty {
-  margin: var(--space-4) 0;
-  text-align: center;
-  color: var(--color-text-muted);
-}
-
 .products-warnings {
   margin-top: var(--space-5);
   padding: var(--space-4);

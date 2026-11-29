@@ -251,7 +251,7 @@ export function ShoppingListScreen() {
         </div>
       )}
 
-      {load.status === "loading" && <p className="diet-empty">Ładowanie…</p>}
+      {load.status === "loading" && <p className="screen-empty">Ładowanie…</p>}
 
       {load.status === "error" && (
         <div className="status is-error" role="alert">
@@ -330,7 +330,7 @@ export function ShoppingListScreen() {
           )}
 
           {groups.length === 0 && (
-            <p className="diet-empty">{dayFilter !== null ? "Brak produktów na wybrany dzień." : "Wszystko kupione."}</p>
+            <p className="screen-empty">{dayFilter !== null ? "Brak produktów na wybrany dzień." : "Wszystko kupione."}</p>
           )}
 
           {groups.map((group) => (

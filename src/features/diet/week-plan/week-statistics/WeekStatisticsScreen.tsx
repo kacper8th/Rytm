@@ -47,7 +47,7 @@ export function WeekStatisticsScreen() {
       </header>
       <p className="week-stats-week">{weekLabel(weekStart)}</p>
 
-      {load.status === "loading" && <p className="diet-empty">Ładowanie…</p>}
+      {load.status === "loading" && <p className="screen-empty">Ładowanie…</p>}
 
       {load.status === "error" && (
         <div className="status is-error" role="alert">
@@ -62,7 +62,7 @@ export function WeekStatisticsScreen() {
         (stats ? (
           <Statistics stats={stats} />
         ) : (
-          <p className="diet-empty">Brak zaplanowanych dni w tym tygodniu.</p>
+          <p className="screen-empty">Brak zaplanowanych dni w tym tygodniu.</p>
         ))}
     </div>
   );

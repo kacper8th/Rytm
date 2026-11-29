@@ -143,7 +143,7 @@ export function CurrentTasksScreen() {
       {view && data && (
         <>
           {data.tasks.length === 0 && (
-            <p className="tasks-empty">
+            <p className="screen-empty">
               Brak zadań. <Link to="/tasks/recurring/add">Dodaj zadanie cykliczne</Link>.
             </p>
           )}
@@ -189,7 +189,7 @@ export function CurrentTasksScreen() {
             ),
           )}
 
-          {weekIsEmpty && data.tasks.length > 0 && <p className="tasks-empty">Brak zadań w tym tygodniu.</p>}
+          {weekIsEmpty && data.tasks.length > 0 && <p className="screen-empty">Brak zadań w tym tygodniu.</p>}
 
           {view.doneInWeek.length > 0 && (
             <section className="tasks-section is-done">

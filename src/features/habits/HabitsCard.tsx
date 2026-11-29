@@ -154,7 +154,7 @@ export function HabitsCard() {
       )}
 
       {view?.empty && (
-        <p className="habits-empty">
+        <p className="screen-empty">
           Brak nawyków. <Link to="/habits">Dodaj w Nawykach</Link>.
         </p>
       )}

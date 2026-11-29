@@ -104,7 +104,7 @@ export function ProfileScreen() {
         </div>
       )}
 
-      {load.status === "loading" && <p className="profile-empty">Ładowanie…</p>}
+      {load.status === "loading" && <p className="screen-empty">Ładowanie…</p>}
 
       {load.status === "error" && (
         <div className="status is-error" role="alert">

@@ -1,14 +1,5 @@
 /* Tasks — main screen (panels), week view, recurring tasks list, add form. */
 
-/* status and empty texts */
-.tasks-empty {
-  color: var(--color-text-muted);
-}
-
-.tasks-empty a {
-  color: var(--color-accent);
-}
-
 /* sections: overdue, days, done */
 .tasks-section {
   margin-bottom: var(--space-4);
