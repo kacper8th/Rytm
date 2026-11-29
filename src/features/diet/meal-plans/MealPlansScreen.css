@@ -1,11 +1,5 @@
 /* Meal plans use the Diet list classes (diet-*, DietList.css); only plan-specific parts are here. */
 
-.plans-target {
-  margin: calc(-1 * var(--space-2)) 0 var(--space-3);
-  font-size: var(--font-size-xs);
-  color: var(--color-text-muted);
-}
-
 /* "Nowy jadłospis" in the header, in line with the export and import buttons */
 .plans-new-button {
   margin-top: var(--space-2);
@@ -40,17 +34,6 @@
   gap: var(--space-1);
   font-size: var(--font-size-xs);
   color: var(--color-text-muted);
-}
-
-/* difference from the target kcal on a plan card */
-.plans-diff {
-  margin-left: auto;
-  font-variant-numeric: tabular-nums;
-}
-
-.plans-diff.is-off {
-  color: var(--color-accent);
-  font-weight: 700;
 }
 
 /* items of the day */

@@ -5,7 +5,6 @@ import { ProductGramsPicker } from "../../../products/ProductGramsPicker";
 import { dateRangeLabel } from "../../../../../shared/dates";
 import { getShoppingList, type ShoppingList } from "../shopping-list";
 import { addOwnItem, addProduct } from "./manual-items";
-import "../../WeekPlanScreen.css";
 import "../ShoppingList.css";
 import "./ManualItems.css";
 import "../../../DietList.css";
@@ -91,11 +90,11 @@ export function AddItemScreen() {
 
       {choice.kind === "own" && (
         <div className="manual-form">
-          <label className="manual-field">
+          <label className="diet-field-row">
             <span className="diet-sort-label">Nazwa</span>
             <input className="diet-select" value={ownName} onChange={(e) => setOwnName(e.target.value)} />
           </label>
-          <label className="manual-field">
+          <label className="diet-field-row">
             <span className="diet-sort-label">Ilość</span>
             <input
               className="diet-select"
@@ -121,7 +120,7 @@ export function AddItemScreen() {
         </div>
       )}
 
-      <div className="actions manual-actions">
+      <div className="actions diet-form-actions">
         <button type="button" className="button is-primary" disabled={!canAdd} onClick={() => void add()}>
           Dodaj
         </button>

@@ -1,4 +1,4 @@
-/* Today's menu reuses the Meals / Meal plans / Week plan classes; only its own parts are here. */
+/* Today's menu uses the Diet list classes (diet-*, DietList.css) and the classes of its parent module Week plan (week-*); only its own parts are here. */
 
 .today-menu {
   max-width: 640px;

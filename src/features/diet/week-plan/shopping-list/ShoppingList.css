@@ -1,11 +1,7 @@
-/* Shopping list uses the Diet list classes (diet-*, DietList.css) and reuses the Meals / Meal plans classes (meals-empty, plans-*); only its own parts are here. */
+/* Shopping list uses the Diet list classes (diet-*, DietList.css); only its own parts are here. */
 
 .shopping {
   max-width: 640px;
-}
-
-.shopping-actions {
-  margin-bottom: var(--space-3);
 }
 
 .shopping-link {
@@ -29,16 +25,6 @@
   margin-bottom: var(--space-3);
 }
 
-.shopping-field {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-}
-
-.shopping-field .diet-select {
-  padding: 0 var(--space-2);
-}
-
 .shopping-toggle {
   display: inline-flex;
   align-items: center;
@@ -51,24 +37,6 @@
 /* "Ukryj kupione" and "Pokaż z magazynu" side by side */
 .shopping-toggle + .shopping-toggle {
   margin-left: var(--space-5);
-}
-
-.shopping-group {
-  margin-bottom: var(--space-4);
-}
-
-.shopping-group-title {
-  margin: 0 0 var(--space-2);
-  font-size: var(--font-size-md);
-}
-
-.shopping-items {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
-  background: var(--color-surface);
 }
 
 /* checkbox + (name, grams) on the first line, days preview under it */
@@ -107,17 +75,8 @@
   cursor: pointer;
 }
 
-.shopping-item-name {
-  font-weight: 600;
-}
-
-.shopping-item-grams {
-  white-space: nowrap;
-  font-variant-numeric: tabular-nums;
-}
-
-.shopping-item.is-checked .shopping-item-name,
-.shopping-item.is-checked .shopping-item-grams {
+.shopping-item.is-checked .diet-group-name,
+.shopping-item.is-checked .diet-group-grams {
   text-decoration: line-through;
   color: var(--color-text-muted);
 }
@@ -150,4 +109,15 @@
 
 .shopping-delete {
   margin-top: var(--space-5);
+}
+
+/* "ręcznie" / "z magazynu" next to a product name */
+.shopping-mark {
+  margin-left: var(--space-2);
+  padding: 0 var(--space-2);
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  font-size: var(--font-size-xs);
+  font-weight: 400;
+  color: var(--color-text-muted);
 }

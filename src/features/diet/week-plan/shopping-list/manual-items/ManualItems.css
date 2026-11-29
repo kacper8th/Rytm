@@ -1,4 +1,4 @@
-/* Manual items uses the Diet list classes (diet-*, DietList.css) and reuses the Week plan / Shopping list classes (week-*, shopping-*); only its own parts are here. */
+/* Manual items uses the Diet list classes (diet-*, DietList.css) and the screen width of its parent module Shopping list (.shopping); only its own parts are here. */
 
 /* add screen: "own item" row of the search results, and the own item form (a product with grams: ProductGramsPicker) */
 .manual-own-option {
@@ -11,23 +11,8 @@
   margin-bottom: var(--space-3);
 }
 
-.manual-field {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-}
-
-.manual-field .diet-select,
-.manual-edit .diet-select {
-  padding: 0 var(--space-2);
-}
-
 .manual-back {
   justify-self: start;
-}
-
-.manual-actions {
-  margin-top: var(--space-3);
 }
 
 /* list screen: "Dodane ręcznie: 200 g ✎ ✕" in an expanded row */
@@ -39,18 +24,3 @@
   color: var(--color-text-muted);
 }
 
-.manual-edit {
-  display: grid;
-  gap: var(--space-2);
-}
-
-/* own items: "ręcznie" next to the name */
-.manual-mark {
-  margin-left: var(--space-2);
-  padding: 0 var(--space-2);
-  border: 1px solid var(--color-border);
-  border-radius: 999px;
-  font-size: var(--font-size-xs);
-  font-weight: 400;
-  color: var(--color-text-muted);
-}

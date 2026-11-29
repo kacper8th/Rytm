@@ -2,8 +2,6 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router";
 import { dateRangeLabel } from "../../../../shared/dates";
 import { listShoppingLists, type ShoppingListSummary } from "./shopping-list";
-import "../../meals/MealsScreen.css";
-import "../WeekPlanScreen.css";
 import "./ShoppingList.css";
 import "../../DietList.css";
 
@@ -35,13 +33,13 @@ export function ShoppingListsScreen() {
         <h1 className="screen-title">Listy zakupów</h1>
       </header>
 
-      <div className="actions shopping-actions">
+      <div className="actions diet-actions">
         <Link to="/diet/shopping-lists/new" className="button is-primary">
           Nowa lista
         </Link>
       </div>
 
-      {load.status === "loading" && <p className="meals-empty">Ładowanie…</p>}
+      {load.status === "loading" && <p className="diet-empty">Ładowanie…</p>}
 
       {load.status === "error" && (
         <div className="status is-error" role="alert">
@@ -54,7 +52,7 @@ export function ShoppingListsScreen() {
 
       {load.status === "ready" &&
         (load.lists.length === 0 ? (
-          <p className="meals-empty">Brak list zakupów.</p>
+          <p className="diet-empty">Brak list zakupów.</p>
         ) : (
           <ul className="diet-rows">
             {load.lists.map((list) => (

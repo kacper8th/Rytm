@@ -1,9 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router";
 import { createShoppingList, defaultRange, itemsToBuy, loadRangeItems, rangeError, type RangeItems } from "./shopping-list";
-import "../../meals/MealsScreen.css";
-import "../../meal-plans/MealPlansScreen.css";
-import "../WeekPlanScreen.css";
 import "./ShoppingList.css";
 import "../../DietList.css";
 
@@ -64,11 +61,11 @@ export function NewShoppingListScreen() {
       </header>
 
       <div className="shopping-range">
-        <label className="shopping-field">
+        <label className="diet-field-row">
           <span className="diet-sort-label">od</span>
           <input type="date" className="diet-select" value={from} onChange={(e) => setFrom(e.target.value)} />
         </label>
-        <label className="shopping-field">
+        <label className="diet-field-row">
           <span className="diet-sort-label">do</span>
           <input type="date" className="diet-select" value={to} onChange={(e) => setTo(e.target.value)} />
         </label>
@@ -88,13 +85,13 @@ export function NewShoppingListScreen() {
             </div>
           )}
           {range && (
-            <p className="plans-target">
+            <p className="diet-target">
               Zaplanowane: {range.plannedDays}/{range.rangeDays} dni · produkty: {toBuy}
               {pantryCount > 0 && <> · w magazynie: {pantryCount}</>}
               {range.missing > 0 && <span className="shopping-missing"> · pominięte (brak w bazie): {range.missing}</span>}
             </p>
           )}
-          {range && range.plannedDays === 0 && <p className="meals-empty">Brak zaplanowanych dni w tym zakresie.</p>}
+          {range && range.plannedDays === 0 && <p className="diet-empty">Brak zaplanowanych dni w tym zakresie.</p>}
         </>
       )}
 

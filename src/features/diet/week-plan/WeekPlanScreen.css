@@ -1,4 +1,4 @@
-/* Week plan uses the Diet list classes (diet-*, DietList.css) and reuses the Meals / Meal plans classes (meals-empty, plans-*); only week-specific parts are here. */
+/* Week plan uses the Diet list classes (diet-*, DietList.css); only week-specific parts are here. */
 
 /* day cards */
 .week-day.is-today:not(.is-open) {
@@ -74,7 +74,7 @@
   margin-bottom: var(--space-3);
 }
 
-.week-planned .plans-target {
+.week-planned .diet-target {
   margin: 0;
 }
 

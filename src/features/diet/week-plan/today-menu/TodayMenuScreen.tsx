@@ -4,7 +4,6 @@ import { itemsTotals } from "../../meal-plans/meal-plans";
 import { PlanCardSummary, PlanItems } from "../../meal-plans/PlanItems";
 import { currentWeekStart, dayLabel, todayIn } from "../../../../shared/dates";
 import { getWeekPlan, sourceLabel, variantOf, type WeekPlanDay } from "../week-plan";
-import "../../meals/MealsScreen.css";
 import "../WeekPlanScreen.css";
 import "./TodayMenuScreen.css";
 import "../../DietList.css";
@@ -40,7 +39,7 @@ export function TodayMenuScreen() {
         <h1 className="screen-title">Dzisiejsze menu</h1>
       </header>
 
-      {load.status === "loading" && <p className="meals-empty">Ładowanie…</p>}
+      {load.status === "loading" && <p className="diet-empty">Ładowanie…</p>}
 
       {load.status === "error" && (
         <div className="status is-error" role="alert">
@@ -56,7 +55,7 @@ export function TodayMenuScreen() {
           <TodayDay title={dayLabel(weekStart, day)} saved={load.saved} />
         ) : (
           <div className="today-menu-empty">
-            <p className="meals-empty">Na dziś nie ma planu.</p>
+            <p className="diet-empty">Na dziś nie ma planu.</p>
             <Link to="/diet/week-plan" className="button">
               Plan tygodnia
             </Link>

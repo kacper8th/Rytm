@@ -18,9 +18,6 @@ import {
 } from "./shopping-list";
 import { removeManual, setAddedGrams, setOwnItem } from "./manual-items/manual-items";
 import { ManualItemControls } from "./manual-items/ManualItemControls";
-import "../../meals/MealsScreen.css";
-import "../../meal-plans/MealPlansScreen.css";
-import "../WeekPlanScreen.css";
 import "./ShoppingList.css";
 import "../../DietList.css";
 
@@ -254,7 +251,7 @@ export function ShoppingListScreen() {
         </div>
       )}
 
-      {load.status === "loading" && <p className="meals-empty">Ładowanie…</p>}
+      {load.status === "loading" && <p className="diet-empty">Ładowanie…</p>}
 
       {load.status === "error" && (
         <div className="status is-error" role="alert">
@@ -267,7 +264,7 @@ export function ShoppingListScreen() {
 
       {list && (
         <>
-          <div className="actions shopping-actions">
+          <div className="actions diet-actions">
             <Link to={`/diet/shopping-lists/${list.id}/add`} className="button is-primary">
               Dodaj produkt
             </Link>
@@ -333,13 +330,13 @@ export function ShoppingListScreen() {
           )}
 
           {groups.length === 0 && (
-            <p className="meals-empty">{dayFilter !== null ? "Brak produktów na wybrany dzień." : "Wszystko kupione."}</p>
+            <p className="diet-empty">{dayFilter !== null ? "Brak produktów na wybrany dzień." : "Wszystko kupione."}</p>
           )}
 
           {groups.map((group) => (
-            <section key={group.category} className="shopping-group">
-              <h2 className="shopping-group-title">{capitalize(group.category)}</h2>
-              <ul className="shopping-items">
+            <section key={group.category} className="diet-group">
+              <h2 className="diet-group-title">{capitalize(group.category)}</h2>
+              <ul className="diet-group-items">
                 {group.items.map((item) => {
                   const isOpen = openProduct === item.productId;
                   const own = isOwnItem(item);
@@ -366,12 +363,12 @@ export function ShoppingListScreen() {
                         aria-expanded={isOpen}
                         onClick={() => setOpenProduct(isOpen ? null : item.productId)}
                       >
-                        <span className="shopping-item-name">
+                        <span className="diet-group-name">
                           {item.name}
-                          {own && <span className="manual-mark">ręcznie</span>}
-                          {inPantry && <span className="manual-mark">w magazynie</span>}
+                          {own && <span className="shopping-mark">ręcznie</span>}
+                          {inPantry && <span className="shopping-mark">w magazynie</span>}
                         </span>
-                        <span className="shopping-item-grams">
+                        <span className="diet-group-grams">
                           {own ? (
                             item.amount ?? ""
                           ) : (

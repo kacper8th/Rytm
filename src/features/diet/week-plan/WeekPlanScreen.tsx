@@ -184,7 +184,7 @@ export function WeekPlanScreen() {
         </div>
       )}
 
-      {load.status === "loading" && <p className="meals-empty">Ładowanie…</p>}
+      {load.status === "loading" && <p className="diet-empty">Ładowanie…</p>}
 
       {load.status === "error" && (
         <div className="status is-error" role="alert">
@@ -277,7 +277,7 @@ function WeekDays({ weekStart, plan, openDay, busy, onToggle, onPick, onClear, o
         </button>
       </div>
       <div className="week-planned">
-        <p className="plans-target">
+        <p className="diet-target">
           Zaplanowane: {plan.days.length}/{DAYS_IN_WEEK} dni
         </p>
         {plan.days.length > 0 ? (
@@ -431,7 +431,7 @@ function PlanPicker({ title, current, busy, onPick, onCancel }: PlanPickerProps)
       </div>
 
       {!variant ? (
-        <p className="meals-empty">Brak jadłospisów.</p>
+        <p className="diet-empty">Brak jadłospisów.</p>
       ) : (
         <>
           <div className="diet-sort">
@@ -454,7 +454,7 @@ function PlanPicker({ title, current, busy, onPick, onCancel }: PlanPickerProps)
               ))}
             </select>
           </div>
-          <p className="plans-target">
+          <p className="diet-target">
             Cel: {number.format(variant.targetKcal)} kcal · wyróżnione: poza ±{TARGET_TOLERANCE * 100}%
           </p>
 
@@ -543,7 +543,7 @@ function WeekCopyPicker({ weekStart, busy, onPick, onCancel }: WeekCopyPickerPro
         </button>
       </div>
 
-      {weeks.status === "loading" && <p className="meals-empty">Ładowanie…</p>}
+      {weeks.status === "loading" && <p className="diet-empty">Ładowanie…</p>}
 
       {weeks.status === "error" && (
         <div className="status is-error" role="alert">
@@ -556,7 +556,7 @@ function WeekCopyPicker({ weekStart, busy, onPick, onCancel }: WeekCopyPickerPro
 
       {weeks.status === "ready" &&
         (weeks.weeks.length === 0 ? (
-          <p className="meals-empty">Brak innych zaplanowanych tygodni.</p>
+          <p className="diet-empty">Brak innych zaplanowanych tygodni.</p>
         ) : (
           <ul className="diet-rows week-picker-list">
             {weeks.weeks.map((week) => (

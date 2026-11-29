@@ -41,7 +41,7 @@ export function ManualItemControls({ item, busy, onSaveGrams, onSaveOwn, onRemov
 
   if (editing) {
     return (
-      <div className="manual-edit">
+      <div className="diet-edit">
         {own ? (
           <>
             <input
@@ -60,7 +60,7 @@ export function ManualItemControls({ item, busy, onSaveGrams, onSaveOwn, onRemov
             />
           </>
         ) : (
-          <label className="manual-field">
+          <label className="diet-field-row">
             <span className="diet-sort-label">Dodane ręcznie (g)</span>
             <input
               type="number"

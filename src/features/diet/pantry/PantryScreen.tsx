@@ -3,10 +3,6 @@ import { Link } from "react-router";
 import { number } from "../meals/MealDetails";
 import { getProducts, type Product } from "../products/products";
 import { getPantry, removeFromPantry, setPantryGrams, type PantryItem } from "./pantry";
-import "../meals/MealsScreen.css";
-import "../week-plan/WeekPlanScreen.css";
-import "../week-plan/shopping-list/ShoppingList.css";
-import "../week-plan/shopping-list/manual-items/ManualItems.css";
 import "./Pantry.css";
 import "../DietList.css";
 
@@ -104,7 +100,7 @@ export function PantryScreen() {
   const busy = action.status === "saving";
 
   return (
-    <div className="shopping">
+    <div className="pantry">
       <header className="screen-header">
         <Link to="/diet" className="screen-back">
           ← Dieta
@@ -126,7 +122,7 @@ export function PantryScreen() {
         </div>
       )}
 
-      {load.status === "loading" && <p className="meals-empty">Ładowanie…</p>}
+      {load.status === "loading" && <p className="diet-empty">Ładowanie…</p>}
 
       {load.status === "error" && (
         <div className="status is-error" role="alert">
@@ -139,18 +135,18 @@ export function PantryScreen() {
 
       {items && (
         <>
-          <div className="actions shopping-actions">
+          <div className="actions diet-actions">
             <Link to="/diet/pantry/add" className="button is-primary">
               Dodaj produkt
             </Link>
           </div>
 
-          {items.length === 0 && <p className="meals-empty">Magazyn jest pusty.</p>}
+          {items.length === 0 && <p className="diet-empty">Magazyn jest pusty.</p>}
 
           {groups.map((group) => (
-            <section key={group.category} className="shopping-group">
-              <h2 className="shopping-group-title">{capitalize(group.category)}</h2>
-              <ul className="shopping-items">
+            <section key={group.category} className="diet-group">
+              <h2 className="diet-group-title">{capitalize(group.category)}</h2>
+              <ul className="diet-group-items">
                 {group.rows.map(({ item, product }) => (
                   <PantryRow
                     key={`${item.productId}-${item.grams}`}
@@ -169,9 +165,9 @@ export function PantryScreen() {
           ))}
 
           {missing.length > 0 && (
-            <section className="shopping-group">
-              <h2 className="shopping-group-title">Brak w bazie</h2>
-              <ul className="shopping-items">
+            <section className="diet-group">
+              <h2 className="diet-group-title">Brak w bazie</h2>
+              <ul className="diet-group-items">
                 {missing.map((item) => (
                   <PantryRow
                     key={item.productId}
@@ -211,8 +207,8 @@ function PantryRow({ name, item, busy, editing, onEdit, onCancel, onSave, onRemo
   if (editing && onSave && onCancel) {
     return (
       <li className="pantry-item">
-        <div className="manual-edit pantry-edit">
-          <label className="manual-field">
+        <div className="diet-edit pantry-edit">
+          <label className="diet-field-row">
             <span className="diet-sort-label">{name} (g)</span>
             <input
               type="number"
@@ -244,8 +240,8 @@ function PantryRow({ name, item, busy, editing, onEdit, onCancel, onSave, onRemo
 
   return (
     <li className="pantry-item">
-      <span className={"shopping-item-name" + (onEdit ? "" : " pantry-missing")}>{name}</span>
-      <span className="shopping-item-grams">
+      <span className={"diet-group-name" + (onEdit ? "" : " pantry-missing")}>{name}</span>
+      <span className="diet-group-grams">
         {number.format(item.grams)}
         <span className="diet-unit"> g</span>
       </span>

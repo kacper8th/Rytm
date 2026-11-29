@@ -7,9 +7,6 @@ import { DAYS_IN_WEEK, weekFromParam, weekLabel } from "../../../../shared/dates
 import { getWeekPlan, type WeekPlan } from "../week-plan";
 import { NORM_PROFILE, NORMS } from "./norms";
 import { weekStatistics, type EnergyMacro, type WeekStatistics } from "./week-statistics";
-import "../../meals/MealsScreen.css";
-import "../../meal-plans/MealPlansScreen.css";
-import "../WeekPlanScreen.css";
 import "./WeekStatisticsScreen.css";
 import "../../DietList.css";
 
@@ -50,7 +47,7 @@ export function WeekStatisticsScreen() {
       </header>
       <p className="week-stats-week">{weekLabel(weekStart)}</p>
 
-      {load.status === "loading" && <p className="meals-empty">Ładowanie…</p>}
+      {load.status === "loading" && <p className="diet-empty">Ładowanie…</p>}
 
       {load.status === "error" && (
         <div className="status is-error" role="alert">
@@ -65,7 +62,7 @@ export function WeekStatisticsScreen() {
         (stats ? (
           <Statistics stats={stats} />
         ) : (
-          <p className="meals-empty">Brak zaplanowanych dni w tym tygodniu.</p>
+          <p className="diet-empty">Brak zaplanowanych dni w tym tygodniu.</p>
         ))}
     </div>
   );
@@ -75,7 +72,7 @@ function Statistics({ stats }: { stats: WeekStatistics }) {
   const { averages, targetKcal } = stats;
   return (
     <>
-      <p className="plans-target">
+      <p className="diet-target">
         Średnio na dzień, z {stats.days}/{DAYS_IN_WEEK} dni · normy: {NORM_PROFILE.sex}, {NORM_PROFILE.ageGroup}
       </p>
 
@@ -89,7 +86,7 @@ function Statistics({ stats }: { stats: WeekStatistics }) {
           {targetKcal !== undefined && (
             <span className="diet-unit">
               cel {number.format(Math.round(targetKcal))} ·{" "}
-              <span className={"plans-diff" + (isOffTarget(averages.kcal, targetKcal) ? " is-off" : "")}>
+              <span className={"diet-diff" + (isOffTarget(averages.kcal, targetKcal) ? " is-off" : "")}>
                 {signed.format(((averages.kcal - targetKcal) / targetKcal) * 100)}%
               </span>
             </span>

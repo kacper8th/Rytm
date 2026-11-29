@@ -57,7 +57,7 @@ export function MealPlansScreen() {
         <PlansHeader count={0}>
           <ImportButton id="meal-plans" check={checkMealPlansFile} />
         </PlansHeader>
-        <p className="meals-empty">Brak jadłospisów.</p>
+        <p className="diet-empty">Brak jadłospisów.</p>
       </div>
     );
   }
@@ -202,11 +202,11 @@ export function MealPlansScreen() {
           ))}
         </select>
       </div>
-      <p className="plans-target">
+      <p className="diet-target">
         Cel: {number.format(variant.targetKcal)} kcal · wyróżnione: poza ±{TARGET_TOLERANCE * 100}%
       </p>
 
-      {variant.plans.length === 0 && !newDraft && <p className="meals-empty">Brak jadłospisów w tym wariancie.</p>}
+      {variant.plans.length === 0 && !newDraft && <p className="diet-empty">Brak jadłospisów w tym wariancie.</p>}
 
       <div className="diet-layout">
         <ul className="diet-rows">

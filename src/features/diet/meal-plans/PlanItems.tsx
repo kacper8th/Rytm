@@ -44,7 +44,7 @@ export function PlanCardSummary({ title, totals, targetKcal }: PlanCardSummaryPr
           </span>
         ))}
         {targetKcal !== undefined && (
-          <span className={"plans-diff" + (isOffTarget(totals.kcal, targetKcal) ? " is-off" : "")}>
+          <span className={"diet-diff" + (isOffTarget(totals.kcal, targetKcal) ? " is-off" : "")}>
             {signed.format(totals.kcal - targetKcal)} kcal
           </span>
         )}

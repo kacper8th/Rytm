@@ -1,11 +1,4 @@
-.meals-empty {
-  margin: var(--space-4) 0;
-  text-align: center;
-  color: var(--color-text-muted);
-}
-
-/* sort controls */
-/* list of cards */
+/* tags on a meal card */
 .meals-tags {
   display: flex;
   flex-wrap: wrap;
@@ -21,7 +14,6 @@
   color: var(--color-text-muted);
 }
 
-/* details — minmax(0, 1fr) keeps wide tables from stretching the card (they scroll instead) */
 /* gain controls */
 .meals-gains {
   display: flex;

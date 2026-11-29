@@ -1,6 +1,5 @@
 import { useMemo, type ReactNode } from "react";
 import { getProducts, productMatches, type Product } from "./products";
-import "../meals/MealsScreen.css";
 import "./ProductGramsPicker.css";
 import "../DietList.css";
 
@@ -76,7 +75,7 @@ export function ProductGramsPicker({ query, onQuery, product, onProduct, grams, 
               </button>
             </li>
           ))}
-          {extraResult ?? (results.length === 0 && <li className="meals-empty">Brak produktów.</li>)}
+          {extraResult ?? (results.length === 0 && <li className="diet-empty">Brak produktów.</li>)}
         </ul>
       )}
     </>

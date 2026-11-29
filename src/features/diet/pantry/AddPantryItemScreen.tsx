@@ -3,9 +3,8 @@ import { Link, useNavigate } from "react-router";
 import type { Product } from "../products/products";
 import { ProductGramsPicker } from "../products/ProductGramsPicker";
 import { addToPantry } from "./pantry";
-import "../week-plan/WeekPlanScreen.css";
-import "../week-plan/shopping-list/ShoppingList.css";
-import "../week-plan/shopping-list/manual-items/ManualItems.css";
+import "../DietList.css";
+import "./Pantry.css";
 
 type Save = { status: "idle" } | { status: "saving" } | { status: "error"; message: string };
 
@@ -32,7 +31,7 @@ export function AddPantryItemScreen() {
   }
 
   return (
-    <div className="shopping">
+    <div className="pantry">
       <header className="screen-header">
         <Link to="/diet/pantry" className="screen-back">
           ← Magazyn
@@ -59,7 +58,7 @@ export function AddPantryItemScreen() {
         </div>
       )}
 
-      <div className="actions manual-actions">
+      <div className="actions diet-form-actions">
         <button type="button" className="button is-primary" disabled={!canAdd} onClick={() => void add()}>
           Dodaj
         </button>
