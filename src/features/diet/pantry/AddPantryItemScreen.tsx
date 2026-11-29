@@ -3,7 +3,6 @@ import { Link, useNavigate } from "react-router";
 import type { Product } from "../products/products";
 import { ProductGramsPicker } from "../products/ProductGramsPicker";
 import { addToPantry } from "./pantry";
-import "../meals/MealsScreen.css";
 import "../week-plan/WeekPlanScreen.css";
 import "../week-plan/shopping-list/ShoppingList.css";
 import "../week-plan/shopping-list/manual-items/ManualItems.css";

@@ -10,6 +10,7 @@ import {
   type Meal,
 } from "./meals";
 import "./MealsScreen.css";
+import "../DietList.css";
 
 /** Display helpers shared by the diet screens. */
 export const number = new Intl.NumberFormat("pl-PL", { maximumFractionDigits: 1 });
@@ -41,7 +42,7 @@ export function MealDetails({ meal, steps, onStep, macrosOnly = false }: MealDet
     <>
       {gains.length > 0 && (
         <section className="meals-section">
-          <h3 className="meals-section-title">Przyrost</h3>
+          <h3 className="diet-section-title">Przyrost</h3>
           <ul className="meals-gains">
             {gains.map(({ key, label }) => {
               const gain = meal.gains[key]!;
@@ -93,7 +94,7 @@ export function MealDetails({ meal, steps, onStep, macrosOnly = false }: MealDet
       )}
 
       <section className="meals-section">
-        <h3 className="meals-section-title">Składniki</h3>
+        <h3 className="diet-section-title">Składniki</h3>
         <div className="meals-ingredients-wrap">
           <table className="meals-ingredients">
             <thead>
@@ -145,7 +146,7 @@ export function MealDetails({ meal, steps, onStep, macrosOnly = false }: MealDet
       <section className="meals-section meals-nutrients">
         {groups.map(({ group, label }) => (
           <div key={group}>
-            <h3 className="meals-section-title">{label}</h3>
+            <h3 className="diet-section-title">{label}</h3>
             <dl className="meals-nutrient-list">
               {NUTRIENTS.filter((n) => n.group === group).map((n) => (
                 <div key={n.key}>
@@ -158,13 +159,13 @@ export function MealDetails({ meal, steps, onStep, macrosOnly = false }: MealDet
             </dl>
           </div>
         ))}
-        {!macrosOnly && <p className="meals-note">Brak danych o składniku liczy się jako 0.</p>}
+        {!macrosOnly && <p className="diet-note">Brak danych o składniku liczy się jako 0.</p>}
       </section>
 
       <section className="meals-section">
-        <h3 className="meals-section-title">Przepis</h3>
+        <h3 className="diet-section-title">Przepis</h3>
         {meal.recipe === null ? (
-          <p className="meals-note">Brak przepisu.</p>
+          <p className="diet-note">Brak przepisu.</p>
         ) : isRecipeLink(meal.recipe) ? (
           <a href={meal.recipe.trim()} target="_blank" rel="noreferrer" className="meals-recipe-link">
             Otwórz przepis ↗

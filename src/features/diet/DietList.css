@@ -1,0 +1,200 @@
+/*
+ * Lists shared by the Diet sub-modules: rows with kcal and macros, search, sorting,
+ * and on PC the list with a details panel next to it.
+ * Imported by every Diet screen that uses these classes; a screen's own CSS only adjusts them in its context.
+ */
+
+/* list of expandable rows */
+.diet-rows {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.diet-row {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+}
+
+.diet-row.is-open {
+  border-color: var(--color-accent);
+}
+
+.diet-row-summary {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: var(--space-1) var(--space-3);
+  width: 100%;
+  padding: var(--space-3) var(--space-4);
+  background: none;
+  border: none;
+  text-align: left;
+  cursor: pointer;
+}
+
+.diet-row-name {
+  display: block;
+  font-weight: 600;
+}
+
+.diet-row-kcal {
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.diet-row-macros {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-3);
+  font-size: var(--font-size-sm);
+  color: var(--color-text-muted);
+}
+
+.diet-unit {
+  font-size: var(--font-size-xs);
+  font-weight: 400;
+  color: var(--color-text-muted);
+}
+
+/* value the list is sorted by */
+.is-sorted {
+  color: var(--color-accent);
+}
+
+/* search and sorting */
+.diet-search {
+  width: 100%;
+  height: 44px;
+  margin-bottom: var(--space-3);
+  padding: 0 var(--space-3);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  color: var(--color-text);
+  font: inherit;
+}
+
+.diet-search:focus {
+  outline: none;
+  border-color: var(--color-accent);
+}
+
+.diet-sort {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-bottom: var(--space-3);
+}
+
+.diet-sort-label {
+  font-size: var(--font-size-sm);
+  color: var(--color-text-muted);
+  white-space: nowrap;
+}
+
+/* select — in the sort bar and in Diet forms */
+.diet-select,
+.diet-sort-direction {
+  height: 40px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  color: var(--color-text);
+  font: inherit;
+}
+
+.diet-select {
+  flex: 1;
+  min-width: 0;
+  padding: 0 var(--space-2);
+}
+
+.diet-sort-direction {
+  width: 40px;
+  flex-shrink: 0;
+  cursor: pointer;
+}
+
+/* details of an open row: under it on the phone, in the panel on PC */
+.diet-details {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
+}
+
+.diet-details-inline {
+  padding: 0 var(--space-4) var(--space-4);
+}
+
+.diet-section-title {
+  margin: 0 0 var(--space-2);
+  font-size: var(--font-size-xs);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+}
+
+.diet-note {
+  margin: 0;
+  font-size: var(--font-size-xs);
+  color: var(--color-text-muted);
+}
+
+.diet-panel {
+  display: none;
+}
+
+@media (min-width: 900px) {
+  .diet-search {
+    max-width: 400px;
+  }
+
+  .diet-sort {
+    max-width: 400px;
+  }
+
+  .diet-layout {
+    display: grid;
+    grid-template-columns: minmax(280px, 380px) 1fr;
+    gap: var(--space-4);
+    align-items: start;
+  }
+
+  .diet-rows {
+    max-height: calc(100dvh - 220px);
+    overflow-y: auto;
+  }
+
+  .diet-details-inline {
+    display: none;
+  }
+
+  .diet-panel {
+    display: block;
+    position: sticky;
+    top: var(--space-4);
+    max-height: calc(100dvh - 220px);
+    overflow-y: auto;
+    padding: var(--space-4);
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+  }
+
+  .diet-panel-title {
+    margin: 0;
+    font-size: var(--font-size-lg);
+    font-weight: 700;
+  }
+
+  .diet-panel-empty {
+    margin: 0;
+    color: var(--color-text-muted);
+  }
+}

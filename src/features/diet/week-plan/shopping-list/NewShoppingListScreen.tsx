@@ -5,6 +5,7 @@ import "../../meals/MealsScreen.css";
 import "../../meal-plans/MealPlansScreen.css";
 import "../WeekPlanScreen.css";
 import "./ShoppingList.css";
+import "../../DietList.css";
 
 type Preview = { status: "loading" } | { status: "error"; message: string } | { status: "ready"; range: RangeItems };
 
@@ -64,12 +65,12 @@ export function NewShoppingListScreen() {
 
       <div className="shopping-range">
         <label className="shopping-field">
-          <span className="meals-sort-label">od</span>
-          <input type="date" className="meals-sort-select" value={from} onChange={(e) => setFrom(e.target.value)} />
+          <span className="diet-sort-label">od</span>
+          <input type="date" className="diet-select" value={from} onChange={(e) => setFrom(e.target.value)} />
         </label>
         <label className="shopping-field">
-          <span className="meals-sort-label">do</span>
-          <input type="date" className="meals-sort-select" value={to} onChange={(e) => setTo(e.target.value)} />
+          <span className="diet-sort-label">do</span>
+          <input type="date" className="diet-select" value={to} onChange={(e) => setTo(e.target.value)} />
         </label>
       </div>
 

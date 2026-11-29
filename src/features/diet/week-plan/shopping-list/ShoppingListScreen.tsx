@@ -22,6 +22,7 @@ import "../../meals/MealsScreen.css";
 import "../../meal-plans/MealPlansScreen.css";
 import "../WeekPlanScreen.css";
 import "./ShoppingList.css";
+import "../../DietList.css";
 
 type Load = { status: "loading" } | { status: "error"; message: string } | { status: "ready"; list: ShoppingList };
 
@@ -272,13 +273,13 @@ export function ShoppingListScreen() {
             </Link>
           </div>
 
-          <div className="meals-sort">
-            <label className="meals-sort-label" htmlFor="shopping-sort">
+          <div className="diet-sort">
+            <label className="diet-sort-label" htmlFor="shopping-sort">
               Sortuj
             </label>
             <select
               id="shopping-sort"
-              className="meals-sort-select"
+              className="diet-select"
               value={sort.key}
               onChange={(e) => setSort((s) => ({ ...s, key: e.target.value as SortKey }))}
             >
@@ -290,7 +291,7 @@ export function ShoppingListScreen() {
             </select>
             <button
               type="button"
-              className="meals-sort-direction"
+              className="diet-sort-direction"
               onClick={() => setSort((s) => ({ ...s, descending: !s.descending }))}
               aria-label={sort.descending ? "Malejąco" : "Rosnąco"}
             >
@@ -311,13 +312,13 @@ export function ShoppingListScreen() {
           )}
 
           {listDays.length > 0 && (
-            <div className="meals-sort">
-              <label className="meals-sort-label" htmlFor="shopping-day">
+            <div className="diet-sort">
+              <label className="diet-sort-label" htmlFor="shopping-day">
                 Dzień
               </label>
               <select
                 id="shopping-day"
-                className="meals-sort-select"
+                className="diet-select"
                 value={dayFilter ?? ""}
                 onChange={(e) => setDayFilter(e.target.value || null)}
               >
@@ -376,9 +377,9 @@ export function ShoppingListScreen() {
                           ) : (
                             <>
                               {number.format(filteredGrams(item, dayFilter))}
-                              <span className="meals-unit"> g</span>
+                              <span className="diet-unit"> g</span>
                               {dayFilter !== null && (
-                                <span className="meals-unit"> (z {number.format(missingGrams(item))} g)</span>
+                                <span className="diet-unit"> (z {number.format(missingGrams(item))} g)</span>
                               )}
                             </>
                           )}

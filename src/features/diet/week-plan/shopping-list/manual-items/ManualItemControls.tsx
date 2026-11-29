@@ -2,6 +2,7 @@ import { useState } from "react";
 import { number } from "../../../meals/MealDetails";
 import { isOwnItem, type ShoppingListItem } from "../shopping-list";
 import "./ManualItems.css";
+import "../../../DietList.css";
 
 type ManualItemControlsProps = {
   item: ShoppingListItem;
@@ -44,14 +45,14 @@ export function ManualItemControls({ item, busy, onSaveGrams, onSaveOwn, onRemov
         {own ? (
           <>
             <input
-              className="meals-sort-select"
+              className="diet-select"
               aria-label="Nazwa"
               value={name}
               autoFocus
               onChange={(e) => setName(e.target.value)}
             />
             <input
-              className="meals-sort-select"
+              className="diet-select"
               aria-label="Ilość"
               placeholder="ilość (opcjonalnie)"
               value={amount}
@@ -60,12 +61,12 @@ export function ManualItemControls({ item, busy, onSaveGrams, onSaveOwn, onRemov
           </>
         ) : (
           <label className="manual-field">
-            <span className="meals-sort-label">Dodane ręcznie (g)</span>
+            <span className="diet-sort-label">Dodane ręcznie (g)</span>
             <input
               type="number"
               inputMode="decimal"
               min="0"
-              className="meals-sort-select"
+              className="diet-select"
               value={grams}
               autoFocus
               onChange={(e) => setGrams(e.target.value)}

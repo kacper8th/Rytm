@@ -9,7 +9,7 @@
 }
 
 /* the card only shows the day — it does not open anything */
-.today-menu-card .meals-item-summary {
+.today-menu-card .diet-row-summary {
   cursor: default;
 }
 

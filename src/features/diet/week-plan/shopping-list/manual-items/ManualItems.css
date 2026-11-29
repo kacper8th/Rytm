@@ -1,4 +1,4 @@
-/* Manual items reuses the Meals / Week plan / Shopping list classes (meals-*, week-*, shopping-*); only its own parts are here. */
+/* Manual items uses the Diet list classes (diet-*, DietList.css) and reuses the Week plan / Shopping list classes (week-*, shopping-*); only its own parts are here. */
 
 /* add screen: "own item" row of the search results, and the own item form (a product with grams: ProductGramsPicker) */
 .manual-own-option {
@@ -17,8 +17,8 @@
   gap: var(--space-2);
 }
 
-.manual-field .meals-sort-select,
-.manual-edit .meals-sort-select {
+.manual-field .diet-select,
+.manual-edit .diet-select {
   padding: 0 var(--space-2);
 }
 

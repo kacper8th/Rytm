@@ -11,6 +11,7 @@ import { ExportButton } from "../../../shared/ui/ExportButton";
 import { ImportButton } from "../../../shared/ui/ImportButton";
 import { checkMealsFile } from "./meals-import";
 import "./MealsScreen.css";
+import "../DietList.css";
 
 type SortKey = "name" | "kcal" | "protein" | "fat" | "carbs";
 type Sort = { key: SortKey; descending: boolean };
@@ -77,20 +78,20 @@ export function MealsScreen() {
 
       <input
         type="search"
-        className="meals-search"
+        className="diet-search"
         placeholder="Szukaj dania…"
         aria-label="Szukaj dań"
         value={query}
         onChange={(e) => setQuery(e.target.value)}
       />
 
-      <div className="meals-sort">
-        <label className="meals-sort-label" htmlFor="meals-sort-key">
+      <div className="diet-sort">
+        <label className="diet-sort-label" htmlFor="meals-sort-key">
           Sortuj według
         </label>
         <select
           id="meals-sort-key"
-          className="meals-sort-select"
+          className="diet-select"
           value={sort.key}
           onChange={(e) => {
             const key = e.target.value as SortKey;
@@ -106,7 +107,7 @@ export function MealsScreen() {
         </select>
         <button
           type="button"
-          className="meals-sort-direction"
+          className="diet-sort-direction"
           onClick={() => setSort((s) => ({ ...s, descending: !s.descending }))}
           aria-label={sort.descending ? "Malejąco" : "Rosnąco"}
         >
@@ -114,28 +115,28 @@ export function MealsScreen() {
         </button>
       </div>
 
-      <div className="meals-layout">
-        <ul className="meals-list">
+      <div className="diet-layout">
+        <ul className="diet-rows">
           {meals.map((meal) => {
             const isOpen = openId === meal.id;
             const totals = baseTotals.get(meal.id)!;
             return (
-              <li key={meal.id} className={"meals-item" + (isOpen ? " is-open" : "")}>
+              <li key={meal.id} className={"diet-row" + (isOpen ? " is-open" : "")}>
                 <button
                   type="button"
-                  className="meals-item-summary"
+                  className="diet-row-summary"
                   aria-expanded={isOpen}
                   onClick={() => setOpenId(isOpen ? null : meal.id)}
                 >
                   <span className="meals-item-main">
-                    <span className="meals-item-name">{meal.name}</span>
+                    <span className="diet-row-name">{meal.name}</span>
                     <Tags meal={meal} />
                   </span>
-                  <span className={"meals-item-kcal" + (sort.key === "kcal" ? " is-sorted" : "")}>
+                  <span className={"diet-row-kcal" + (sort.key === "kcal" ? " is-sorted" : "")}>
                     {number.format(totals.kcal)}
-                    <span className="meals-unit"> kcal</span>
+                    <span className="diet-unit"> kcal</span>
                   </span>
-                  <span className="meals-item-macros">
+                  <span className="diet-row-macros">
                     {MACROS_ON_CARD.map((key) => (
                       <span key={key} className={sort.key === key ? "is-sorted" : undefined}>
                         {nutrientShort(key)} {number.format(totals[key])} g
@@ -146,7 +147,7 @@ export function MealsScreen() {
 
                 {/* phone: details under the card */}
                 {isOpen && (
-                  <div className="meals-details meals-details-inline" onClick={collapseOnClick(() => setOpenId(null))}>
+                  <div className="diet-details diet-details-inline" onClick={collapseOnClick(() => setOpenId(null))}>
                     <MealDetails
                       meal={meal}
                       steps={steps[meal.id] ?? {}}
@@ -160,10 +161,10 @@ export function MealsScreen() {
         </ul>
 
         {/* PC: details of the selected meal next to the list */}
-        <aside className="meals-panel">
+        <aside className="diet-panel">
           {openMeal ? (
-            <div className="meals-details">
-              <h2 className="meals-panel-title">{openMeal.name}</h2>
+            <div className="diet-details">
+              <h2 className="diet-panel-title">{openMeal.name}</h2>
               <Tags meal={openMeal} />
               <MealDetails
                 meal={openMeal}
@@ -172,7 +173,7 @@ export function MealsScreen() {
               />
             </div>
           ) : (
-            <p className="meals-panel-empty">Wybierz danie z listy.</p>
+            <p className="diet-panel-empty">Wybierz danie z listy.</p>
           )}
         </aside>
       </div>

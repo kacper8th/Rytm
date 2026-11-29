@@ -7,6 +7,7 @@ import { getWeekPlan, sourceLabel, variantOf, type WeekPlanDay } from "../week-p
 import "../../meals/MealsScreen.css";
 import "../WeekPlanScreen.css";
 import "./TodayMenuScreen.css";
+import "../../DietList.css";
 
 /** `saved` is undefined when today has no plan. */
 type Load = { status: "loading" } | { status: "error"; message: string } | { status: "ready"; saved?: WeekPlanDay };
@@ -69,8 +70,8 @@ function TodayDay({ title, saved }: { title: string; saved: WeekPlanDay }) {
   const source = sourceLabel(saved.source);
   return (
     <>
-      <div className="meals-item today-menu-card">
-        <div className="meals-item-summary">
+      <div className="diet-row today-menu-card">
+        <div className="diet-row-summary">
           <PlanCardSummary
             title={
               <>

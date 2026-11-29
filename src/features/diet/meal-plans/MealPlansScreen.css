@@ -1,4 +1,4 @@
-/* Meal plans reuse the Meals layout (meals-* classes from MealsScreen.css); only plan-specific parts are here. */
+/* Meal plans use the Diet list classes (diet-*, DietList.css); only plan-specific parts are here. */
 
 .plans-target {
   margin: calc(-1 * var(--space-2)) 0 var(--space-3);
@@ -29,7 +29,7 @@
 }
 
 /* plan name: rename button above the items of the day (the form itself is the shared NameForm) */
-.meals-details > .actions {
+.diet-details > .actions {
   margin-bottom: var(--space-3);
 }
 
@@ -177,7 +177,7 @@
   margin-bottom: var(--space-3);
 }
 
-.plans-picker-header .meals-section-title {
+.plans-picker-header .diet-section-title {
   margin: 0;
 }
 

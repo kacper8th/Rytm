@@ -11,6 +11,7 @@ import "../../meals/MealsScreen.css";
 import "../../meal-plans/MealPlansScreen.css";
 import "../WeekPlanScreen.css";
 import "./WeekStatisticsScreen.css";
+import "../../DietList.css";
 
 type Load = { status: "loading" } | { status: "error"; message: string } | { status: "ready"; plan: WeekPlan };
 
@@ -81,12 +82,12 @@ function Statistics({ stats }: { stats: WeekStatistics }) {
       <section className="week-stats-group">
         <h2 className="week-stats-title">Energia</h2>
         <div className="week-stats-kcal">
-          <span className="meals-item-kcal">
+          <span className="diet-row-kcal">
             {number.format(Math.round(averages.kcal))}
-            <span className="meals-unit"> kcal</span>
+            <span className="diet-unit"> kcal</span>
           </span>
           {targetKcal !== undefined && (
-            <span className="meals-unit">
+            <span className="diet-unit">
               cel {number.format(Math.round(targetKcal))} ·{" "}
               <span className={"plans-diff" + (isOffTarget(averages.kcal, targetKcal) ? " is-off" : "")}>
                 {signed.format(((averages.kcal - targetKcal) / targetKcal) * 100)}%
@@ -132,9 +133,9 @@ function NutrientRow({ nutrientKey, stats }: { nutrientKey: NutrientKey; stats: 
       <span className="week-stats-name">{nutrient.label}</span>
       <span className="week-stats-value">
         {number.format(stats.averages[nutrientKey])}
-        <span className="meals-unit"> {nutrient.unit}</span>
+        <span className="diet-unit"> {nutrient.unit}</span>
       </span>
-      <span className="week-stats-norm meals-unit">
+      <span className="week-stats-norm diet-unit">
         {norm && (
           <>
             norma {number.format(norm.value)} {nutrient.unit} ({norm.type})

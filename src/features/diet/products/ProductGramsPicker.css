@@ -1,4 +1,4 @@
-/* Chosen product and its grams (ProductGramsPicker); the search and results use the meals-* classes. */
+/* Chosen product and its grams (ProductGramsPicker); the search and results use the Diet list classes (diet-*, DietList.css). */
 
 .product-grams {
   display: grid;

@@ -5,6 +5,7 @@ import { listShoppingLists, type ShoppingListSummary } from "./shopping-list";
 import "../../meals/MealsScreen.css";
 import "../WeekPlanScreen.css";
 import "./ShoppingList.css";
+import "../../DietList.css";
 
 type Load = { status: "loading" } | { status: "error"; message: string } | { status: "ready"; lists: ShoppingListSummary[] };
 
@@ -55,12 +56,12 @@ export function ShoppingListsScreen() {
         (load.lists.length === 0 ? (
           <p className="meals-empty">Brak list zakupów.</p>
         ) : (
-          <ul className="meals-list">
+          <ul className="diet-rows">
             {load.lists.map((list) => (
-              <li key={list.id} className="meals-item">
-                <Link to={`/diet/shopping-lists/${list.id}`} className="meals-item-summary shopping-link">
-                  <span className="meals-item-name">{dateRangeLabel(list.from, list.to)}</span>
-                  <span className="meals-item-macros">
+              <li key={list.id} className="diet-row">
+                <Link to={`/diet/shopping-lists/${list.id}`} className="diet-row-summary shopping-link">
+                  <span className="diet-row-name">{dateRangeLabel(list.from, list.to)}</span>
+                  <span className="diet-row-macros">
                     <span>{list.items} prod.</span>
                     <span className={list.checked === list.items ? "shopping-done" : undefined}>
                       kupione {list.checked}/{list.items}

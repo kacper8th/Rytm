@@ -17,6 +17,7 @@ import { ExportButton } from "../../../shared/ui/ExportButton";
 import { ImportButton } from "../../../shared/ui/ImportButton";
 import { checkProductsFile } from "./products-import";
 import "./ProductsScreen.css";
+import "../DietList.css";
 
 type SortKey = "name" | NutrientKey;
 type Sort = { key: SortKey; descending: boolean };
@@ -99,7 +100,7 @@ export function ProductsScreen() {
 
       <input
         type="search"
-        className="products-search"
+        className="diet-search"
         placeholder="Szukaj: nazwa, firma, kategoria…"
         aria-label="Szukaj produktów"
         value={query}
@@ -107,13 +108,13 @@ export function ProductsScreen() {
       />
 
       {/* phone: sort controls above the list */}
-      <div className="products-sort">
-        <label className="products-sort-label" htmlFor="products-sort-key">
+      <div className="diet-sort">
+        <label className="diet-sort-label" htmlFor="products-sort-key">
           Sortuj według
         </label>
         <select
           id="products-sort-key"
-          className="products-sort-select"
+          className="diet-select"
           value={sort.key}
           onChange={(e) => {
             const key = e.target.value as SortKey;
@@ -133,7 +134,7 @@ export function ProductsScreen() {
         </select>
         <button
           type="button"
-          className="products-sort-direction"
+          className="diet-sort-direction"
           onClick={() => setSort((s) => ({ ...s, descending: !s.descending }))}
           aria-label={sort.descending ? "Malejąco" : "Rosnąco"}
         >
@@ -142,26 +143,26 @@ export function ProductsScreen() {
       </div>
 
       {/* phone: list of cards */}
-      <ul className="products-list">
+      <ul className="diet-rows">
         {products.map((product) => {
           const isOpen = openId === product.id;
           return (
-            <li key={product.id} className={"products-item" + (isOpen ? " is-open" : "")}>
+            <li key={product.id} className={"diet-row" + (isOpen ? " is-open" : "")}>
               <button
                 type="button"
-                className="products-item-summary"
+                className="diet-row-summary"
                 aria-expanded={isOpen}
                 onClick={() => setOpenId(isOpen ? null : product.id)}
               >
                 <span className="products-item-main">
-                  <span className="products-item-name">{product.name}</span>
+                  <span className="diet-row-name">{product.name}</span>
                   <span className="products-item-sub">{productSubtitle(product)}</span>
                 </span>
-                <span className="products-item-kcal">
+                <span className="diet-row-kcal">
                   {number.format(product.nutrients.kcal)}
-                  <span className="products-unit"> kcal</span>
+                  <span className="diet-unit"> kcal</span>
                 </span>
-                <span className="products-item-macros">
+                <span className="diet-row-macros">
                   {MACROS_ON_CARD.map((key) => {
                     const nutrient = NUTRIENTS.find((n) => n.key === key)!;
                     return (
@@ -234,7 +235,7 @@ export function ProductsScreen() {
             {products.map((product) => (
               <tr key={product.id}>
                 <th scope="row" className="products-table-name">
-                  <span className="products-item-name">{product.name}</span>
+                  <span className="diet-row-name">{product.name}</span>
                   <span className="products-item-sub">{productSubtitle(product)}</span>
                 </th>
                 {NUTRIENTS.map((n) => (
@@ -256,7 +257,7 @@ export function ProductsScreen() {
           <ul className="products-warnings-list">
             {warnings.map((warning) => (
               <li key={`${warning.productId}-${warning.type}`}>
-                <span className="products-item-name">
+                <span className="diet-row-name">
                   {allProducts.find((p) => p.id === warning.productId)?.name ?? warning.productId}
                 </span>
                 <span className="products-item-sub">
@@ -303,7 +304,7 @@ function SortButton({ label, unit, active, sort, onClick }: SortButtonProps) {
         {label}
         {active && <span aria-hidden="true">{sort.descending ? " ↓" : " ↑"}</span>}
       </span>
-      {unit && <span className="products-unit">{unit}</span>}
+      {unit && <span className="diet-unit">{unit}</span>}
     </button>
   );
 }

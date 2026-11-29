@@ -1,4 +1,4 @@
-/* Week plan reuses the Meals / Meal plans layout (meals-*, plans-* classes); only week-specific parts are here. */
+/* Week plan uses the Diet list classes (diet-*, DietList.css) and reuses the Meals / Meal plans classes (meals-empty, plans-*); only week-specific parts are here. */
 
 /* day cards */
 .week-day.is-today:not(.is-open) {
@@ -31,7 +31,7 @@
   padding: var(--space-3) var(--space-4);
 }
 
-.week-plan .meals-item-summary:disabled {
+.week-plan .diet-row-summary:disabled {
   opacity: 0.6;
   cursor: progress;
 }
@@ -61,7 +61,7 @@
   margin-bottom: var(--space-3);
 }
 
-.week-picker-header .meals-panel-title {
+.week-picker-header .diet-panel-title {
   margin: 0;
 }
 

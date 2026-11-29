@@ -36,6 +36,7 @@ import {
   type WeekSummary,
 } from "./week-plan";
 import "./WeekPlanScreen.css";
+import "../DietList.css";
 
 type Load = { status: "loading" } | { status: "error"; message: string } | { status: "ready"; plan: WeekPlan };
 
@@ -303,8 +304,8 @@ function WeekDays({ weekStart, plan, openDay, busy, onToggle, onPick, onClear, o
         )}
       </div>
 
-      <div className="meals-layout">
-        <ul className="meals-list">
+      <div className="diet-layout">
+        <ul className="diet-rows">
           {Array.from({ length: DAYS_IN_WEEK }, (_, day) => {
             const saved = byDay.get(day);
             const isToday = day === today;
@@ -317,11 +318,11 @@ function WeekDays({ weekStart, plan, openDay, busy, onToggle, onPick, onClear, o
 
             if (!saved) {
               return (
-                <li key={day} className={"meals-item week-day" + (isToday ? " is-today" : "")}>
+                <li key={day} className={"diet-row week-day" + (isToday ? " is-today" : "")}>
                   <div className="week-empty-day">
-                    <span className="meals-item-name">
+                    <span className="diet-row-name">
                       {label}
-                      <span className="meals-unit"> - brak planu</span>
+                      <span className="diet-unit"> - brak planu</span>
                     </span>
                     <button type="button" className="button" disabled={busy} onClick={() => onPick(day)}>
                       Wybierz
@@ -336,11 +337,11 @@ function WeekDays({ weekStart, plan, openDay, busy, onToggle, onPick, onClear, o
             return (
               <li
                 key={day}
-                className={"meals-item week-day" + (isToday ? " is-today" : "") + (isOpen ? " is-open" : "")}
+                className={"diet-row week-day" + (isToday ? " is-today" : "") + (isOpen ? " is-open" : "")}
               >
                 <button
                   type="button"
-                  className="meals-item-summary"
+                  className="diet-row-summary"
                   aria-expanded={isOpen}
                   onClick={() => onToggle(day)}
                 >
@@ -357,21 +358,21 @@ function WeekDays({ weekStart, plan, openDay, busy, onToggle, onPick, onClear, o
                 </button>
 
                 {/* phone: details under the card */}
-                {isOpen && <div className="meals-details meals-details-inline">{details(saved)}</div>}
+                {isOpen && <div className="diet-details diet-details-inline">{details(saved)}</div>}
               </li>
             );
           })}
         </ul>
 
         {/* PC: details of the selected day next to the list */}
-        <aside className="meals-panel">
+        <aside className="diet-panel">
           {open ? (
-            <div className="meals-details">
-              <h2 className="meals-panel-title">{dayLabel(weekStart, open.day)}</h2>
+            <div className="diet-details">
+              <h2 className="diet-panel-title">{dayLabel(weekStart, open.day)}</h2>
               {details(open)}
             </div>
           ) : (
-            <p className="meals-panel-empty">Wybierz dzień z listy.</p>
+            <p className="diet-panel-empty">Wybierz dzień z listy.</p>
           )}
         </aside>
       </div>
@@ -423,7 +424,7 @@ function PlanPicker({ title, current, busy, onPick, onCancel }: PlanPickerProps)
   return (
     <section className="week-picker is-wide">
       <div className="week-picker-header">
-        <h2 className="meals-panel-title">Wybierz jadłospis - {title}</h2>
+        <h2 className="diet-panel-title">Wybierz jadłospis - {title}</h2>
         <button type="button" className="button" onClick={onCancel}>
           Anuluj
         </button>
@@ -433,13 +434,13 @@ function PlanPicker({ title, current, busy, onPick, onCancel }: PlanPickerProps)
         <p className="meals-empty">Brak jadłospisów.</p>
       ) : (
         <>
-          <div className="meals-sort">
-            <label className="meals-sort-label" htmlFor="week-plan-variant">
+          <div className="diet-sort">
+            <label className="diet-sort-label" htmlFor="week-plan-variant">
               Wariant
             </label>
             <select
               id="week-plan-variant"
-              className="meals-sort-select"
+              className="diet-select"
               value={variant.id}
               onChange={(e) => {
                 setVariantId(e.target.value);
@@ -457,15 +458,15 @@ function PlanPicker({ title, current, busy, onPick, onCancel }: PlanPickerProps)
             Cel: {number.format(variant.targetKcal)} kcal · wyróżnione: poza ±{TARGET_TOLERANCE * 100}%
           </p>
 
-          <div className="meals-layout">
-            <ul className="meals-list">
+          <div className="diet-layout">
+            <ul className="diet-rows">
               {variant.plans.map((plan) => {
                 const isOpen = openId === plan.id;
                 return (
-                  <li key={plan.id} className={"meals-item" + (isOpen ? " is-open" : "")}>
+                  <li key={plan.id} className={"diet-row" + (isOpen ? " is-open" : "")}>
                     <button
                       type="button"
-                      className="meals-item-summary"
+                      className="diet-row-summary"
                       aria-expanded={isOpen}
                       onClick={() => setOpenId(isOpen ? null : plan.id)}
                     >
@@ -482,21 +483,21 @@ function PlanPicker({ title, current, busy, onPick, onCancel }: PlanPickerProps)
                     </button>
 
                     {/* phone: details under the card */}
-                    {isOpen && <div className="meals-details meals-details-inline">{details(plan)}</div>}
+                    {isOpen && <div className="diet-details diet-details-inline">{details(plan)}</div>}
                   </li>
                 );
               })}
             </ul>
 
             {/* PC: details of the opened plan next to the list */}
-            <aside className="meals-panel">
+            <aside className="diet-panel">
               {openPlan ? (
-                <div className="meals-details">
-                  <h2 className="meals-panel-title">{openPlan.name}</h2>
+                <div className="diet-details">
+                  <h2 className="diet-panel-title">{openPlan.name}</h2>
                   {details(openPlan)}
                 </div>
               ) : (
-                <p className="meals-panel-empty">Kliknij jadłospis, żeby zobaczyć, co zawiera.</p>
+                <p className="diet-panel-empty">Kliknij jadłospis, żeby zobaczyć, co zawiera.</p>
               )}
             </aside>
           </div>
@@ -536,7 +537,7 @@ function WeekCopyPicker({ weekStart, busy, onPick, onCancel }: WeekCopyPickerPro
   return (
     <section className="week-picker">
       <div className="week-picker-header">
-        <h2 className="meals-panel-title">Skopiuj do {weekLabel(weekStart)} z tygodnia:</h2>
+        <h2 className="diet-panel-title">Skopiuj do {weekLabel(weekStart)} z tygodnia:</h2>
         <button type="button" className="button" onClick={onCancel}>
           Anuluj
         </button>
@@ -557,17 +558,17 @@ function WeekCopyPicker({ weekStart, busy, onPick, onCancel }: WeekCopyPickerPro
         (weeks.weeks.length === 0 ? (
           <p className="meals-empty">Brak innych zaplanowanych tygodni.</p>
         ) : (
-          <ul className="meals-list week-picker-list">
+          <ul className="diet-rows week-picker-list">
             {weeks.weeks.map((week) => (
-              <li key={week.weekStart} className="meals-item">
+              <li key={week.weekStart} className="diet-row">
                 <button
                   type="button"
-                  className="meals-item-summary"
+                  className="diet-row-summary"
                   disabled={busy}
                   onClick={() => onPick(week.weekStart)}
                 >
-                  <span className="meals-item-name">{weekLabel(week.weekStart)}</span>
-                  <span className="meals-item-macros">
+                  <span className="diet-row-name">{weekLabel(week.weekStart)}</span>
+                  <span className="diet-row-macros">
                     Zaplanowane: {week.days}/{DAYS_IN_WEEK} dni
                   </span>
                 </button>

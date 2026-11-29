@@ -8,6 +8,7 @@ import "../week-plan/WeekPlanScreen.css";
 import "../week-plan/shopping-list/ShoppingList.css";
 import "../week-plan/shopping-list/manual-items/ManualItems.css";
 import "./Pantry.css";
+import "../DietList.css";
 
 type Load = { status: "loading" } | { status: "error"; message: string } | { status: "ready"; items: PantryItem[] };
 
@@ -212,12 +213,12 @@ function PantryRow({ name, item, busy, editing, onEdit, onCancel, onSave, onRemo
       <li className="pantry-item">
         <div className="manual-edit pantry-edit">
           <label className="manual-field">
-            <span className="meals-sort-label">{name} (g)</span>
+            <span className="diet-sort-label">{name} (g)</span>
             <input
               type="number"
               inputMode="decimal"
               min="0"
-              className="meals-sort-select"
+              className="diet-select"
               value={grams}
               autoFocus
               onChange={(e) => setGrams(e.target.value)}
@@ -246,7 +247,7 @@ function PantryRow({ name, item, busy, editing, onEdit, onCancel, onSave, onRemo
       <span className={"shopping-item-name" + (onEdit ? "" : " pantry-missing")}>{name}</span>
       <span className="shopping-item-grams">
         {number.format(item.grams)}
-        <span className="meals-unit"> g</span>
+        <span className="diet-unit"> g</span>
       </span>
       {onEdit && (
         <button type="button" className="square-button" disabled={busy} aria-label={`Edytuj: ${name}`} onClick={onEdit}>

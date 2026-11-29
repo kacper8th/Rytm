@@ -25,6 +25,7 @@ import { ImportButton } from "../../../shared/ui/ImportButton";
 import { NameForm } from "../../../shared/ui/NameForm";
 import { checkMealPlansFile } from "./meal-plans-import";
 import "./MealPlansScreen.css";
+import "../DietList.css";
 
 /** Saving a new name; on error the form stays open so the user can retry. */
 type Saving = { status: "idle" } | { status: "saving" } | { status: "error"; message: string };
@@ -180,13 +181,13 @@ export function MealPlansScreen() {
         <ImportButton id="meal-plans" check={checkMealPlansFile} />
       </PlansHeader>
 
-      <div className="meals-sort">
-        <label className="meals-sort-label" htmlFor="meal-plans-variant">
+      <div className="diet-sort">
+        <label className="diet-sort-label" htmlFor="meal-plans-variant">
           Wariant
         </label>
         <select
           id="meal-plans-variant"
-          className="meals-sort-select"
+          className="diet-select"
           value={variant.id}
           onChange={(e) => {
             setVariantId(e.target.value);
@@ -207,13 +208,13 @@ export function MealPlansScreen() {
 
       {variant.plans.length === 0 && !newDraft && <p className="meals-empty">Brak jadłospisów w tym wariancie.</p>}
 
-      <div className="meals-layout">
-        <ul className="meals-list">
+      <div className="diet-layout">
+        <ul className="diet-rows">
           {/* phone: a new plan's draft above the plan cards */}
           {newDraft && (
-            <li className="meals-item is-open plans-new-item">
-              <div className="meals-details meals-details-inline">
-                <h2 className="meals-section-title plans-new-title">Nowy jadłospis</h2>
+            <li className="diet-row is-open plans-new-item">
+              <div className="diet-details diet-details-inline">
+                <h2 className="diet-section-title plans-new-title">Nowy jadłospis</h2>
                 {newEditor(newDraft)}
               </div>
             </li>
@@ -221,10 +222,10 @@ export function MealPlansScreen() {
           {variant.plans.map((plan) => {
             const isOpen = openId === plan.id;
             return (
-              <li key={plan.id} className={"meals-item" + (isOpen ? " is-open" : "")}>
+              <li key={plan.id} className={"diet-row" + (isOpen ? " is-open" : "")}>
                 <button
                   type="button"
-                  className="meals-item-summary"
+                  className="diet-row-summary"
                   aria-expanded={isOpen}
                   onClick={() => open(isOpen ? null : plan.id)}
                 >
@@ -232,26 +233,26 @@ export function MealPlansScreen() {
                 </button>
 
                 {/* phone: details under the card */}
-                {isOpen && <div className="meals-details meals-details-inline">{details(plan)}</div>}
+                {isOpen && <div className="diet-details diet-details-inline">{details(plan)}</div>}
               </li>
             );
           })}
         </ul>
 
         {/* PC: details of the selected plan next to the list */}
-        <aside className="meals-panel">
+        <aside className="diet-panel">
           {newDraft ? (
-            <div className="meals-details">
-              <h2 className="meals-panel-title">Nowy jadłospis</h2>
+            <div className="diet-details">
+              <h2 className="diet-panel-title">Nowy jadłospis</h2>
               {newEditor(newDraft)}
             </div>
           ) : openPlan ? (
-            <div className="meals-details">
-              <h2 className="meals-panel-title">{openPlan.name}</h2>
+            <div className="diet-details">
+              <h2 className="diet-panel-title">{openPlan.name}</h2>
               {details(openPlan)}
             </div>
           ) : (
-            <p className="meals-panel-empty">Wybierz jadłospis z listy.</p>
+            <p className="diet-panel-empty">Wybierz jadłospis z listy.</p>
           )}
         </aside>
       </div>

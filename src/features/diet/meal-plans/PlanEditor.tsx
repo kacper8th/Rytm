@@ -28,6 +28,7 @@ import {
 } from "./meal-plans";
 import { ItemSummary, PlanCardSummary } from "./PlanItems";
 import "./MealPlansScreen.css";
+import "../DietList.css";
 
 /**
  * Edit mode of one meal plan: gain steps of a meal, swap a meal or a product, product grams, add and remove items.
@@ -304,7 +305,7 @@ export function PlanEditor(props: PlanEditorProps) {
                     {removeButton(key)}
                   </div>
                   {isOpen && meal && (
-                    <div className="meals-details plans-item-details">
+                    <div className="diet-details plans-item-details">
                       <MealDetails
                         meal={meal}
                         steps={item.steps}
@@ -332,7 +333,7 @@ export function PlanEditor(props: PlanEditorProps) {
                         value={gramsText[key] ?? number.format(item.grams)}
                         onChange={(e) => changeGrams(key, item, e.target.value)}
                       />
-                      <span className="meals-unit">g</span>
+                      <span className="diet-unit">g</span>
                     </label>
                     <button type="button" className="button" onClick={() => setPicker({ mode: "swap", key })}>
                       Zmień produkt
@@ -368,7 +369,7 @@ type Totals = ReturnType<typeof itemsTotals>;
 /** Difference of the draft from the saved plan: kcal and macros; up in green, down in red (by the shown, rounded value). */
 function ChangeRow({ totals, saved }: { totals: Totals; saved: Totals }) {
   return (
-    <span className="meals-item-macros plans-change">
+    <span className="diet-row-macros plans-change">
       <span>Zmiana:</span>
       {CHANGE_KEYS.map((key) => {
         const diff = Math.round((totals[key] - saved[key]) * 10) / 10;
@@ -387,7 +388,7 @@ function ChangeRow({ totals, saved }: { totals: Totals; saved: Totals }) {
 function PickerHeader({ title, onCancel }: { title: string; onCancel: () => void }) {
   return (
     <div className="plans-picker-header">
-      <h3 className="meals-section-title">{title}</h3>
+      <h3 className="diet-section-title">{title}</h3>
       <button type="button" className="button" onClick={onCancel}>
         Anuluj
       </button>
@@ -408,7 +409,7 @@ function ChoiceList<K extends string>({ title, hint, options, onPick, onCancel }
   return (
     <div className="plans-picker">
       <PickerHeader title={title} onCancel={onCancel} />
-      <p className="meals-note">{hint}</p>
+      <p className="diet-note">{hint}</p>
       <ul className="plans-items">
         {options.map(({ key, label }) => (
           <li key={key} className="plans-item">
@@ -475,7 +476,7 @@ function MealPicker({ title, mealType, currentId, onPick, onCancel }: MealPicker
           </button>
         ))}
       </div>
-      {meals.length === 0 && <p className="meals-note">Brak dań.</p>}
+      {meals.length === 0 && <p className="diet-note">Brak dań.</p>}
       <ul className="plans-items">
         {meals.map((meal) => {
           const isOpen = openId === meal.id;
@@ -497,7 +498,7 @@ function MealPicker({ title, mealType, currentId, onPick, onCancel }: MealPicker
                 />
               </button>
               {isOpen && (
-                <div className="meals-details plans-item-details">
+                <div className="diet-details plans-item-details">
                   <div className="actions">
                     <button type="button" className="button is-primary" onClick={() => onPick(meal, steps)}>
                       Wybierz
@@ -545,8 +546,8 @@ function ProductPicker({ title, mealType, currentId, onPick, onCancel }: Product
         autoFocus
         onChange={(e) => setQuery(e.target.value)}
       />
-      <p className="meals-note">Wartości na 100 g.</p>
-      {products.length === 0 && <p className="meals-note">Brak produktów.</p>}
+      <p className="diet-note">Wartości na 100 g.</p>
+      {products.length === 0 && <p className="diet-note">Brak produktów.</p>}
       <ul className="plans-items">
         {products.map((product) => (
           <li key={product.id} className="plans-item">
@@ -572,13 +573,13 @@ function OptionSummary({ name, note, totals }: OptionSummaryProps) {
     <>
       <span className="plans-item-name">
         {name}
-        {note && <span className="meals-unit"> · {note}</span>}
+        {note && <span className="diet-unit"> · {note}</span>}
       </span>
-      <span className="meals-item-kcal">
+      <span className="diet-row-kcal">
         {number.format(totals.kcal)}
-        <span className="meals-unit"> kcal</span>
+        <span className="diet-unit"> kcal</span>
       </span>
-      <span className="meals-item-macros">
+      <span className="diet-row-macros">
         {MACROS_ON_CARD.map((key) => (
           <span key={key}>
             {nutrientShort(key)} {number.format(totals[key])} g

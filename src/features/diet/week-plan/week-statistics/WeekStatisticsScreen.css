@@ -1,4 +1,4 @@
-/* Week statistics reuses the Meals / Meal plans / Week plan classes (meals-*, plans-*, week-*); only its own parts are here. */
+/* Week statistics uses the Diet list classes (diet-*, DietList.css) and reuses the Meals / Meal plans / Week plan classes (meals-empty, plans-*, week-*); only its own parts are here. */
 
 .week-stats {
   max-width: 640px;

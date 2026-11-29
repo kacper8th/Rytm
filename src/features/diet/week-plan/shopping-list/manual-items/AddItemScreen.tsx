@@ -5,10 +5,10 @@ import { ProductGramsPicker } from "../../../products/ProductGramsPicker";
 import { dateRangeLabel } from "../../../../../shared/dates";
 import { getShoppingList, type ShoppingList } from "../shopping-list";
 import { addOwnItem, addProduct } from "./manual-items";
-import "../../../meals/MealsScreen.css";
 import "../../WeekPlanScreen.css";
 import "../ShoppingList.css";
 import "./ManualItems.css";
+import "../../../DietList.css";
 
 type Choice = { kind: "none" } | { kind: "product"; product: Product } | { kind: "own" };
 
@@ -79,10 +79,10 @@ export function AddItemScreen() {
           grams={grams}
           onGrams={setGrams}
           extraResult={
-            <li className="meals-item manual-own-option">
-              <button type="button" className="meals-item-summary" onClick={chooseOwn}>
-                <span className="meals-item-name">Dodaj jako własną pozycję: „{query.trim()}”</span>
-                <span className="meals-item-macros">poza bazą produktów - trafi do grupy „Inne”</span>
+            <li className="diet-row manual-own-option">
+              <button type="button" className="diet-row-summary" onClick={chooseOwn}>
+                <span className="diet-row-name">Dodaj jako własną pozycję: „{query.trim()}”</span>
+                <span className="diet-row-macros">poza bazą produktów - trafi do grupy „Inne”</span>
               </button>
             </li>
           }
@@ -92,13 +92,13 @@ export function AddItemScreen() {
       {choice.kind === "own" && (
         <div className="manual-form">
           <label className="manual-field">
-            <span className="meals-sort-label">Nazwa</span>
-            <input className="meals-sort-select" value={ownName} onChange={(e) => setOwnName(e.target.value)} />
+            <span className="diet-sort-label">Nazwa</span>
+            <input className="diet-select" value={ownName} onChange={(e) => setOwnName(e.target.value)} />
           </label>
           <label className="manual-field">
-            <span className="meals-sort-label">Ilość</span>
+            <span className="diet-sort-label">Ilość</span>
             <input
-              className="meals-sort-select"
+              className="diet-select"
               placeholder="np. 2 szt., 1 op. (opcjonalnie)"
               value={amount}
               autoFocus

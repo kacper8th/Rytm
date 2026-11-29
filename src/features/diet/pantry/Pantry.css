@@ -1,4 +1,4 @@
-/* Pantry reuses the Meals / Week plan / Shopping list / Manual items classes (meals-*, week-*, shopping-*, manual-*); only its own parts are here. */
+/* Pantry uses the Diet list classes (diet-*, DietList.css) and reuses the Meals / Week plan / Shopping list / Manual items classes (meals-empty, week-*, shopping-*, manual-*); only its own parts are here. */
 
 /* name, grams, ✎, ✕ on one line */
 .pantry-item {

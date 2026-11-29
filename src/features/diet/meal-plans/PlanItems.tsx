@@ -12,6 +12,7 @@ import {
   type MealPlanItem,
 } from "./meal-plans";
 import "./MealPlansScreen.css";
+import "../DietList.css";
 
 /** Parts of a meal plan shared by Meal plans and Week plan. */
 
@@ -27,16 +28,16 @@ type PlanCardSummaryProps = {
   targetKcal?: number;
 };
 
-/** Content of a plan card (goes inside a .meals-item-summary button): title, kcal, macros, difference from the target. */
+/** Content of a plan card (goes inside a .diet-row-summary button): title, kcal, macros, difference from the target. */
 export function PlanCardSummary({ title, totals, targetKcal }: PlanCardSummaryProps) {
   return (
     <>
-      <span className="meals-item-name">{title}</span>
-      <span className="meals-item-kcal">
+      <span className="diet-row-name">{title}</span>
+      <span className="diet-row-kcal">
         {number.format(totals.kcal)}
-        <span className="meals-unit"> kcal</span>
+        <span className="diet-unit"> kcal</span>
       </span>
-      <span className="meals-item-macros">
+      <span className="diet-row-macros">
         {MACROS_ON_PLAN.map((key) => (
           <span key={key}>
             {nutrientShort(key)} {number.format(totals[key])} g
@@ -74,7 +75,7 @@ export function PlanItems({ items }: { items: readonly MealPlanItem[] }) {
                   <ItemSummary item={item} />
                 </button>
                 {isOpen && (
-                  <div className="meals-details plans-item-details" onClick={collapseOnClick(() => setOpenIndex(null))}>
+                  <div className="diet-details plans-item-details" onClick={collapseOnClick(() => setOpenIndex(null))}>
                     <MealDetails meal={meal} steps={item.steps} macrosOnly />
                   </div>
                 )}
@@ -113,13 +114,13 @@ export function ItemSummary({ item }: { item: MealPlanItem }) {
       {type}
       <span className="plans-item-name">
         {found.name}
-        {item.kind === "product" && <span className="meals-unit"> · {number.format(item.grams)} g</span>}
+        {item.kind === "product" && <span className="diet-unit"> · {number.format(item.grams)} g</span>}
       </span>
-      <span className="meals-item-kcal">
+      <span className="diet-row-kcal">
         {number.format(totals.kcal)}
-        <span className="meals-unit"> kcal</span>
+        <span className="diet-unit"> kcal</span>
       </span>
-      <span className="meals-item-macros">
+      <span className="diet-row-macros">
         {MACROS_ON_CARD.map((key) => (
           <span key={key}>
             {nutrientShort(key)} {number.format(totals[key])} g
