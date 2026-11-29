@@ -121,8 +121,8 @@ export async function saveSettings(settings: Settings): Promise<Settings> {
   return (await response.json()) as Settings;
 }
 
-/** All runs of a counter, the newest first. */
-export async function getRuns(habitId: string): Promise<Run[]> {
-  const response = await request(`${habitUrl(habitId)}/runs`);
+/** All runs of all counters, by counter, each counter's newest first. */
+export async function getAllRuns(): Promise<Run[]> {
+  const response = await request("/api/habits/runs");
   return (await response.json()) as Run[];
 }

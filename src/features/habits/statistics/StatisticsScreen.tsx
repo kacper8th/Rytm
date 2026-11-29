@@ -11,7 +11,7 @@ import {
 import { occursOn, WEEKDAY_SHORT_NAMES } from "../../../shared/recurrence";
 import { PeriodNav } from "../../../shared/ui/PeriodNav";
 import { habitLabel } from "../HabitList";
-import { getEntries, getHabits, getRuns, goalRule, type Entry, type Habit, type Run } from "../habits";
+import { getAllRuns, getEntries, getHabits, goalRule, type Entry, type Habit, type Run } from "../habits";
 import {
   entriesIn,
   formatAmount,
@@ -76,10 +76,10 @@ export function StatisticsScreen() {
     let cancelled = false;
     setLoad({ status: "loading" });
     (async () => {
-      const [habits, entries] = await Promise.all([getHabits(), getEntries(from, to)]);
-      const counters = habits.filter((h) => h.kind === "counter");
-      const runLists = await Promise.all(counters.map((c) => getRuns(c.id)));
-      return { habits, entries, runs: new Map(counters.map((c, i) => [c.id, runLists[i]])) };
+      const [habits, entries, allRuns] = await Promise.all([getHabits(), getEntries(from, to), getAllRuns()]);
+      const runs = new Map<string, Run[]>();
+      for (const run of allRuns) runs.set(run.habitId, [...(runs.get(run.habitId) ?? []), run]);
+      return { habits, entries, runs };
     })().then(
       (data) => !cancelled && setLoad({ status: "ready", data }),
       (error: Error) => !cancelled && setLoad({ status: "error", message: error.message }),
