@@ -45,7 +45,7 @@ export function WeightSection({ profile, busy, run, update }: SectionProps) {
           <span>Dzień</span>
           <input
             type="date"
-            className="profile-input"
+            className="input"
             max={today()}
             value={date}
             onChange={(e) => setDate(e.target.value)}
@@ -59,18 +59,18 @@ export function WeightSection({ profile, busy, run, update }: SectionProps) {
             min="20"
             max="300"
             step="0.1"
-            className="profile-input"
+            className="input"
             value={weight}
             onChange={(e) => setWeight(e.target.value)}
           />
         </label>
-        <button type="button" className="profile-button is-primary" disabled={busy || !valid} onClick={save}>
+        <button type="button" className="button is-primary" disabled={busy || !valid} onClick={save}>
           {replaces ? "Zastąp pomiar" : "Dodaj pomiar"}
         </button>
       </div>
 
       {latest && (
-        <Link to="/training/profile/weight-history" className="profile-button">
+        <Link to="/training/profile/weight-history" className="button">
           Pokaż historię pomiarów
         </Link>
       )}

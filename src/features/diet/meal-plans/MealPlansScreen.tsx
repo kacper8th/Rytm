@@ -133,28 +133,28 @@ export function MealPlansScreen() {
             }}
           />
         ) : (
-          <div className="plans-actions">
-            <button type="button" className="plans-button" disabled={busyDeleting} onClick={() => setRenaming(true)}>
+          <div className="actions">
+            <button type="button" className="button" disabled={busyDeleting} onClick={() => setRenaming(true)}>
               Zmień nazwę
             </button>
-            <button type="button" className="plans-button" disabled={busyDeleting} onClick={() => setEditing(true)}>
+            <button type="button" className="button" disabled={busyDeleting} onClick={() => setEditing(true)}>
               Edytuj
             </button>
             <button
               type="button"
-              className="plans-button"
+              className="button"
               disabled={busyDeleting}
               onClick={() => startNew(copyName(plan.name), plan.items)}
             >
               Kopiuj
             </button>
-            <button type="button" className="plans-button" disabled={busyDeleting} onClick={() => void removePlan(plan)}>
+            <button type="button" className="button" disabled={busyDeleting} onClick={() => void removePlan(plan)}>
               {busyDeleting ? "Usuwanie…" : "Usuń jadłospis"}
             </button>
           </div>
         )}
         {deleting.status === "error" && (
-          <p className="plans-status is-error" role="alert">
+          <p className="status is-error" role="alert">
             Nie udało się usunąć. {deleting.message}
           </p>
         )}
@@ -165,7 +165,7 @@ export function MealPlansScreen() {
   return (
     <div className="meal-plans page-wide">
       <PlansHeader count={variant.plans.length}>
-        <button type="button" className="plans-button plans-new-button" onClick={() => startNew("", [])}>
+        <button type="button" className="button plans-new-button" onClick={() => startNew("", [])}>
           Nowy jadłospis
         </button>
         <ExportButton
@@ -280,23 +280,23 @@ function NameForm({ initial, saving, onSave, onCancel }: NameFormProps) {
         <span>Nazwa jadłospisu</span>
         <input
           type="text"
-          className="plans-input"
+          className="input"
           maxLength={PLAN_NAME_MAX}
           value={name}
           autoFocus
           onChange={(e) => setName(e.target.value)}
         />
       </label>
-      <div className="plans-actions">
-        <button type="submit" className="plans-button is-primary" disabled={busy || !trimmed}>
+      <div className="actions">
+        <button type="submit" className="button is-primary" disabled={busy || !trimmed}>
           {busy ? "Zapisywanie…" : "Zapisz"}
         </button>
-        <button type="button" className="plans-button" disabled={busy} onClick={onCancel}>
+        <button type="button" className="button" disabled={busy} onClick={onCancel}>
           Anuluj
         </button>
       </div>
       {saving.status === "error" && (
-        <p className="plans-status is-error" role="alert">
+        <p className="status is-error" role="alert">
           Nie udało się zapisać. {saving.message}
         </p>
       )}

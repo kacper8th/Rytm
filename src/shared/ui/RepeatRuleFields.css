@@ -1,32 +1,4 @@
-/* Fields of a repeat rule (RepeatRuleFields) — the same look as the other fields of the forms that use it. */
-
-.repeat-field {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-1);
-  margin: 0;
-  padding: 0;
-  border: none;
-  font-size: var(--font-size-sm);
-  color: var(--color-text-muted);
-}
-
-.repeat-field legend {
-  margin-bottom: var(--space-1);
-  padding: 0;
-}
-
-.repeat-field input[type="number"],
-.repeat-field select {
-  min-height: 44px;
-  padding: var(--space-2) var(--space-3);
-  background: var(--color-surface);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
-  color: var(--color-text);
-  font: inherit;
-  font-size: var(--font-size-md);
-}
+/* Fields of a repeat rule (RepeatRuleFields) — each field uses the shared .field (controls.css); only the layout of the rule is here. */
 
 .repeat-field-row {
   display: flex;
@@ -34,7 +6,7 @@
   gap: var(--space-3);
 }
 
-.repeat-field-row .repeat-field {
+.repeat-field-row .field {
   flex: 1;
   min-width: 140px;
 }

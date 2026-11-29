@@ -69,7 +69,7 @@ function BasicDataForm({ basic, busy, onSave }: FormProps) {
         <span>Data urodzenia</span>
         <input
           type="date"
-          className="profile-input"
+          className="input"
           max={today()}
           value={birthDate}
           onChange={(e) => setBirthDate(e.target.value)}
@@ -77,7 +77,7 @@ function BasicDataForm({ basic, busy, onSave }: FormProps) {
       </label>
       <label className="profile-field">
         <span>Płeć</span>
-        <select className="profile-input" value={sex} onChange={(e) => setSex(e.target.value as Sex | "")}>
+        <select className="input" value={sex} onChange={(e) => setSex(e.target.value as Sex | "")}>
           <option value="">-</option>
           {(Object.keys(SEX_LABELS) as Sex[]).map((key) => (
             <option key={key} value={key}>
@@ -93,15 +93,15 @@ function BasicDataForm({ basic, busy, onSave }: FormProps) {
           inputMode="decimal"
           min="50"
           max="250"
-          className="profile-input"
+          className="input"
           value={height}
           onChange={(e) => setHeight(e.target.value)}
         />
       </label>
-      <div className="profile-actions">
+      <div className="actions">
         <button
           type="button"
-          className="profile-button is-primary"
+          className="button is-primary"
           disabled={busy || !valid}
           onClick={() => sex !== "" && onSave({ birthDate, sex, heightCm })}
         >

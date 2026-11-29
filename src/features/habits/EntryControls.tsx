@@ -55,7 +55,7 @@ export function EntryControls({
           <button
             key={value}
             type="button"
-            className="habits-button"
+            className="button"
             disabled={disabled}
             onClick={() => onAdd(value)}
             aria-label={`Dodaj ${formatAmount(value)} ${unit} - ${habit.name}`}
@@ -74,12 +74,12 @@ export function EntryControls({
           onChange={(e) => setAmountText(e.target.value)}
           aria-label={`Ilość do dodania - ${habit.name}`}
         />
-        <button type="submit" className="habits-button" disabled={disabled || !amountValid}>
+        <button type="submit" className="button" disabled={disabled || !amountValid}>
           Dodaj
         </button>
         <button
           type="button"
-          className="habits-button"
+          className="button"
           disabled={disabled || !last}
           onClick={() => last && onDelete(last)}
           aria-label={`Cofnij ostatni wpis - ${habit.name}`}
@@ -103,7 +103,7 @@ export function EntryControls({
                   </span>
                   <button
                     type="button"
-                    className="habits-icon-button"
+                    className="icon-button"
                     disabled={disabled}
                     onClick={() => onDelete(entry)}
                     aria-label={`Usuń wpis ${formatAmount(entry.amount)} ${unit}`}

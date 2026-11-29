@@ -102,7 +102,7 @@ export function HealthSection({ profile, editMode, busy, run, update }: SectionP
                   <>
                   <button
                     type="button"
-                    className="profile-icon"
+                    className="square-button"
                     disabled={busy}
                     aria-label={`Zmień nazwę: ${area.name}`}
                     onClick={() => setEditing({ kind: "area", id: area.id })}
@@ -111,7 +111,7 @@ export function HealthSection({ profile, editMode, busy, run, update }: SectionP
                   </button>
                   <button
                     type="button"
-                    className="profile-icon"
+                    className="square-button"
                     disabled={busy || conditions.length > 0}
                     title={conditions.length > 0 ? "Obszar ma wpisy - najpierw je usuń albo przenieś" : undefined}
                     aria-label={`Usuń obszar: ${area.name}`}
@@ -153,7 +153,7 @@ export function HealthSection({ profile, editMode, busy, run, update }: SectionP
                         <>
                         <button
                           type="button"
-                          className="profile-icon"
+                          className="square-button"
                           disabled={busy}
                           aria-label={`Edytuj: ${condition.description}`}
                           onClick={() => setEditing({ kind: "condition", id: condition.id })}
@@ -162,7 +162,7 @@ export function HealthSection({ profile, editMode, busy, run, update }: SectionP
                         </button>
                         <button
                           type="button"
-                          className="profile-icon"
+                          className="square-button"
                           disabled={busy}
                           aria-label={`Usuń: ${condition.description}`}
                           onClick={() => removeCondition(condition)}
@@ -187,10 +187,10 @@ export function HealthSection({ profile, editMode, busy, run, update }: SectionP
               />
             ) : (
               editMode && (
-                <div className="profile-actions">
+                <div className="actions">
                   <button
                     type="button"
-                    className="profile-button"
+                    className="button"
                     disabled={busy}
                     onClick={() => setEditing({ kind: "new-condition", areaId: area.id })}
                   >
@@ -209,7 +209,7 @@ export function HealthSection({ profile, editMode, busy, run, update }: SectionP
             <span>Nowy obszar</span>
             <input
               type="text"
-              className="profile-input"
+              className="input"
               maxLength={100}
               value={newArea}
               onChange={(e) => setNewArea(e.target.value)}
@@ -218,7 +218,7 @@ export function HealthSection({ profile, editMode, busy, run, update }: SectionP
           </label>
           <button
             type="button"
-            className="profile-button is-primary"
+            className="button is-primary"
             disabled={busy || !newArea.trim()}
             onClick={addArea}
           >
@@ -242,23 +242,23 @@ function NameForm({ initial, busy, onSave, onCancel }: NameFormProps) {
         <span>Nazwa obszaru</span>
         <input
           type="text"
-          className="profile-input"
+          className="input"
           maxLength={100}
           value={name}
           autoFocus
           onChange={(e) => setName(e.target.value)}
         />
       </label>
-      <div className="profile-actions">
+      <div className="actions">
         <button
           type="button"
-          className="profile-button is-primary"
+          className="button is-primary"
           disabled={busy || !trimmed}
           onClick={() => onSave(trimmed)}
         >
           Zapisz
         </button>
-        <button type="button" className="profile-button" onClick={onCancel}>
+        <button type="button" className="button" onClick={onCancel}>
           Anuluj
         </button>
       </div>
@@ -286,7 +286,7 @@ function ConditionForm({ initial, areas, busy, onSave, onCancel }: ConditionForm
     <div className="profile-form">
       <label className="profile-field">
         <span>Obszar</span>
-        <select className="profile-input" value={areaId} onChange={(e) => setAreaId(e.target.value)}>
+        <select className="input" value={areaId} onChange={(e) => setAreaId(e.target.value)}>
           {areas.map((area) => (
             <option key={area.id} value={area.id}>
               {area.name}
@@ -297,7 +297,7 @@ function ConditionForm({ initial, areas, busy, onSave, onCancel }: ConditionForm
       <label className="profile-field">
         <span>Opis</span>
         <textarea
-          className="profile-input"
+          className="input"
           rows={3}
           maxLength={1000}
           value={description}
@@ -309,7 +309,7 @@ function ConditionForm({ initial, areas, busy, onSave, onCancel }: ConditionForm
         <span>Źródło (opcjonalnie)</span>
         <input
           type="text"
-          className="profile-input"
+          className="input"
           maxLength={100}
           placeholder="np. USG"
           value={source}
@@ -318,18 +318,18 @@ function ConditionForm({ initial, areas, busy, onSave, onCancel }: ConditionForm
       </label>
       <label className="profile-field">
         <span>Data (opcjonalnie)</span>
-        <input type="month" className="profile-input" value={date} onChange={(e) => setDate(e.target.value)} />
+        <input type="month" className="input" value={date} onChange={(e) => setDate(e.target.value)} />
       </label>
-      <div className="profile-actions">
+      <div className="actions">
         <button
           type="button"
-          className="profile-button is-primary"
+          className="button is-primary"
           disabled={busy || !trimmed}
           onClick={() => onSave({ areaId, description: trimmed, source: source.trim() || null, date: date || null })}
         >
           Zapisz
         </button>
-        <button type="button" className="profile-button" onClick={onCancel}>
+        <button type="button" className="button" onClick={onCancel}>
           Anuluj
         </button>
       </div>

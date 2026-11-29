@@ -111,7 +111,7 @@ export function ImportButton({
 
   return (
     <>
-      <button type="button" className="import-button" onClick={() => input.current?.click()}>
+      <button type="button" className="button import-button" onClick={() => input.current?.click()}>
         Importuj CSV
       </button>
       <input
@@ -168,7 +168,7 @@ function ImportPanel({
         <p className="import-result is-error">Plik ma błędy - nic nie zostanie zapisane.</p>
         <Lines items={check.errors} className="is-error" />
         <div className="import-actions">
-          <button type="button" className="import-button" onClick={onClose}>
+          <button type="button" className="button import-button" onClick={onClose}>
             Anuluj
           </button>
         </div>
@@ -184,10 +184,10 @@ function ImportPanel({
           Usunąć {replace.deleted} {replace.deleted === 1 ? "element" : "elementów"}? Tego nie da się cofnąć.
         </p>
         <div className="import-actions">
-          <button type="button" className="import-button is-primary" onClick={() => onSave("replace")}>
+          <button type="button" className="button import-button is-highlighted" onClick={() => onSave("replace")}>
             Zastąp
           </button>
-          <button type="button" className="import-button" onClick={onClose}>
+          <button type="button" className="button import-button" onClick={onClose}>
             Anuluj
           </button>
         </div>
@@ -239,20 +239,20 @@ function ImportPanel({
       )}
 
       <div className="import-actions">
-        <button type="button" className="import-button is-primary" disabled={saving} onClick={() => onSave("add")}>
+        <button type="button" className="button import-button is-highlighted" disabled={saving} onClick={() => onSave("add")}>
           {saving ? "Zapisywanie…" : "Dopisz"}
         </button>
         {replace && (
           <button
             type="button"
-            className="import-button"
+            className="button import-button"
             disabled={saving || !canReplace}
             onClick={() => (replace.deleted > 0 ? onConfirm() : onSave("replace"))}
           >
             Zastąp
           </button>
         )}
-        <button type="button" className="import-button" disabled={saving} onClick={onClose}>
+        <button type="button" className="button import-button" disabled={saving} onClick={onClose}>
           Anuluj
         </button>
       </div>

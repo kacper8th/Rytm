@@ -240,14 +240,14 @@ export function ShoppingListScreen() {
         )}
       </header>
 
-      {action.status === "saving" && <p className="week-status">Zapisywanie…</p>}
+      {action.status === "saving" && <p className="status">Zapisywanie…</p>}
       {action.status === "error" && (
-        <div className="week-status is-error" role="alert">
+        <div className="status is-error" role="alert">
           <span>Nie udało się zapisać. {action.message}</span>
-          <button type="button" className="week-button" onClick={action.retry}>
+          <button type="button" className="button" onClick={action.retry}>
             Spróbuj ponownie
           </button>
-          <button type="button" className="week-button" onClick={() => setAction({ status: "idle" })}>
+          <button type="button" className="button" onClick={() => setAction({ status: "idle" })}>
             Zamknij
           </button>
         </div>
@@ -256,9 +256,9 @@ export function ShoppingListScreen() {
       {load.status === "loading" && <p className="meals-empty">Ładowanie…</p>}
 
       {load.status === "error" && (
-        <div className="week-status is-error" role="alert">
+        <div className="status is-error" role="alert">
           <span>Nie udało się wczytać listy. {load.message}</span>
-          <button type="button" className="week-button" onClick={() => setReloadCount((n) => n + 1)}>
+          <button type="button" className="button" onClick={() => setReloadCount((n) => n + 1)}>
             Spróbuj ponownie
           </button>
         </div>
@@ -266,8 +266,8 @@ export function ShoppingListScreen() {
 
       {list && (
         <>
-          <div className="week-actions shopping-actions">
-            <Link to={`/diet/shopping-lists/${list.id}/add`} className="week-button is-primary">
+          <div className="actions shopping-actions">
+            <Link to={`/diet/shopping-lists/${list.id}/add`} className="button is-primary">
               Dodaj produkt
             </Link>
           </div>
@@ -416,8 +416,8 @@ export function ShoppingListScreen() {
             </section>
           ))}
 
-          <div className="week-actions shopping-delete">
-            <button type="button" className="week-button" disabled={action.status === "saving"} onClick={() => remove(list)}>
+          <div className="actions shopping-delete">
+            <button type="button" className="button" disabled={action.status === "saving"} onClick={() => remove(list)}>
               Usuń listę
             </button>
           </div>

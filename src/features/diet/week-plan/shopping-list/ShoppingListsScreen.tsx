@@ -34,8 +34,8 @@ export function ShoppingListsScreen() {
         <h1 className="meals-title">Listy zakupów</h1>
       </header>
 
-      <div className="week-actions shopping-actions">
-        <Link to="/diet/shopping-lists/new" className="week-button is-primary">
+      <div className="actions shopping-actions">
+        <Link to="/diet/shopping-lists/new" className="button is-primary">
           Nowa lista
         </Link>
       </div>
@@ -43,9 +43,9 @@ export function ShoppingListsScreen() {
       {load.status === "loading" && <p className="meals-empty">Ładowanie…</p>}
 
       {load.status === "error" && (
-        <div className="week-status is-error" role="alert">
+        <div className="status is-error" role="alert">
           <span>Nie udało się wczytać list. {load.message}</span>
-          <button type="button" className="week-button" onClick={() => setReloadCount((n) => n + 1)}>
+          <button type="button" className="button" onClick={() => setReloadCount((n) => n + 1)}>
             Spróbuj ponownie
           </button>
         </div>

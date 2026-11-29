@@ -80,25 +80,25 @@ export function ProfileScreen() {
           <h1 className="profile-title">Profil</h1>
           {section &&
             (editMode ? (
-              <button type="button" className="profile-button is-primary" onClick={() => setEditMode(false)}>
+              <button type="button" className="button is-primary" onClick={() => setEditMode(false)}>
                 Gotowe
               </button>
             ) : (
-              <button type="button" className="profile-icon" aria-label="Edytuj profil" onClick={startEditing}>
+              <button type="button" className="square-button" aria-label="Edytuj profil" onClick={startEditing}>
                 ✎
               </button>
             ))}
         </div>
       </header>
 
-      {action.status === "saving" && <p className="profile-status">Zapisywanie…</p>}
+      {action.status === "saving" && <p className="status">Zapisywanie…</p>}
       {action.status === "error" && (
-        <div className="profile-status is-error" role="alert">
+        <div className="status is-error" role="alert">
           <span>Nie udało się zapisać. {action.message}</span>
-          <button type="button" className="profile-button" onClick={action.retry}>
+          <button type="button" className="button" onClick={action.retry}>
             Spróbuj ponownie
           </button>
-          <button type="button" className="profile-button" onClick={() => setAction({ status: "idle" })}>
+          <button type="button" className="button" onClick={() => setAction({ status: "idle" })}>
             Zamknij
           </button>
         </div>
@@ -107,9 +107,9 @@ export function ProfileScreen() {
       {load.status === "loading" && <p className="profile-empty">Ładowanie…</p>}
 
       {load.status === "error" && (
-        <div className="profile-status is-error" role="alert">
+        <div className="status is-error" role="alert">
           <span>Nie udało się wczytać profilu. {load.message}</span>
-          <button type="button" className="profile-button" onClick={() => setReloadCount((n) => n + 1)}>
+          <button type="button" className="button" onClick={() => setReloadCount((n) => n + 1)}>
             Spróbuj ponownie
           </button>
         </div>

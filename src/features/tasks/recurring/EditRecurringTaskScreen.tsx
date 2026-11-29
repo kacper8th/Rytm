@@ -44,11 +44,11 @@ export function EditRecurringTaskScreen() {
         </div>
       </header>
 
-      {load.status === "loading" && <p className="tasks-status">Wczytywanie…</p>}
+      {load.status === "loading" && <p className="status">Wczytywanie…</p>}
       {load.status === "error" && (
-        <div className="tasks-status is-error" role="alert">
+        <div className="status is-error" role="alert">
           <span>Nie udało się wczytać zadania. {load.message}</span>
-          <button type="button" className="tasks-button" onClick={() => setReloadCount((n) => n + 1)}>
+          <button type="button" className="button" onClick={() => setReloadCount((n) => n + 1)}>
             Spróbuj ponownie
           </button>
         </div>

@@ -37,7 +37,7 @@ export function TrainingTypesSection({ profile, editMode, busy, run, update }: S
               {editMode && (
                 <button
                   type="button"
-                  className="profile-icon"
+                  className="square-button"
                   disabled={busy}
                   aria-label={`Usuń: ${type.name}`}
                   onClick={() => remove(type.id, type.name)}
@@ -56,14 +56,14 @@ export function TrainingTypesSection({ profile, editMode, busy, run, update }: S
             <span>Nowy rodzaj</span>
             <input
               type="text"
-              className="profile-input"
+              className="input"
               maxLength={100}
               value={name}
               onChange={(e) => setName(e.target.value)}
               onKeyDown={(e) => e.key === "Enter" && trimmed && !busy && add()}
             />
           </label>
-          <button type="button" className="profile-button is-primary" disabled={busy || !trimmed} onClick={add}>
+          <button type="button" className="button is-primary" disabled={busy || !trimmed} onClick={add}>
             Dodaj
           </button>
         </div>

@@ -118,7 +118,7 @@ export function AddItemScreen() {
         <div className="manual-form">
           <div className="manual-chosen">
             <span className="meals-item-name">{choice.product.name}</span>
-            <button type="button" className="week-button" onClick={() => setChoice({ kind: "none" })}>
+            <button type="button" className="button" onClick={() => setChoice({ kind: "none" })}>
               Zmień
             </button>
           </div>
@@ -153,27 +153,27 @@ export function AddItemScreen() {
               onChange={(e) => setAmount(e.target.value)}
             />
           </label>
-          <button type="button" className="week-button manual-back" onClick={() => setChoice({ kind: "none" })}>
+          <button type="button" className="button manual-back" onClick={() => setChoice({ kind: "none" })}>
             ← Wróć do wyszukiwania
           </button>
         </div>
       )}
 
-      {save.status === "saving" && <p className="week-status">Zapisywanie…</p>}
+      {save.status === "saving" && <p className="status">Zapisywanie…</p>}
       {save.status === "error" && (
-        <div className="week-status is-error" role="alert">
+        <div className="status is-error" role="alert">
           <span>Nie udało się dodać. {save.message}</span>
-          <button type="button" className="week-button" onClick={() => void add()}>
+          <button type="button" className="button" onClick={() => void add()}>
             Spróbuj ponownie
           </button>
         </div>
       )}
 
-      <div className="week-actions manual-actions">
-        <button type="button" className="week-button is-primary" disabled={!canAdd} onClick={() => void add()}>
+      <div className="actions manual-actions">
+        <button type="button" className="button is-primary" disabled={!canAdd} onClick={() => void add()}>
           Dodaj
         </button>
-        <Link to={listUrl} className="week-button">
+        <Link to={listUrl} className="button">
           Anuluj
         </Link>
       </div>

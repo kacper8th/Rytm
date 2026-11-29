@@ -58,12 +58,12 @@ export function RecurringTaskForm({
 
   return (
     <form className="tasks-form" onSubmit={submit}>
-      <label className="tasks-field">
+      <label className="field">
         <span>Nazwa</span>
         <input type="text" value={title} maxLength={200} onChange={(e) => setTitle(e.target.value)} autoFocus />
       </label>
 
-      <label className="tasks-field">
+      <label className="field">
         <span>Data startu</span>
         <input type="date" value={startDate} onChange={(e) => setStartDate(e.target.value)} />
       </label>
@@ -71,17 +71,17 @@ export function RecurringTaskForm({
       <RepeatRuleFields draft={rule} onChange={setRule} />
 
       {shownError && (
-        <p className="tasks-status is-error" role="alert">
+        <p className="status is-error" role="alert">
           {shownError}
         </p>
       )}
       {saveError && (
-        <p className="tasks-status is-error" role="alert">
+        <p className="status is-error" role="alert">
           Nie udało się zapisać. {saveError}
         </p>
       )}
 
-      <button type="submit" className="tasks-button is-primary" disabled={error !== null || saving}>
+      <button type="submit" className="button is-primary" disabled={error !== null || saving}>
         {saving ? "Zapisywanie…" : "Zapisz"}
       </button>
     </form>

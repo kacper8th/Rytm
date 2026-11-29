@@ -33,54 +33,8 @@
 }
 
 /* buttons */
-.tasks-button {
-  display: inline-block;
-  padding: var(--space-2) var(--space-3);
-  background: var(--color-surface-raised);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
-  color: var(--color-text);
-  font-size: var(--font-size-sm);
-  text-decoration: none;
-  cursor: pointer;
-}
-
-.tasks-button:hover:not(:disabled) {
-  border-color: var(--color-accent);
-}
-
-.tasks-button:disabled {
-  opacity: 0.5;
-  cursor: default;
-}
-
-.tasks-button.is-primary {
-  background: var(--color-accent);
-  border-color: var(--color-accent);
-  color: var(--color-bg);
-  font-weight: 700;
-}
-
 .tasks-arrow {
   min-width: 44px;
-}
-
-.tasks-icon-button {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-  min-width: 44px;
-  min-height: 44px;
-  text-decoration: none;
-  background: none;
-  border: none;
-  color: var(--color-text-muted);
-  cursor: pointer;
-}
-
-.tasks-icon-button:hover:not(:disabled) {
-  color: var(--color-accent);
 }
 
 /* week navigation */
@@ -99,20 +53,6 @@
 }
 
 /* status and empty texts */
-.tasks-status {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-2);
-  margin: 0 0 var(--space-3);
-  font-size: var(--font-size-sm);
-  color: var(--color-text-muted);
-}
-
-.tasks-status.is-error {
-  color: var(--color-accent);
-}
-
 .tasks-empty {
   color: var(--color-text-muted);
 }
@@ -222,32 +162,3 @@
   max-width: 480px;
 }
 
-.tasks-field {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-1);
-  margin: 0;
-  padding: 0;
-  border: none;
-  font-size: var(--font-size-sm);
-  color: var(--color-text-muted);
-}
-
-.tasks-field legend {
-  margin-bottom: var(--space-1);
-  padding: 0;
-}
-
-.tasks-field input[type="text"],
-.tasks-field input[type="date"],
-.tasks-field input[type="number"],
-.tasks-field select {
-  min-height: 44px;
-  padding: var(--space-2) var(--space-3);
-  background: var(--color-surface);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
-  color: var(--color-text);
-  font: inherit;
-  font-size: var(--font-size-md);
-}

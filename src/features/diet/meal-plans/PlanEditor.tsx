@@ -240,23 +240,23 @@ export function PlanEditor(props: PlanEditorProps) {
   // ---- the draft ----
 
   const removeButton = (key: number) => (
-    <button type="button" className="plans-button" disabled={draft.length <= 1} onClick={() => removeItem(key)}>
+    <button type="button" className="button" disabled={draft.length <= 1} onClick={() => removeItem(key)}>
       Usuń
     </button>
   );
 
   return (
     <div className="plans-editor">
-      <div className="plans-actions">
-        <button type="button" className="plans-button is-primary" disabled={!canSave} onClick={() => void save()}>
+      <div className="actions">
+        <button type="button" className="button is-primary" disabled={!canSave} onClick={() => void save()}>
           {busy ? "Zapisywanie…" : "Zapisz"}
         </button>
-        <button type="button" className="plans-button" disabled={busy} onClick={onClose}>
+        <button type="button" className="button" disabled={busy} onClick={onClose}>
           Anuluj
         </button>
       </div>
       {saving.status === "error" && (
-        <p className="plans-status is-error" role="alert">
+        <p className="status is-error" role="alert">
           Nie udało się zapisać. {saving.message}
         </p>
       )}
@@ -266,7 +266,7 @@ export function PlanEditor(props: PlanEditorProps) {
           <span>Nazwa</span>
           <input
             type="text"
-            className="plans-input"
+            className="input"
             maxLength={PLAN_NAME_MAX}
             value={name}
             autoFocus
@@ -298,7 +298,7 @@ export function PlanEditor(props: PlanEditorProps) {
                     <ItemSummary item={item} />
                   </button>
                   <div className="plans-item-edit">
-                    <button type="button" className="plans-button" onClick={() => setPicker({ mode: "swap", key })}>
+                    <button type="button" className="button" onClick={() => setPicker({ mode: "swap", key })}>
                       Zmień danie
                     </button>
                     {removeButton(key)}
@@ -325,7 +325,7 @@ export function PlanEditor(props: PlanEditorProps) {
                         type="text"
                         inputMode="decimal"
                         className={
-                          "plans-input" +
+                          "input" +
                           (gramsText[key] !== undefined && parseGrams(gramsText[key]) === null ? " is-invalid" : "")
                         }
                         aria-label="Gramy"
@@ -334,7 +334,7 @@ export function PlanEditor(props: PlanEditorProps) {
                       />
                       <span className="meals-unit">g</span>
                     </label>
-                    <button type="button" className="plans-button" onClick={() => setPicker({ mode: "swap", key })}>
+                    <button type="button" className="button" onClick={() => setPicker({ mode: "swap", key })}>
                       Zmień produkt
                     </button>
                     {removeButton(key)}
@@ -345,10 +345,10 @@ export function PlanEditor(props: PlanEditorProps) {
           );
         })}
       </ul>
-      {invalid && <p className="plans-status is-error">Gramy: liczba większa od 0 (do {ITEM_GRAMS_MAX}).</p>}
+      {invalid && <p className="status is-error">Gramy: liczba większa od 0 (do {ITEM_GRAMS_MAX}).</p>}
 
-      <div className="plans-actions plans-editor-add">
-        <button type="button" className="plans-button" disabled={addableTypes.length === 0} onClick={() => setPicker({ mode: "add-type" })}>
+      <div className="actions plans-editor-add">
+        <button type="button" className="button" disabled={addableTypes.length === 0} onClick={() => setPicker({ mode: "add-type" })}>
           Dodaj pozycję
         </button>
       </div>
@@ -388,7 +388,7 @@ function PickerHeader({ title, onCancel }: { title: string; onCancel: () => void
   return (
     <div className="plans-picker-header">
       <h3 className="meals-section-title">{title}</h3>
-      <button type="button" className="plans-button" onClick={onCancel}>
+      <button type="button" className="button" onClick={onCancel}>
         Anuluj
       </button>
     </div>
@@ -456,7 +456,7 @@ function MealPicker({ title, mealType, currentId, onPick, onCancel }: MealPicker
       <PickerHeader title={`${title}: ${mealTypeLabel(mealType)}`} onCancel={onCancel} />
       <input
         type="search"
-        className="plans-input plans-picker-search"
+        className="input plans-picker-search"
         placeholder="Szukaj dania"
         aria-label="Szukaj dania"
         value={query}
@@ -498,8 +498,8 @@ function MealPicker({ title, mealType, currentId, onPick, onCancel }: MealPicker
               </button>
               {isOpen && (
                 <div className="meals-details plans-item-details">
-                  <div className="plans-actions">
-                    <button type="button" className="plans-button is-primary" onClick={() => onPick(meal, steps)}>
+                  <div className="actions">
+                    <button type="button" className="button is-primary" onClick={() => onPick(meal, steps)}>
                       Wybierz
                     </button>
                   </div>
@@ -538,7 +538,7 @@ function ProductPicker({ title, mealType, currentId, onPick, onCancel }: Product
       <PickerHeader title={`${title}: ${mealTypeLabel(mealType)}`} onCancel={onCancel} />
       <input
         type="search"
-        className="plans-input plans-picker-search"
+        className="input plans-picker-search"
         placeholder="Szukaj produktu"
         aria-label="Szukaj produktu"
         value={query}

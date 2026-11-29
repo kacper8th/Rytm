@@ -114,11 +114,11 @@ export function StatisticsScreen() {
         </div>
       </header>
 
-      {load.status === "loading" && <p className="habits-status">Wczytywanie…</p>}
+      {load.status === "loading" && <p className="status">Wczytywanie…</p>}
       {load.status === "error" && (
-        <div className="habits-status is-error" role="alert">
+        <div className="status is-error" role="alert">
           <span>Nie udało się wczytać statystyk. {load.message}</span>
-          <button type="button" className="habits-button" onClick={() => setReloadCount((n) => n + 1)}>
+          <button type="button" className="button" onClick={() => setReloadCount((n) => n + 1)}>
             Spróbuj ponownie
           </button>
         </div>
@@ -127,13 +127,13 @@ export function StatisticsScreen() {
       <section className="habits-section">
         <h2 className="habits-section-title">Cele i limity</h2>
         <nav className="habits-nav" aria-label="Tydzień">
-          <button type="button" className="habits-button habits-arrow" onClick={() => setWeek(shiftWeek(weekStart, -1))} aria-label="Poprzedni tydzień">
+          <button type="button" className="button habits-arrow" onClick={() => setWeek(shiftWeek(weekStart, -1))} aria-label="Poprzedni tydzień">
             ‹
           </button>
           <span className="habits-nav-label">{weekLabel(weekStart)}</span>
           <button
             type="button"
-            className="habits-button habits-arrow"
+            className="button habits-arrow"
             onClick={() => setWeek(shiftWeek(weekStart, 1))}
             disabled={weekStart >= currentWeek}
             aria-label="Następny tydzień"
@@ -141,7 +141,7 @@ export function StatisticsScreen() {
             ›
           </button>
           {weekStart !== currentWeek && (
-            <button type="button" className="habits-button" onClick={() => setWeek(currentWeek)}>
+            <button type="button" className="button" onClick={() => setWeek(currentWeek)}>
               Ten tydzień
             </button>
           )}

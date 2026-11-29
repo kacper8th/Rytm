@@ -112,14 +112,14 @@ export function PantryScreen() {
         {items && <p className="meals-count">Produkty: {items.length}</p>}
       </header>
 
-      {action.status === "saving" && <p className="week-status">Zapisywanie…</p>}
+      {action.status === "saving" && <p className="status">Zapisywanie…</p>}
       {action.status === "error" && (
-        <div className="week-status is-error" role="alert">
+        <div className="status is-error" role="alert">
           <span>Nie udało się zapisać. {action.message}</span>
-          <button type="button" className="week-button" onClick={action.retry}>
+          <button type="button" className="button" onClick={action.retry}>
             Spróbuj ponownie
           </button>
-          <button type="button" className="week-button" onClick={() => setAction({ status: "idle" })}>
+          <button type="button" className="button" onClick={() => setAction({ status: "idle" })}>
             Zamknij
           </button>
         </div>
@@ -128,9 +128,9 @@ export function PantryScreen() {
       {load.status === "loading" && <p className="meals-empty">Ładowanie…</p>}
 
       {load.status === "error" && (
-        <div className="week-status is-error" role="alert">
+        <div className="status is-error" role="alert">
           <span>Nie udało się wczytać magazynu. {load.message}</span>
-          <button type="button" className="week-button" onClick={() => setReloadCount((n) => n + 1)}>
+          <button type="button" className="button" onClick={() => setReloadCount((n) => n + 1)}>
             Spróbuj ponownie
           </button>
         </div>
@@ -138,8 +138,8 @@ export function PantryScreen() {
 
       {items && (
         <>
-          <div className="week-actions shopping-actions">
-            <Link to="/diet/pantry/add" className="week-button is-primary">
+          <div className="actions shopping-actions">
+            <Link to="/diet/pantry/add" className="button is-primary">
               Dodaj produkt
             </Link>
           </div>
@@ -223,16 +223,16 @@ function PantryRow({ name, item, busy, editing, onEdit, onCancel, onSave, onRemo
               onChange={(e) => setGrams(e.target.value)}
             />
           </label>
-          <div className="week-actions">
+          <div className="actions">
             <button
               type="button"
-              className="week-button is-primary"
+              className="button is-primary"
               disabled={busy || !(gramsValue > 0)}
               onClick={() => onSave(gramsValue)}
             >
               Zapisz
             </button>
-            <button type="button" className="week-button" onClick={onCancel}>
+            <button type="button" className="button" onClick={onCancel}>
               Anuluj
             </button>
           </div>
@@ -249,11 +249,11 @@ function PantryRow({ name, item, busy, editing, onEdit, onCancel, onSave, onRemo
         <span className="meals-unit"> g</span>
       </span>
       {onEdit && (
-        <button type="button" className="manual-icon" disabled={busy} aria-label={`Edytuj: ${name}`} onClick={onEdit}>
+        <button type="button" className="square-button" disabled={busy} aria-label={`Edytuj: ${name}`} onClick={onEdit}>
           ✎
         </button>
       )}
-      <button type="button" className="manual-icon" disabled={busy} aria-label={`Usuń: ${name}`} onClick={onRemove}>
+      <button type="button" className="square-button" disabled={busy} aria-label={`Usuń: ${name}`} onClick={onRemove}>
         ✕
       </button>
     </li>

@@ -27,7 +27,7 @@ export function DietBaseGate({ children }: { children: ReactNode }) {
     return (
       <div className="diet-gate is-error" role="alert">
         <span>Nie udało się wczytać danych diety. {error}</span>
-        <button type="button" className="diet-gate-button" onClick={() => setAttempt((n) => n + 1)}>
+        <button type="button" className="button" onClick={() => setAttempt((n) => n + 1)}>
           Spróbuj ponownie
         </button>
       </div>

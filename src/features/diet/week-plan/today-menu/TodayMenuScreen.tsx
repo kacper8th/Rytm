@@ -42,9 +42,9 @@ export function TodayMenuScreen() {
       {load.status === "loading" && <p className="meals-empty">Ładowanie…</p>}
 
       {load.status === "error" && (
-        <div className="week-status is-error" role="alert">
+        <div className="status is-error" role="alert">
           <span>Nie udało się wczytać planu. {load.message}</span>
-          <button type="button" className="week-button" onClick={() => setReloadCount((n) => n + 1)}>
+          <button type="button" className="button" onClick={() => setReloadCount((n) => n + 1)}>
             Spróbuj ponownie
           </button>
         </div>
@@ -56,7 +56,7 @@ export function TodayMenuScreen() {
         ) : (
           <div className="today-menu-empty">
             <p className="meals-empty">Na dziś nie ma planu.</p>
-            <Link to="/diet/week-plan" className="week-button">
+            <Link to="/diet/week-plan" className="button">
               Plan tygodnia
             </Link>
           </div>

@@ -45,28 +45,28 @@ export function CounterForm({ initial, onSave }: { initial?: Habit; onSave: (cou
 
   return (
     <form className="habits-form" onSubmit={submit}>
-      <label className="habits-field">
+      <label className="field">
         <span>Nazwa</span>
         <input type="text" value={name} maxLength={200} onChange={(e) => setName(e.target.value)} autoFocus />
       </label>
 
-      <label className="habits-field">
+      <label className="field">
         <span>{initial ? "Start bieżącej serii" : "Data startu"}</span>
         <input type="date" value={startDate} onChange={(e) => setStartDate(e.target.value)} />
       </label>
 
       {shownError && (
-        <p className="habits-status is-error" role="alert">
+        <p className="status is-error" role="alert">
           {shownError}
         </p>
       )}
       {saveError && (
-        <p className="habits-status is-error" role="alert">
+        <p className="status is-error" role="alert">
           Nie udało się zapisać. {saveError}
         </p>
       )}
 
-      <button type="submit" className="habits-button is-primary" disabled={error !== null || saving}>
+      <button type="submit" className="button is-primary" disabled={error !== null || saving}>
         {saving ? "Zapisywanie…" : "Zapisz"}
       </button>
     </form>

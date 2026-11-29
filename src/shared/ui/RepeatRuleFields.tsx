@@ -89,7 +89,7 @@ export function RepeatRuleFields({
 
   return (
     <>
-      <fieldset className="repeat-field">
+      <fieldset className="field">
         <legend>Powtarzanie</legend>
         {REPEAT_OPTIONS.map((option) => (
           <label key={option.value} className="repeat-choice">
@@ -105,7 +105,7 @@ export function RepeatRuleFields({
       </fieldset>
 
       {draft.repeatType === "days" && (
-        <label className="repeat-field">
+        <label className="field">
           <span>Co ile dni</span>
           <input
             type="number"
@@ -120,7 +120,7 @@ export function RepeatRuleFields({
 
       {draft.repeatType === "weekly" && (
         <>
-          <fieldset className="repeat-field">
+          <fieldset className="field">
             <legend>Dni tygodnia</legend>
             <div className="repeat-weekdays">
               {WEEKDAY_SHORT_NAMES.map((name, day) => (
@@ -131,7 +131,7 @@ export function RepeatRuleFields({
               ))}
             </div>
           </fieldset>
-          <label className="repeat-field">
+          <label className="field">
             <span>Co ile tygodni</span>
             <input
               type="number"
@@ -146,7 +146,7 @@ export function RepeatRuleFields({
       )}
 
       {draft.repeatType === "month_day" && (
-        <label className="repeat-field">
+        <label className="field">
           <span>Dzień miesiąca</span>
           <input
             type="number"
@@ -161,7 +161,7 @@ export function RepeatRuleFields({
 
       {draft.repeatType === "month_weekday" && (
         <div className="repeat-field-row">
-          <label className="repeat-field">
+          <label className="field">
             <span>Który</span>
             <select value={draft.weekOfMonth} onChange={(e) => set({ weekOfMonth: Number(e.target.value) })}>
               {WEEK_OF_MONTH_OPTIONS.map((o) => (
@@ -171,7 +171,7 @@ export function RepeatRuleFields({
               ))}
             </select>
           </label>
-          <label className="repeat-field">
+          <label className="field">
             <span>Dzień tygodnia</span>
             <select value={draft.weekday} onChange={(e) => set({ weekday: Number(e.target.value) })}>
               {WEEKDAY_NAMES.map((name, day) => (

@@ -76,7 +76,7 @@ export function AddPantryItemScreen() {
         <div className="manual-form">
           <div className="manual-chosen">
             <span className="meals-item-name">{product.name}</span>
-            <button type="button" className="week-button" onClick={() => setProduct(null)}>
+            <button type="button" className="button" onClick={() => setProduct(null)}>
               Zmień
             </button>
           </div>
@@ -95,21 +95,21 @@ export function AddPantryItemScreen() {
         </div>
       )}
 
-      {save.status === "saving" && <p className="week-status">Zapisywanie…</p>}
+      {save.status === "saving" && <p className="status">Zapisywanie…</p>}
       {save.status === "error" && (
-        <div className="week-status is-error" role="alert">
+        <div className="status is-error" role="alert">
           <span>Nie udało się dodać. {save.message}</span>
-          <button type="button" className="week-button" onClick={() => void add()}>
+          <button type="button" className="button" onClick={() => void add()}>
             Spróbuj ponownie
           </button>
         </div>
       )}
 
-      <div className="week-actions manual-actions">
-        <button type="button" className="week-button is-primary" disabled={!canAdd} onClick={() => void add()}>
+      <div className="actions manual-actions">
+        <button type="button" className="button is-primary" disabled={!canAdd} onClick={() => void add()}>
           Dodaj
         </button>
-        <Link to="/diet/pantry" className="week-button">
+        <Link to="/diet/pantry" className="button">
           Anuluj
         </Link>
       </div>

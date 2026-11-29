@@ -103,18 +103,18 @@ export function LimitsScreen() {
           </Link>
           <h1 className="habits-title">Limity</h1>
         </div>
-        <div className="habits-header-actions">
-          <Link to="/habits/limits/list" className="habits-button">
+        <div className="actions">
+          <Link to="/habits/limits/list" className="button">
             Lista limitów
           </Link>
-          <Link to="/habits/limits/add" className="habits-button is-primary">
+          <Link to="/habits/limits/add" className="button is-primary">
             + Dodaj
           </Link>
         </div>
       </header>
 
       <nav className="habits-nav" aria-label="Dzień">
-        <button type="button" className="habits-button habits-arrow" onClick={() => setDate(addDays(date, -1))} aria-label="Poprzedni dzień">
+        <button type="button" className="button habits-arrow" onClick={() => setDate(addDays(date, -1))} aria-label="Poprzedni dzień">
           ‹
         </button>
         <span className="habits-nav-label">
@@ -123,7 +123,7 @@ export function LimitsScreen() {
         </span>
         <button
           type="button"
-          className="habits-button habits-arrow"
+          className="button habits-arrow"
           onClick={() => setDate(addDays(date, 1))}
           disabled={date >= today}
           aria-label="Następny dzień"
@@ -131,27 +131,27 @@ export function LimitsScreen() {
           ›
         </button>
         {date !== today && (
-          <button type="button" className="habits-button" onClick={() => setDate(today)}>
+          <button type="button" className="button" onClick={() => setDate(today)}>
             Dziś
           </button>
         )}
       </nav>
 
-      {action.status === "saving" && <p className="habits-status">Zapisywanie…</p>}
+      {action.status === "saving" && <p className="status">Zapisywanie…</p>}
       {action.status === "error" && (
-        <div className="habits-status is-error" role="alert">
+        <div className="status is-error" role="alert">
           <span>Nie udało się zapisać. {action.message}</span>
-          <button type="button" className="habits-button" onClick={action.retry}>
+          <button type="button" className="button" onClick={action.retry}>
             Spróbuj ponownie
           </button>
         </div>
       )}
 
-      {load.status === "loading" && <p className="habits-status">Wczytywanie…</p>}
+      {load.status === "loading" && <p className="status">Wczytywanie…</p>}
       {load.status === "error" && (
-        <div className="habits-status is-error" role="alert">
+        <div className="status is-error" role="alert">
           <span>Nie udało się wczytać limitów. {load.message}</span>
-          <button type="button" className="habits-button" onClick={() => setReloadCount((n) => n + 1)}>
+          <button type="button" className="button" onClick={() => setReloadCount((n) => n + 1)}>
             Spróbuj ponownie
           </button>
         </div>

@@ -121,7 +121,7 @@ export function HabitForm({
   }
 
   const periodSelect = (
-    <label className="habits-field">
+    <label className="field">
       <span>Okres</span>
       <select value={form.period} onChange={(e) => set({ period: e.target.value as Period })}>
         {PERIOD_OPTIONS.map((o) => (
@@ -135,18 +135,18 @@ export function HabitForm({
 
   return (
     <form className="habits-form" onSubmit={submit}>
-      <label className="habits-field">
+      <label className="field">
         <span>Nazwa</span>
         <input type="text" value={form.name} maxLength={200} onChange={(e) => set({ name: e.target.value })} autoFocus />
       </label>
 
-      <label className="habits-field">
+      <label className="field">
         <span>Data startu</span>
         <input type="date" value={form.startDate} onChange={(e) => set({ startDate: e.target.value })} />
       </label>
 
       {kind === "goal" && (
-        <fieldset className="habits-field">
+        <fieldset className="field">
           <legend>Kiedy</legend>
           <label className="habits-choice">
             <input type="radio" name="schedule" checked={form.schedule === "rule"} onChange={() => set({ schedule: "rule" })} />
@@ -163,33 +163,33 @@ export function HabitForm({
       {(kind === "limit" || form.schedule === "period") && periodSelect}
 
       <div className="habits-field-row">
-        <label className="habits-field">
+        <label className="field">
           <span>{kind === "goal" ? "Cel (co najmniej)" : "Limit (co najwyżej)"}</span>
           <input type="text" inputMode="decimal" value={form.target} onChange={(e) => set({ target: e.target.value })} />
         </label>
-        <label className="habits-field">
+        <label className="field">
           <span>Jednostka</span>
           <input type="text" value={form.unit} maxLength={20} placeholder="razy (domyślnie)" onChange={(e) => set({ unit: e.target.value })} />
         </label>
       </div>
 
-      <label className="habits-field">
+      <label className="field">
         <span>Przyciski (wartości oddzielone spacją)</span>
         <input type="text" inputMode="decimal" value={form.buttons} placeholder="np. 100 250 500" onChange={(e) => set({ buttons: e.target.value })} />
       </label>
 
       {shownError && (
-        <p className="habits-status is-error" role="alert">
+        <p className="status is-error" role="alert">
           {shownError}
         </p>
       )}
       {saveError && (
-        <p className="habits-status is-error" role="alert">
+        <p className="status is-error" role="alert">
           Nie udało się zapisać. {saveError}
         </p>
       )}
 
-      <button type="submit" className="habits-button is-primary" disabled={error !== null || saving}>
+      <button type="submit" className="button is-primary" disabled={error !== null || saving}>
         {saving ? "Zapisywanie…" : "Zapisz"}
       </button>
     </form>

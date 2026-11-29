@@ -74,14 +74,14 @@ export function NewShoppingListScreen() {
       </div>
 
       {error ? (
-        <p className="week-status is-error">{error}</p>
+        <p className="status is-error">{error}</p>
       ) : (
         <>
-          {preview.status === "loading" && <p className="week-status">Ładowanie planu…</p>}
+          {preview.status === "loading" && <p className="status">Ładowanie planu…</p>}
           {preview.status === "error" && (
-            <div className="week-status is-error" role="alert">
+            <div className="status is-error" role="alert">
               <span>Nie udało się wczytać planu. {preview.message}</span>
-              <button type="button" className="week-button" onClick={() => setReloadCount((n) => n + 1)}>
+              <button type="button" className="button" onClick={() => setReloadCount((n) => n + 1)}>
                 Spróbuj ponownie
               </button>
             </div>
@@ -97,18 +97,18 @@ export function NewShoppingListScreen() {
         </>
       )}
 
-      {save.status === "saving" && <p className="week-status">Zapisywanie…</p>}
+      {save.status === "saving" && <p className="status">Zapisywanie…</p>}
       {save.status === "error" && (
-        <p className="week-status is-error" role="alert">
+        <p className="status is-error" role="alert">
           Nie udało się zapisać. {save.message}
         </p>
       )}
 
-      <div className="week-actions">
-        <button type="button" className="week-button is-primary" disabled={!canCreate} onClick={() => void create()}>
+      <div className="actions">
+        <button type="button" className="button is-primary" disabled={!canCreate} onClick={() => void create()}>
           Utwórz listę
         </button>
-        <Link to="/diet/shopping-lists" className="week-button">
+        <Link to="/diet/shopping-lists" className="button">
           Anuluj
         </Link>
       </div>

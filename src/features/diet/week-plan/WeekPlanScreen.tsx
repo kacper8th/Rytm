@@ -164,7 +164,7 @@ export function WeekPlanScreen() {
       <nav className="week-nav" aria-label="Tydzień">
         <button
           type="button"
-          className="week-button week-arrow"
+          className="button week-arrow"
           aria-label="Poprzedni tydzień"
           onClick={() => goToWeek(shiftWeek(weekStart, -1))}
         >
@@ -173,27 +173,27 @@ export function WeekPlanScreen() {
         <span className="week-nav-label">{weekLabel(weekStart)}</span>
         <button
           type="button"
-          className="week-button week-arrow"
+          className="button week-arrow"
           aria-label="Następny tydzień"
           onClick={() => goToWeek(shiftWeek(weekStart, 1))}
         >
           →
         </button>
         {!isCurrentWeek && (
-          <button type="button" className="week-button" onClick={() => goToWeek(currentWeekStart())}>
+          <button type="button" className="button" onClick={() => goToWeek(currentWeekStart())}>
             Ten tydzień
           </button>
         )}
       </nav>
 
-      {action.status === "saving" && <p className="week-status">Zapisywanie…</p>}
+      {action.status === "saving" && <p className="status">Zapisywanie…</p>}
       {action.status === "error" && (
-        <div className="week-status is-error" role="alert">
+        <div className="status is-error" role="alert">
           <span>Nie udało się zapisać. {action.message}</span>
-          <button type="button" className="week-button" onClick={action.retry}>
+          <button type="button" className="button" onClick={action.retry}>
             Spróbuj ponownie
           </button>
-          <button type="button" className="week-button" onClick={() => setAction({ status: "idle" })}>
+          <button type="button" className="button" onClick={() => setAction({ status: "idle" })}>
             Zamknij
           </button>
         </div>
@@ -202,9 +202,9 @@ export function WeekPlanScreen() {
       {load.status === "loading" && <p className="meals-empty">Ładowanie…</p>}
 
       {load.status === "error" && (
-        <div className="week-status is-error" role="alert">
+        <div className="status is-error" role="alert">
           <span>Nie udało się wczytać planu. {load.message}</span>
-          <button type="button" className="week-button" onClick={() => setReloadCount((n) => n + 1)}>
+          <button type="button" className="button" onClick={() => setReloadCount((n) => n + 1)}>
             Spróbuj ponownie
           </button>
         </div>
@@ -269,11 +269,11 @@ function WeekDays({ weekStart, plan, openDay, busy, onToggle, onPick, onClear, o
 
   const details = (saved: WeekPlanDay) => (
     <>
-      <div className="week-actions">
-        <button type="button" className="week-button" disabled={busy} onClick={() => onPick(saved.day)}>
+      <div className="actions">
+        <button type="button" className="button" disabled={busy} onClick={() => onPick(saved.day)}>
           Zmień jadłospis
         </button>
-        <button type="button" className="week-button" disabled={busy} onClick={() => onClear(saved.day)}>
+        <button type="button" className="button" disabled={busy} onClick={() => onClear(saved.day)}>
           Wyczyść dzień
         </button>
       </div>
@@ -283,11 +283,11 @@ function WeekDays({ weekStart, plan, openDay, busy, onToggle, onPick, onClear, o
 
   return (
     <>
-      <div className="week-actions week-week-actions">
-        <button type="button" className="week-button" disabled={busy} onClick={onCopyWeek}>
+      <div className="actions week-week-actions">
+        <button type="button" className="button" disabled={busy} onClick={onCopyWeek}>
           Skopiuj z innego tygodnia…
         </button>
-        <button type="button" className="week-button" disabled={busy || plan.days.length === 0} onClick={onClearWeek}>
+        <button type="button" className="button" disabled={busy || plan.days.length === 0} onClick={onClearWeek}>
           Wyczyść tydzień
         </button>
       </div>
@@ -297,22 +297,22 @@ function WeekDays({ weekStart, plan, openDay, busy, onToggle, onPick, onClear, o
         </p>
         {plan.days.length > 0 ? (
           <>
-            <Link to={`/diet/week-plan/statistics?week=${weekStart}`} className="week-button">
+            <Link to={`/diet/week-plan/statistics?week=${weekStart}`} className="button">
               Pokaż statystyki
             </Link>
             <Link
               to={`/diet/shopping-lists/new?from=${weekStart}&to=${toIsoDate(dayDate(weekStart, DAYS_IN_WEEK - 1))}`}
-              className="week-button"
+              className="button"
             >
               Lista zakupów
             </Link>
           </>
         ) : (
           <>
-            <button type="button" className="week-button" disabled>
+            <button type="button" className="button" disabled>
               Pokaż statystyki
             </button>
-            <button type="button" className="week-button" disabled>
+            <button type="button" className="button" disabled>
               Lista zakupów
             </button>
           </>
@@ -339,7 +339,7 @@ function WeekDays({ weekStart, plan, openDay, busy, onToggle, onPick, onClear, o
                       {label}
                       <span className="meals-unit"> - brak planu</span>
                     </span>
-                    <button type="button" className="week-button" disabled={busy} onClick={() => onPick(day)}>
+                    <button type="button" className="button" disabled={busy} onClick={() => onPick(day)}>
                       Wybierz
                     </button>
                   </div>
@@ -423,11 +423,11 @@ function PlanPicker({ title, current, busy, onPick, onCancel }: PlanPickerProps)
 
   const details = (plan: MealPlan) => (
     <>
-      <div className="week-actions">
+      <div className="actions">
         {isCurrent(plan) ? (
           <span className="week-current">Obecnie wybrany</span>
         ) : (
-          <button type="button" className="week-button is-primary" disabled={busy} onClick={() => onPick(plan)}>
+          <button type="button" className="button is-primary" disabled={busy} onClick={() => onPick(plan)}>
             Wybierz ten jadłospis
           </button>
         )}
@@ -440,7 +440,7 @@ function PlanPicker({ title, current, busy, onPick, onCancel }: PlanPickerProps)
     <section className="week-picker is-wide">
       <div className="week-picker-header">
         <h2 className="meals-panel-title">Wybierz jadłospis - {title}</h2>
-        <button type="button" className="week-button" onClick={onCancel}>
+        <button type="button" className="button" onClick={onCancel}>
           Anuluj
         </button>
       </div>
@@ -553,7 +553,7 @@ function WeekCopyPicker({ weekStart, busy, onPick, onCancel }: WeekCopyPickerPro
     <section className="week-picker">
       <div className="week-picker-header">
         <h2 className="meals-panel-title">Skopiuj do {weekLabel(weekStart)} z tygodnia:</h2>
-        <button type="button" className="week-button" onClick={onCancel}>
+        <button type="button" className="button" onClick={onCancel}>
           Anuluj
         </button>
       </div>
@@ -561,9 +561,9 @@ function WeekCopyPicker({ weekStart, busy, onPick, onCancel }: WeekCopyPickerPro
       {weeks.status === "loading" && <p className="meals-empty">Ładowanie…</p>}
 
       {weeks.status === "error" && (
-        <div className="week-status is-error" role="alert">
+        <div className="status is-error" role="alert">
           <span>Nie udało się wczytać tygodni. {weeks.message}</span>
-          <button type="button" className="week-button" onClick={() => setReloadCount((n) => n + 1)}>
+          <button type="button" className="button" onClick={() => setReloadCount((n) => n + 1)}>
             Spróbuj ponownie
           </button>
         </div>

@@ -39,11 +39,11 @@ export function SettingsScreen() {
         </div>
       </header>
 
-      {load.status === "loading" && <p className="habits-status">Wczytywanie…</p>}
+      {load.status === "loading" && <p className="status">Wczytywanie…</p>}
       {load.status === "error" && (
-        <div className="habits-status is-error" role="alert">
+        <div className="status is-error" role="alert">
           <span>Nie udało się wczytać ustawień. {load.message}</span>
-          <button type="button" className="habits-button" onClick={() => setReloadCount((n) => n + 1)}>
+          <button type="button" className="button" onClick={() => setReloadCount((n) => n + 1)}>
             Spróbuj ponownie
           </button>
         </div>
@@ -81,7 +81,7 @@ function SettingsForm({ initial }: { initial: Settings }) {
     <form className="habits-form" onSubmit={submit}>
       <p className="habits-count">Co pokazuje karta Nawyki na ekranie głównym. Ustawienia są wspólne dla telefonu i komputera.</p>
 
-      <fieldset className="habits-field">
+      <fieldset className="field">
         <legend>Zakres dni</legend>
         {RANGE_OPTIONS.map((option) => (
           <label key={option.value} className="habits-choice">
@@ -92,7 +92,7 @@ function SettingsForm({ initial }: { initial: Settings }) {
       </fieldset>
 
       {range === "days" && (
-        <label className="habits-field">
+        <label className="field">
           <span>Ile dni (razem z dziś)</span>
           <input type="text" inputMode="numeric" value={daysText} onChange={(e) => setDaysText(e.target.value)} />
         </label>
@@ -109,18 +109,18 @@ function SettingsForm({ initial }: { initial: Settings }) {
       </p>
 
       {error && (
-        <p className="habits-status is-error" role="alert">
+        <p className="status is-error" role="alert">
           {error}
         </p>
       )}
       {state.status === "error" && (
-        <p className="habits-status is-error" role="alert">
+        <p className="status is-error" role="alert">
           Nie udało się zapisać. {state.message}
         </p>
       )}
-      {state.status === "saved" && <p className="habits-status">Zapisano.</p>}
+      {state.status === "saved" && <p className="status">Zapisano.</p>}
 
-      <button type="submit" className="habits-button is-primary" disabled={error !== null || state.status === "saving"}>
+      <button type="submit" className="button is-primary" disabled={error !== null || state.status === "saving"}>
         {state.status === "saving" ? "Zapisywanie…" : "Zapisz"}
       </button>
     </form>

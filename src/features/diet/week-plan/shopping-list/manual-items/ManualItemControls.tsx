@@ -72,11 +72,11 @@ export function ManualItemControls({ item, busy, onSaveGrams, onSaveOwn, onRemov
             />
           </label>
         )}
-        <div className="week-actions">
-          <button type="button" className="week-button is-primary" disabled={busy || !canSave} onClick={saveEdit}>
+        <div className="actions">
+          <button type="button" className="button is-primary" disabled={busy || !canSave} onClick={saveEdit}>
             Zapisz
           </button>
-          <button type="button" className="week-button" onClick={() => setEditing(false)}>
+          <button type="button" className="button" onClick={() => setEditing(false)}>
             Anuluj
           </button>
         </div>
@@ -93,10 +93,10 @@ export function ManualItemControls({ item, busy, onSaveGrams, onSaveOwn, onRemov
           <>Dodane ręcznie: {number.format(item.addedGrams ?? 0)} g</>
         )}
       </span>
-      <button type="button" className="manual-icon" disabled={busy} aria-label="Edytuj" onClick={startEditing}>
+      <button type="button" className="square-button" disabled={busy} aria-label="Edytuj" onClick={startEditing}>
         ✎
       </button>
-      <button type="button" className="manual-icon" disabled={busy} aria-label="Usuń" onClick={onRemove}>
+      <button type="button" className="square-button" disabled={busy} aria-label="Usuń" onClick={onRemove}>
         ✕
       </button>
     </div>

@@ -76,14 +76,14 @@ export function WeightHistoryScreen() {
         )}
       </header>
 
-      {action.status === "saving" && <p className="profile-status">Zapisywanie…</p>}
+      {action.status === "saving" && <p className="status">Zapisywanie…</p>}
       {action.status === "error" && (
-        <div className="profile-status is-error" role="alert">
+        <div className="status is-error" role="alert">
           <span>Nie udało się usunąć. {action.message}</span>
-          <button type="button" className="profile-button" onClick={action.retry}>
+          <button type="button" className="button" onClick={action.retry}>
             Spróbuj ponownie
           </button>
-          <button type="button" className="profile-button" onClick={() => setAction({ status: "idle" })}>
+          <button type="button" className="button" onClick={() => setAction({ status: "idle" })}>
             Zamknij
           </button>
         </div>
@@ -92,9 +92,9 @@ export function WeightHistoryScreen() {
       {load.status === "loading" && <p className="profile-empty">Ładowanie…</p>}
 
       {load.status === "error" && (
-        <div className="profile-status is-error" role="alert">
+        <div className="status is-error" role="alert">
           <span>Nie udało się wczytać pomiarów. {load.message}</span>
-          <button type="button" className="profile-button" onClick={() => setReloadCount((n) => n + 1)}>
+          <button type="button" className="button" onClick={() => setReloadCount((n) => n + 1)}>
             Spróbuj ponownie
           </button>
         </div>
@@ -131,7 +131,7 @@ export function WeightHistoryScreen() {
                     <span className="weight-history-change">{w.change !== null && change.format(w.change)}</span>
                     <button
                       type="button"
-                      className="profile-icon"
+                      className="square-button"
                       disabled={busy}
                       aria-label={`Usuń pomiar z ${dateLabel(w.date)}`}
                       onClick={() => remove(w.date)}

@@ -1,19 +1,4 @@
+/* the look comes from the shared .button (controls.css); only the place in the header is here */
 .export-button {
   margin-top: var(--space-2);
-  padding: var(--space-2) var(--space-3);
-  background: var(--color-surface-raised);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
-  color: inherit;
-  font-size: var(--font-size-sm);
-  cursor: pointer;
-}
-
-.export-button:hover:not(:disabled) {
-  border-color: var(--color-accent);
-}
-
-.export-button:disabled {
-  opacity: 0.5;
-  cursor: default;
 }

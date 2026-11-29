@@ -44,11 +44,11 @@ export function EditLimitScreen() {
         </div>
       </header>
 
-      {load.status === "loading" && <p className="habits-status">Wczytywanie…</p>}
+      {load.status === "loading" && <p className="status">Wczytywanie…</p>}
       {load.status === "error" && (
-        <div className="habits-status is-error" role="alert">
+        <div className="status is-error" role="alert">
           <span>Nie udało się wczytać limitu. {load.message}</span>
-          <button type="button" className="habits-button" onClick={() => setReloadCount((n) => n + 1)}>
+          <button type="button" className="button" onClick={() => setReloadCount((n) => n + 1)}>
             Spróbuj ponownie
           </button>
         </div>

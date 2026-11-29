@@ -140,15 +140,15 @@ export function HabitsCard() {
     <Card icon="✔️" title="Nawyki" badge={badge}>
       {load.status === "loading" && <p className="habits-row-note">Wczytywanie…</p>}
       {load.status === "error" && (
-        <div className="habits-status is-error" role="alert">
+        <div className="status is-error" role="alert">
           <span>Nie udało się wczytać nawyków. {load.message}</span>
-          <button type="button" className="habits-button" onClick={() => setReloadCount((n) => n + 1)}>
+          <button type="button" className="button" onClick={() => setReloadCount((n) => n + 1)}>
             Spróbuj ponownie
           </button>
         </div>
       )}
       {saveError && (
-        <p className="habits-status is-error" role="alert">
+        <p className="status is-error" role="alert">
           Nie udało się zapisać. {saveError}
         </p>
       )}
@@ -162,7 +162,7 @@ export function HabitsCard() {
       {view && !view.empty && (
         <div className="habits-home-switch">
           <span className="habits-row-note">{view.showAll ? "Wszystkie nawyki" : "Nawyki z wybranego zakresu"}</span>
-          <button type="button" className="habits-button" disabled={saving} onClick={() => void toggleShowAll()}>
+          <button type="button" className="button" disabled={saving} onClick={() => void toggleShowAll()}>
             {view.showAll ? "Schowaj" : "Pokaż wszystkie"}
           </button>
         </div>
@@ -247,7 +247,7 @@ function HomeRow({ row, disabled, onAdd }: { row: Row; disabled: boolean; onAdd:
       {quick !== undefined && (
         <button
           type="button"
-          className="habits-button"
+          className="button"
           disabled={disabled}
           onClick={() => onAdd(quick)}
           aria-label={`Dodaj ${formatAmount(quick)} ${habit.unit} - ${habit.name}`}

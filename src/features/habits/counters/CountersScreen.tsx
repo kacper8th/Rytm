@@ -68,26 +68,26 @@ export function CountersScreen() {
           </Link>
           <h1 className="habits-title">Liczniki</h1>
         </div>
-        <Link to="/habits/counters/add" className="habits-button is-primary">
+        <Link to="/habits/counters/add" className="button is-primary">
           + Dodaj
         </Link>
       </header>
 
-      {action.status === "saving" && <p className="habits-status">Zapisywanie…</p>}
+      {action.status === "saving" && <p className="status">Zapisywanie…</p>}
       {action.status === "error" && (
-        <div className="habits-status is-error" role="alert">
+        <div className="status is-error" role="alert">
           <span>Nie udało się zapisać. {action.message}</span>
-          <button type="button" className="habits-button" onClick={action.retry}>
+          <button type="button" className="button" onClick={action.retry}>
             Spróbuj ponownie
           </button>
         </div>
       )}
 
-      {load.status === "loading" && <p className="habits-status">Wczytywanie…</p>}
+      {load.status === "loading" && <p className="status">Wczytywanie…</p>}
       {load.status === "error" && (
-        <div className="habits-status is-error" role="alert">
+        <div className="status is-error" role="alert">
           <span>Nie udało się wczytać liczników. {load.message}</span>
-          <button type="button" className="habits-button" onClick={() => setReloadCount((n) => n + 1)}>
+          <button type="button" className="button" onClick={() => setReloadCount((n) => n + 1)}>
             Spróbuj ponownie
           </button>
         </div>
@@ -110,14 +110,14 @@ export function CountersScreen() {
                   <span className="habits-card-actions">
                     <Link
                       to={`/habits/counters/${encodeURIComponent(counter.id)}/edit`}
-                      className="habits-icon-button"
+                      className="icon-button"
                       aria-label={`Edytuj licznik ${counter.name}`}
                     >
                       ✎
                     </Link>
                     <button
                       type="button"
-                      className="habits-icon-button"
+                      className="icon-button"
                       onClick={() => remove(counter)}
                       disabled={busy}
                       aria-label={`Usuń licznik ${counter.name}`}
@@ -138,12 +138,12 @@ export function CountersScreen() {
                     onCancel={() => setRestarting(null)}
                   />
                 ) : (
-                  <div className="habits-header-actions">
-                    <button type="button" className="habits-button" disabled={busy} onClick={() => setRestarting(counter.id)}>
+                  <div className="actions">
+                    <button type="button" className="button" disabled={busy} onClick={() => setRestarting(counter.id)}>
                       Restart
                     </button>
                     {counter.runCount > 1 && (
-                      <button type="button" className="habits-button" disabled={busy} onClick={() => undo(counter)}>
+                      <button type="button" className="button" disabled={busy} onClick={() => undo(counter)}>
                         Cofnij restart
                       </button>
                     )}
@@ -184,10 +184,10 @@ function RestartForm(props: {
         onChange={(e) => setDate(e.target.value)}
         aria-label="Data restartu"
       />
-      <button type="submit" className="habits-button is-primary" disabled={props.disabled || !valid}>
+      <button type="submit" className="button is-primary" disabled={props.disabled || !valid}>
         Restartuj
       </button>
-      <button type="button" className="habits-button" onClick={props.onCancel}>
+      <button type="button" className="button" onClick={props.onCancel}>
         Anuluj
       </button>
     </form>

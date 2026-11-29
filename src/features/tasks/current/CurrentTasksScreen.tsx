@@ -112,35 +112,35 @@ export function CurrentTasksScreen() {
       </header>
 
       <nav className="tasks-nav" aria-label="Tydzień">
-        <button type="button" className="tasks-button tasks-arrow" onClick={() => setWeek(shiftWeek(weekStart, -1))} aria-label="Poprzedni tydzień">
+        <button type="button" className="button tasks-arrow" onClick={() => setWeek(shiftWeek(weekStart, -1))} aria-label="Poprzedni tydzień">
           ‹
         </button>
         <span className="tasks-nav-label">{weekLabel(weekStart)}</span>
-        <button type="button" className="tasks-button tasks-arrow" onClick={() => setWeek(shiftWeek(weekStart, 1))} aria-label="Następny tydzień">
+        <button type="button" className="button tasks-arrow" onClick={() => setWeek(shiftWeek(weekStart, 1))} aria-label="Następny tydzień">
           ›
         </button>
         {weekStart !== weekFromParam(null) && (
-          <button type="button" className="tasks-button" onClick={() => setWeek(weekFromParam(null))}>
+          <button type="button" className="button" onClick={() => setWeek(weekFromParam(null))}>
             Dziś
           </button>
         )}
       </nav>
 
-      {action.status === "saving" && <p className="tasks-status">Zapisywanie…</p>}
+      {action.status === "saving" && <p className="status">Zapisywanie…</p>}
       {action.status === "error" && (
-        <div className="tasks-status is-error" role="alert">
+        <div className="status is-error" role="alert">
           <span>Nie udało się zapisać. {action.message}</span>
-          <button type="button" className="tasks-button" onClick={action.retry}>
+          <button type="button" className="button" onClick={action.retry}>
             Spróbuj ponownie
           </button>
         </div>
       )}
 
-      {load.status === "loading" && <p className="tasks-status">Wczytywanie…</p>}
+      {load.status === "loading" && <p className="status">Wczytywanie…</p>}
       {load.status === "error" && (
-        <div className="tasks-status is-error" role="alert">
+        <div className="status is-error" role="alert">
           <span>Nie udało się wczytać zadań. {load.message}</span>
-          <button type="button" className="tasks-button" onClick={() => setReloadCount((n) => n + 1)}>
+          <button type="button" className="button" onClick={() => setReloadCount((n) => n + 1)}>
             Spróbuj ponownie
           </button>
         </div>
