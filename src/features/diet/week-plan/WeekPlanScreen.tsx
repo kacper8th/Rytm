@@ -20,6 +20,7 @@ import {
   weekFromParam,
   weekLabel,
 } from "../../../shared/dates";
+import { PeriodNav } from "../../../shared/ui/PeriodNav";
 import {
   clearDay,
   clearWeek,
@@ -161,30 +162,13 @@ export function WeekPlanScreen() {
         <h1 className="meals-title">Plan tygodnia</h1>
       </header>
 
-      <nav className="week-nav" aria-label="Tydzień">
-        <button
-          type="button"
-          className="button week-arrow"
-          aria-label="Poprzedni tydzień"
-          onClick={() => goToWeek(shiftWeek(weekStart, -1))}
-        >
-          ←
-        </button>
-        <span className="week-nav-label">{weekLabel(weekStart)}</span>
-        <button
-          type="button"
-          className="button week-arrow"
-          aria-label="Następny tydzień"
-          onClick={() => goToWeek(shiftWeek(weekStart, 1))}
-        >
-          →
-        </button>
-        {!isCurrentWeek && (
-          <button type="button" className="button" onClick={() => goToWeek(currentWeekStart())}>
-            Ten tydzień
-          </button>
-        )}
-      </nav>
+      <PeriodNav
+        unit="week"
+        label={weekLabel(weekStart)}
+        onPrevious={() => goToWeek(shiftWeek(weekStart, -1))}
+        onNext={() => goToWeek(shiftWeek(weekStart, 1))}
+        onReset={isCurrentWeek ? undefined : () => goToWeek(currentWeekStart())}
+      />
 
       {action.status === "saving" && <p className="status">Zapisywanie…</p>}
       {action.status === "error" && (

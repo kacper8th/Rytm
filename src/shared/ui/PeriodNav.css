@@ -1,0 +1,23 @@
+/* Navigation by week or day (PeriodNav). */
+
+.period-nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  margin-bottom: var(--space-3);
+}
+
+.period-nav-arrow {
+  min-width: 44px;
+}
+
+.period-nav-label {
+  min-width: 11em;
+  font-weight: 700;
+  text-align: center;
+}
+
+.period-nav.is-day .period-nav-label {
+  min-width: 9em;
+}

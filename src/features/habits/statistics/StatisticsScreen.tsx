@@ -9,6 +9,7 @@ import {
   weekLabel,
 } from "../../../shared/dates";
 import { occursOn, WEEKDAY_SHORT_NAMES } from "../../../shared/recurrence";
+import { PeriodNav } from "../../../shared/ui/PeriodNav";
 import { habitLabel } from "../HabitList";
 import { getEntries, getHabits, getRuns, goalRule, type Entry, type Habit, type Run } from "../habits";
 import {
@@ -126,26 +127,14 @@ export function StatisticsScreen() {
 
       <section className="habits-section">
         <h2 className="habits-section-title">Cele i limity</h2>
-        <nav className="habits-nav" aria-label="Tydzień">
-          <button type="button" className="button habits-arrow" onClick={() => setWeek(shiftWeek(weekStart, -1))} aria-label="Poprzedni tydzień">
-            ‹
-          </button>
-          <span className="habits-nav-label">{weekLabel(weekStart)}</span>
-          <button
-            type="button"
-            className="button habits-arrow"
-            onClick={() => setWeek(shiftWeek(weekStart, 1))}
-            disabled={weekStart >= currentWeek}
-            aria-label="Następny tydzień"
-          >
-            ›
-          </button>
-          {weekStart !== currentWeek && (
-            <button type="button" className="button" onClick={() => setWeek(currentWeek)}>
-              Ten tydzień
-            </button>
-          )}
-        </nav>
+        <PeriodNav
+          unit="week"
+          label={weekLabel(weekStart)}
+          onPrevious={() => setWeek(shiftWeek(weekStart, -1))}
+          onNext={() => setWeek(shiftWeek(weekStart, 1))}
+          nextDisabled={weekStart >= currentWeek}
+          onReset={weekStart === currentWeek ? undefined : () => setWeek(currentWeek)}
+        />
 
         {rows && rows.length === 0 && <p className="habits-empty">Brak celów i limitów w tym tygodniu.</p>}
         {rows && rows.length > 0 && (

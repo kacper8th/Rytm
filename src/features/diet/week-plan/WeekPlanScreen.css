@@ -1,23 +1,5 @@
 /* Week plan reuses the Meals / Meal plans layout (meals-*, plans-* classes); only week-specific parts are here. */
 
-.week-nav {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-2);
-  margin-bottom: var(--space-3);
-}
-
-.week-nav-label {
-  min-width: 11em;
-  font-weight: 700;
-  text-align: center;
-}
-
-.week-arrow {
-  min-width: 44px;
-}
-
 /* day cards */
 .week-day.is-today:not(.is-open) {
   border-color: var(--color-text-muted);

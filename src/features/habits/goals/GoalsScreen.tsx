@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router";
 import { addDays, dateLabel, toIsoDate } from "../../../shared/dates";
+import { PeriodNav } from "../../../shared/ui/PeriodNav";
 import { EntryControls } from "../EntryControls";
 import { addEntry, deleteEntry, getEntries, getHabits, type Entry, type Habit } from "../habits";
 import {
@@ -118,29 +119,14 @@ export function GoalsScreen() {
         </div>
       </header>
 
-      <nav className="habits-nav" aria-label="Dzień">
-        <button type="button" className="button habits-arrow" onClick={() => setDate(addDays(date, -1))} aria-label="Poprzedni dzień">
-          ‹
-        </button>
-        <span className="habits-nav-label">
-          {dateLabel(date)}
-          {date === today && " · dziś"}
-        </span>
-        <button
-          type="button"
-          className="button habits-arrow"
-          onClick={() => setDate(addDays(date, 1))}
-          disabled={date >= today}
-          aria-label="Następny dzień"
-        >
-          ›
-        </button>
-        {date !== today && (
-          <button type="button" className="button" onClick={() => setDate(today)}>
-            Dziś
-          </button>
-        )}
-      </nav>
+      <PeriodNav
+        unit="day"
+        label={dateLabel(date) + (date === today ? " · dziś" : "")}
+        onPrevious={() => setDate(addDays(date, -1))}
+        onNext={() => setDate(addDays(date, 1))}
+        nextDisabled={date >= today}
+        onReset={date === today ? undefined : () => setDate(today)}
+      />
 
       {action.status === "saving" && <p className="status">Zapisywanie…</p>}
       {action.status === "error" && (

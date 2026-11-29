@@ -32,26 +32,6 @@
   color: var(--color-text-muted);
 }
 
-/* buttons */
-.tasks-arrow {
-  min-width: 44px;
-}
-
-/* week navigation */
-.tasks-nav {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-2);
-  margin-bottom: var(--space-3);
-}
-
-.tasks-nav-label {
-  min-width: 11em;
-  font-weight: 700;
-  text-align: center;
-}
-
 /* status and empty texts */
 .tasks-empty {
   color: var(--color-text-muted);

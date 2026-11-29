@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router";
 import { dateLabel, dayDate, DAYS_IN_WEEK, shiftWeek, toIsoDate, weekFromParam, weekLabel } from "../../../shared/dates";
 import { occursOn, overdueDates } from "../../../shared/recurrence";
+import { PeriodNav } from "../../../shared/ui/PeriodNav";
 import { getTasks, markDone, unmarkDone, type Completion, type Task, type TasksData } from "../tasks";
 import "../Tasks.css";
 
@@ -111,20 +112,13 @@ export function CurrentTasksScreen() {
         </div>
       </header>
 
-      <nav className="tasks-nav" aria-label="Tydzień">
-        <button type="button" className="button tasks-arrow" onClick={() => setWeek(shiftWeek(weekStart, -1))} aria-label="Poprzedni tydzień">
-          ‹
-        </button>
-        <span className="tasks-nav-label">{weekLabel(weekStart)}</span>
-        <button type="button" className="button tasks-arrow" onClick={() => setWeek(shiftWeek(weekStart, 1))} aria-label="Następny tydzień">
-          ›
-        </button>
-        {weekStart !== weekFromParam(null) && (
-          <button type="button" className="button" onClick={() => setWeek(weekFromParam(null))}>
-            Dziś
-          </button>
-        )}
-      </nav>
+      <PeriodNav
+        unit="week"
+        label={weekLabel(weekStart)}
+        onPrevious={() => setWeek(shiftWeek(weekStart, -1))}
+        onNext={() => setWeek(shiftWeek(weekStart, 1))}
+        onReset={weekStart === weekFromParam(null) ? undefined : () => setWeek(weekFromParam(null))}
+      />
 
       {action.status === "saving" && <p className="status">Zapisywanie…</p>}
       {action.status === "error" && (
