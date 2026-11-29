@@ -1,4 +1,4 @@
-import { addDays, daysBetween, fromIsoDate, weekStartOf } from "./dates";
+import { addDays, daysBetween, fromIsoDate, toIsoDate, weekStartOf } from "./dates";
 
 /**
  * Repeat rules — shared by modules whose items repeat on a schedule (recurring tasks, habit goals).
@@ -56,13 +56,66 @@ export function occursOn(rule: RepeatRule, date: string): boolean {
   }
 }
 
-/** Occurrence dates from `from` to `to` (both included), oldest first. */
-export function occurrencesBetween(rule: RepeatRule, from: string, to: string): string[] {
-  const dates: string[] = [];
-  for (let date = from < rule.startDate ? rule.startDate : from; date <= to; date = addDays(date, 1)) {
-    if (occursOn(rule, date)) dates.push(date);
+/** The month_day / month_weekday occurrence in the given month (0 = January; higher numbers roll into the next years). */
+function monthOccurrence(rule: RepeatRule, year: number, month: number): string | null {
+  if (rule.repeatType === "month_day") {
+    return rule.monthDay === null ? null : toIsoDate(new Date(year, month, rule.monthDay));
   }
-  return dates;
+  if (rule.weekday === null || rule.weekOfMonth === null) return null;
+  if (rule.weekOfMonth === -1) {
+    const last = new Date(year, month + 1, 0);
+    return toIsoDate(new Date(year, month, last.getDate() - ((weekdayOf(last) - rule.weekday + 7) % 7)));
+  }
+  const first = new Date(year, month, 1);
+  const firstMatch = 1 + ((rule.weekday - weekdayOf(first) + 7) % 7);
+  return toIsoDate(new Date(year, month, firstMatch + 7 * (rule.weekOfMonth - 1)));
+}
+
+/**
+ * Occurrence dates from `from` to `to` (both included), oldest first.
+ * Steps from one occurrence to the next, so the work grows with the number of occurrences, not of days.
+ */
+export function occurrencesBetween(rule: RepeatRule, from: string, to: string): string[] {
+  const start = from < rule.startDate ? rule.startDate : from;
+  const dates: string[] = [];
+  if (start > to) return dates;
+  switch (rule.repeatType) {
+    case "days": {
+      if (rule.interval < 1) return dates;
+      const offset = daysBetween(rule.startDate, start) % rule.interval;
+      for (let date = offset === 0 ? start : addDays(start, rule.interval - offset); date <= to; date = addDays(date, rule.interval)) {
+        dates.push(date);
+      }
+      return dates;
+    }
+    case "weekly": {
+      if (rule.interval < 1 || rule.weekdays.length === 0) return dates;
+      const weekdays = [...new Set(rule.weekdays)].sort((a, b) => a - b);
+      const ruleWeek = weekStartOf(fromIsoDate(rule.startDate));
+      const firstWeek = weekStartOf(fromIsoDate(start));
+      const skip = (rule.interval - ((daysBetween(ruleWeek, firstWeek) / 7) % rule.interval)) % rule.interval;
+      for (let week = addDays(firstWeek, 7 * skip); week <= to; week = addDays(week, 7 * rule.interval)) {
+        for (const day of weekdays) {
+          const date = addDays(week, day);
+          if (date >= start && date <= to) dates.push(date);
+        }
+      }
+      return dates;
+    }
+    case "month_day":
+    case "month_weekday": {
+      const first = fromIsoDate(start);
+      const last = fromIsoDate(to);
+      const months = (last.getFullYear() - first.getFullYear()) * 12 + last.getMonth() - first.getMonth();
+      for (let i = 0; i <= months; i++) {
+        // Month numbers above 11 roll over into the next years (Date handles it).
+        const date = monthOccurrence(rule, first.getFullYear(), first.getMonth() + i);
+        // occursOn drops a day that rolled over into the next month.
+        if (date !== null && date >= start && date <= to && occursOn(rule, date)) dates.push(date);
+      }
+      return dates;
+    }
+  }
 }
 
 /** Occurrences before `today` that are not in `done`, oldest first. */
