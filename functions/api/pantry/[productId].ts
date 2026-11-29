@@ -1,11 +1,13 @@
 import { badRequest, json, notFound, type Env } from "../../_lib/http";
-import { PANTRY_COLUMNS, parseEditBody, rowToPantryItem, syncCurrentLists, type PantryItemRow } from "../../_lib/pantry";
+import { isProductId, PANTRY_COLUMNS, parseEditBody, rowToPantryItem, syncCurrentLists, type PantryItemRow } from "../../_lib/pantry";
 
 /**
  * PATCH /api/pantry/:productId — body { grams }: changes the grams of a pantry product; in the same save the grams are
  * copied to current shopping lists. Returns the item.
  */
 export const onRequestPatch: PagesFunction<Env, "productId"> = async ({ env, params, request }) => {
+  if (!isProductId(params.productId)) return badRequest("Invalid productId.");
+  const productId = params.productId;
   let body: unknown;
   try {
     body = await request.json();
@@ -15,7 +17,6 @@ export const onRequestPatch: PagesFunction<Env, "productId"> = async ({ env, par
   const grams = parseEditBody(body);
   if (typeof grams === "string") return badRequest(grams);
 
-  const productId = String(params.productId);
   const [result, , saved] = await env.DB.batch([
     env.DB.prepare("UPDATE pantry_items SET grams = ?, updated_at = ? WHERE product_id = ?").bind(
       grams,
@@ -35,7 +36,8 @@ export const onRequestPatch: PagesFunction<Env, "productId"> = async ({ env, par
  * grams of current shopping lists.
  */
 export const onRequestDelete: PagesFunction<Env, "productId"> = async ({ env, params }) => {
-  const productId = String(params.productId);
+  if (!isProductId(params.productId)) return badRequest("Invalid productId.");
+  const productId = params.productId;
   const [result] = await env.DB.batch([
     env.DB.prepare("DELETE FROM pantry_items WHERE product_id = ?").bind(productId),
     syncCurrentLists(env.DB, productId),

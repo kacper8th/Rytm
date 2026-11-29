@@ -1,5 +1,7 @@
 import { badRequest, json, notFound, type Env } from "../../../../_lib/http";
 import {
+  isItemId,
+  isListId,
   ITEM_COLUMNS,
   parseEditBody,
   rowToItem,
@@ -11,6 +13,13 @@ type Params = "id" | "productId";
 /** Own items (Manual items) — must match CUSTOM_PREFIX in _lib/shopping-list.ts. */
 const IS_OWN = "product_id LIKE 'custom-%'";
 
+/** 400 when the list id or the item id from the URL is not valid; otherwise null. */
+function checkIds(params: Record<Params, string | string[]>): Response | null {
+  if (!isListId(params.id)) return badRequest("Unknown list id.");
+  if (!isItemId(params.productId)) return badRequest("Invalid productId.");
+  return null;
+}
+
 /**
  * PATCH /api/shopping-lists/:id/items/:productId — last save wins.
  * - body { checked }: checks off a product or un-checks it; returns { productId, checked };
@@ -18,6 +27,8 @@ const IS_OWN = "product_id LIKE 'custom-%'";
  * - body { name, amount }: changes an own item (Manual items); returns the item.
  */
 export const onRequestPatch: PagesFunction<Env, Params> = async ({ env, params, request }) => {
+  const idError = checkIds(params);
+  if (idError) return idError;
   let body: unknown;
   try {
     body = await request.json();
@@ -62,6 +73,8 @@ export const onRequestPatch: PagesFunction<Env, Params> = async ({ env, params, 
  * an own item or a product added only by hand is removed; a product from the plan loses only its added grams.
  */
 export const onRequestDelete: PagesFunction<Env, Params> = async ({ env, params }) => {
+  const idError = checkIds(params);
+  if (idError) return idError;
   const [removed, cleared] = await env.DB.batch([
     env.DB.prepare(
       `DELETE FROM shopping_list_items WHERE list_id = ? AND product_id = ? AND (${IS_OWN} OR days = '{}')`,

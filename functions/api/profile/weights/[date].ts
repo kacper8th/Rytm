@@ -1,10 +1,11 @@
 import { badRequest, json, notFound, type Env } from "../../../_lib/http";
-import { parseDate, parseWeightBody } from "../../../_lib/profile";
+import { parseWeightBody } from "../../../_lib/profile";
+import { isIsoDate } from "../../../_lib/validation";
 
 /** PUT /api/profile/weights/:date — body { weightKg }: saves the measurement of that day (replaces an earlier one). */
 export const onRequestPut: PagesFunction<Env, "date"> = async ({ env, params, request }) => {
-  const date = parseDate(params.date);
-  if (!date) return badRequest("Invalid date.");
+  const date = params.date;
+  if (!isIsoDate(date)) return badRequest("Invalid date.");
   let body: unknown;
   try {
     body = await request.json();
@@ -26,8 +27,8 @@ export const onRequestPut: PagesFunction<Env, "date"> = async ({ env, params, re
 
 /** DELETE /api/profile/weights/:date — removes the measurement of that day. */
 export const onRequestDelete: PagesFunction<Env, "date"> = async ({ env, params }) => {
-  const date = parseDate(params.date);
-  if (!date) return badRequest("Invalid date.");
+  const date = params.date;
+  if (!isIsoDate(date)) return badRequest("Invalid date.");
   const result = await env.DB.prepare("DELETE FROM weight_measurements WHERE date = ?").bind(date).run();
   if (!result.meta.changes) return notFound("No measurement on that day.");
 

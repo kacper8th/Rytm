@@ -3,6 +3,8 @@
  * Product data lives in the front-end code; the server checks only the shape.
  */
 
+import { isRecord } from "./validation";
+
 export type PantryItem = {
   productId: string;
   grams: number;
@@ -36,14 +38,14 @@ export function syncCurrentLists(db: D1Database, productId: string): D1PreparedS
     .bind(productId);
 }
 
-const isRecord = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
-const isId = (v: unknown): v is string => typeof v === "string" && v.length > 0 && v.length <= 200;
+/** A product id (in a body or in the URL): text of 1–200 characters. */
+export const isProductId = (v: unknown): v is string => typeof v === "string" && v.length > 0 && v.length <= 200;
 const isGrams = (v: unknown): v is number => typeof v === "number" && v > 0 && v <= 100_000;
 
 /** Checks the body of POST /api/pantry. Returns the clean item or an error message. */
 export function parseAddBody(body: unknown): { productId: string; grams: number } | string {
   if (!isRecord(body)) return "Body must be an object.";
-  if (!isId(body.productId)) return "Invalid productId.";
+  if (!isProductId(body.productId)) return "Invalid productId.";
   if (!isGrams(body.grams)) return "`grams` must be > 0.";
   return { productId: body.productId, grams: body.grams };
 }

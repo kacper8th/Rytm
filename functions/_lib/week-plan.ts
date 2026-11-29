@@ -4,7 +4,7 @@
  */
 
 import { checkMealType, GAIN_MACROS } from "./diet-rules";
-import { isId, isRecord } from "./validation";
+import { isId, isIsoDate, isRecord } from "./validation";
 
 export type WeekPlanItem =
   | { mealType: string; kind: "meal"; mealId: string; steps: Record<string, number> }
@@ -29,10 +29,8 @@ export type WeekPlanDayRow = {
 
 /** A Monday as YYYY-MM-DD, or null. */
 export function parseWeekStart(value: unknown): string | null {
-  if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return null;
-  const date = new Date(`${value}T00:00:00Z`);
-  if (Number.isNaN(date.getTime()) || date.toISOString().slice(0, 10) !== value) return null;
-  return date.getUTCDay() === 1 ? value : null;
+  if (!isIsoDate(value)) return null;
+  return new Date(`${value}T00:00:00Z`).getUTCDay() === 1 ? value : null;
 }
 
 /** 0 = Monday … 6 = Sunday, or null. */

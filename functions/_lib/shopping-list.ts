@@ -3,6 +3,8 @@
  * Items are calculated by the app (product and meal data live in the front-end code); the server checks only their shape.
  */
 
+import { isIsoDate, isRecord } from "./validation";
+
 /** Must match MAX_RANGE_DAYS in src/features/diet/week-plan/shopping-list/shopping-list.ts. */
 export const MAX_RANGE_DAYS = 31;
 const MAX_ITEMS = 500;
@@ -53,13 +55,8 @@ export const ITEM_COLUMNS = "product_id, name, category, days, checked, added_gr
 /** A list id is a random UUID. */
 export const isListId = (value: unknown): value is string => typeof value === "string" && /^[0-9a-f-]{36}$/.test(value);
 
-/** A date as YYYY-MM-DD, or null. */
-export function parseDate(value: unknown): string | null {
-  if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return null;
-  const date = new Date(`${value}T00:00:00Z`);
-  if (Number.isNaN(date.getTime()) || date.toISOString().slice(0, 10) !== value) return null;
-  return value;
-}
+/** An item id (product id or "custom-…", in a body or in the URL): text of 1–200 characters. */
+export const isItemId = (v: unknown): v is string => typeof v === "string" && v.length > 0 && v.length <= 200;
 
 /** Number of days from `from` to `to`, both included. */
 export function rangeDays(from: string, to: string): number {
@@ -83,7 +80,6 @@ export function rowToItem(row: ShoppingListItemRow): ShoppingListItem {
   };
 }
 
-const isRecord = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
 const isText = (v: unknown): v is string => typeof v === "string" && v.length > 0 && v.length <= 200;
 
 type NewList = {
@@ -148,9 +144,8 @@ export function parseEditBody(body: unknown): EditItem | string {
 /** Checks the body of POST /api/shopping-lists. Returns the clean list or an error message. */
 export function parseListBody(body: unknown): NewList | string {
   if (!isRecord(body)) return "Body must be an object.";
-  const from = parseDate(body.from);
-  const to = parseDate(body.to);
-  if (!from || !to) return "`from` and `to` must be dates as YYYY-MM-DD.";
+  const { from, to } = body;
+  if (!isIsoDate(from) || !isIsoDate(to)) return "`from` and `to` must be dates as YYYY-MM-DD.";
   if (from > to) return "`from` must not be after `to`.";
   const days = rangeDays(from, to);
   if (days > MAX_RANGE_DAYS) return `Range too long (max ${MAX_RANGE_DAYS} days).`;
@@ -178,7 +173,7 @@ export function parseListBody(body: unknown): NewList | string {
 
     const itemDays: Record<string, number> = {};
     for (const [date, grams] of Object.entries(item.days)) {
-      if (parseDate(date) === null || date < from || date > to) return `Item ${i}: day "${date}" is outside the range.`;
+      if (!isIsoDate(date) || date < from || date > to) return `Item ${i}: day "${date}" is outside the range.`;
       if (typeof grams !== "number" || !(grams > 0) || grams > 100_000) return `Item ${i}: grams must be > 0.`;
       itemDays[date] = grams;
     }
