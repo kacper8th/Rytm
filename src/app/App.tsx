@@ -1,4 +1,4 @@
-import { NavLink, Outlet, ScrollRestoration } from "react-router";
+import { NavLink, Outlet, ScrollRestoration, useLocation } from "react-router";
 import { MODULES, MORE_ITEM } from "./modules";
 import "./App.css";
 
@@ -23,7 +23,15 @@ const NAV_ENTRIES: NavEntry[] = [
   { ...MORE_ITEM, visibility: "pc-hidden" },
 ];
 
+/** true when `pathname` is inside a module listed under "Więcej" (not in the bottom bar). */
+function isInMoreModule(pathname: string): boolean {
+  return MODULES.some((m) => !m.inBottomBar && (pathname === m.path || pathname.startsWith(m.path + "/")));
+}
+
 export function App() {
+  const { pathname } = useLocation();
+  const inMoreModule = isInMoreModule(pathname);
+
   return (
     <div className="app">
       <nav className="app-nav" aria-label="Główna nawigacja">
@@ -34,7 +42,9 @@ export function App() {
               <NavLink
                 to={entry.path}
                 end={entry.path === "/"}
-                className={({ isActive }) => "app-nav-item" + (isActive ? " is-active" : "")}
+                className={({ isActive }) =>
+                  "app-nav-item" + (isActive || (entry.id === MORE_ITEM.id && inMoreModule) ? " is-active" : "")
+                }
               >
                 <span className="app-nav-icon" aria-hidden="true">
                   {entry.icon}
