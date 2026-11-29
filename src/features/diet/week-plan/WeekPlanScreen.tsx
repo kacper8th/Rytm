@@ -337,7 +337,7 @@ function WeekDays({ weekStart, plan, openDay, busy, onToggle, onPick, onClear, o
                   <div className="week-empty-day">
                     <span className="meals-item-name">
                       {label}
-                      <span className="meals-unit"> — brak planu</span>
+                      <span className="meals-unit"> - brak planu</span>
                     </span>
                     <button type="button" className="week-button" disabled={busy} onClick={() => onPick(day)}>
                       Wybierz
@@ -439,7 +439,7 @@ function PlanPicker({ title, current, busy, onPick, onCancel }: PlanPickerProps)
   return (
     <section className="week-picker is-wide">
       <div className="week-picker-header">
-        <h2 className="meals-panel-title">Wybierz jadłospis — {title}</h2>
+        <h2 className="meals-panel-title">Wybierz jadłospis - {title}</h2>
         <button type="button" className="week-button" onClick={onCancel}>
           Anuluj
         </button>

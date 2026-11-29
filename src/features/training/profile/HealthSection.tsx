@@ -113,7 +113,7 @@ export function HealthSection({ profile, editMode, busy, run, update }: SectionP
                     type="button"
                     className="profile-icon"
                     disabled={busy || conditions.length > 0}
-                    title={conditions.length > 0 ? "Obszar ma wpisy — najpierw je usuń albo przenieś" : undefined}
+                    title={conditions.length > 0 ? "Obszar ma wpisy - najpierw je usuń albo przenieś" : undefined}
                     aria-label={`Usuń obszar: ${area.name}`}
                     onClick={() => removeArea(area)}
                   >

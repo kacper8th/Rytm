@@ -106,7 +106,7 @@ export function AddItemScreen() {
               <li className="meals-item manual-own-option">
                 <button type="button" className="meals-item-summary" onClick={chooseOwn}>
                   <span className="meals-item-name">Dodaj jako własną pozycję: „{query.trim()}”</span>
-                  <span className="meals-item-macros">poza bazą produktów — trafi do grupy „Inne”</span>
+                  <span className="meals-item-macros">poza bazą produktów - trafi do grupy „Inne”</span>
                 </button>
               </li>
             </ul>

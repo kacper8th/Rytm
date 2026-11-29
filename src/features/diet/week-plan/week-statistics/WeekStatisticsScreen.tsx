@@ -112,7 +112,7 @@ function Statistics({ stats }: { stats: WeekStatistics }) {
 
       {Object.keys(stats.missingData).length > 0 && (
         <p className="week-stats-note">
-          b.d. — tyle produktów z tego tygodnia nie ma danych dla składnika; liczone jako 0, więc średnia może być
+          b.d. - tyle produktów z tego tygodnia nie ma danych dla składnika; liczone jako 0, więc średnia może być
           zaniżona.
         </p>
       )}

@@ -53,7 +53,7 @@ export function EditRecurringTaskScreen() {
           </button>
         </div>
       )}
-      {load.status === "missing" && <p className="tasks-empty">Nie znaleziono zadania — mogło zostać usunięte.</p>}
+      {load.status === "missing" && <p className="tasks-empty">Nie znaleziono zadania - mogło zostać usunięte.</p>}
 
       {load.status === "ready" && (
         <>

@@ -31,15 +31,15 @@ export function BasicDataSection({ profile, editMode, busy, run, update }: Secti
         <dl className="profile-list profile-facts">
           <div className="profile-row">
             <dt>Data urodzenia</dt>
-            <dd>{basic ? `${dateLabel(basic.birthDate)} (${yearsLabel(ageFrom(basic.birthDate))})` : "—"}</dd>
+            <dd>{basic ? `${dateLabel(basic.birthDate)} (${yearsLabel(ageFrom(basic.birthDate))})` : "-"}</dd>
           </div>
           <div className="profile-row">
             <dt>Płeć</dt>
-            <dd>{basic ? SEX_LABELS[basic.sex] : "—"}</dd>
+            <dd>{basic ? SEX_LABELS[basic.sex] : "-"}</dd>
           </div>
           <div className="profile-row">
             <dt>Wzrost</dt>
-            <dd>{basic ? `${number.format(basic.heightCm)} cm` : "—"}</dd>
+            <dd>{basic ? `${number.format(basic.heightCm)} cm` : "-"}</dd>
           </div>
         </dl>
       )}
@@ -78,7 +78,7 @@ function BasicDataForm({ basic, busy, onSave }: FormProps) {
       <label className="profile-field">
         <span>Płeć</span>
         <select className="profile-input" value={sex} onChange={(e) => setSex(e.target.value as Sex | "")}>
-          <option value="">—</option>
+          <option value="">-</option>
           {(Object.keys(SEX_LABELS) as Sex[]).map((key) => (
             <option key={key} value={key}>
               {SEX_LABELS[key]}
