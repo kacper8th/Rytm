@@ -1,0 +1,33 @@
+/* Name form (NameForm): field above the buttons, or in one row with them ("is-inline"). */
+
+.name-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin-bottom: var(--space-3);
+}
+
+.name-form.is-inline {
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  margin-bottom: var(--space-2);
+}
+
+.name-form-field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  font-size: var(--font-size-sm);
+  color: var(--color-text-muted);
+}
+
+.name-form.is-inline .name-form-field {
+  flex: 1;
+  min-width: 160px;
+}
+
+.name-form-error {
+  flex-basis: 100%;
+  margin: 0;
+}

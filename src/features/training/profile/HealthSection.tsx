@@ -5,6 +5,7 @@ import {
   deleteBodyArea,
   deleteHealthCondition,
   monthLabel,
+  NAME_MAX,
   renameBodyArea,
   saveHealthCondition,
   type BodyArea,
@@ -12,6 +13,7 @@ import {
   type HealthCondition,
 } from "./profile";
 import type { SectionProps } from "./ProfileScreen";
+import { NameForm } from "../../../shared/ui/NameForm";
 
 /** What is open for editing: one area name, one condition, or the new-condition form of one area. */
 type Editing =
@@ -94,7 +96,15 @@ export function HealthSection({ profile, editMode, busy, run, update }: SectionP
         return (
           <div key={area.id} className="profile-area">
             {editing.kind === "area" && editing.id === area.id ? (
-              <NameForm initial={area.name} busy={busy} onSave={(name) => renameArea(area.id, name)} onCancel={close} />
+              <NameForm
+                label="Nazwa obszaru"
+                initial={area.name}
+                maxLength={NAME_MAX}
+                busy={busy}
+                inline
+                onSave={(name) => renameArea(area.id, name)}
+                onCancel={close}
+              />
             ) : (
               <div className="profile-section-header">
                 <h3 className="profile-area-title">{area.name}</h3>
@@ -210,7 +220,7 @@ export function HealthSection({ profile, editMode, busy, run, update }: SectionP
             <input
               type="text"
               className="input"
-              maxLength={100}
+              maxLength={NAME_MAX}
               value={newArea}
               onChange={(e) => setNewArea(e.target.value)}
               onKeyDown={(e) => e.key === "Enter" && newArea.trim() && !busy && addArea()}
@@ -227,42 +237,6 @@ export function HealthSection({ profile, editMode, busy, run, update }: SectionP
         </div>
       )}
     </section>
-  );
-}
-
-type NameFormProps = { initial: string; busy: boolean; onSave: (name: string) => void; onCancel: () => void };
-
-function NameForm({ initial, busy, onSave, onCancel }: NameFormProps) {
-  const [name, setName] = useState(initial);
-  const trimmed = name.trim();
-
-  return (
-    <div className="profile-form is-inline">
-      <label className="profile-field is-grow">
-        <span>Nazwa obszaru</span>
-        <input
-          type="text"
-          className="input"
-          maxLength={100}
-          value={name}
-          autoFocus
-          onChange={(e) => setName(e.target.value)}
-        />
-      </label>
-      <div className="actions">
-        <button
-          type="button"
-          className="button is-primary"
-          disabled={busy || !trimmed}
-          onClick={() => onSave(trimmed)}
-        >
-          Zapisz
-        </button>
-        <button type="button" className="button" onClick={onCancel}>
-          Anuluj
-        </button>
-      </div>
-    </div>
   );
 }
 

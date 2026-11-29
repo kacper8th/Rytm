@@ -22,6 +22,7 @@ import { toIsoDate } from "../../../shared/dates";
 import { slugify } from "../../../shared/text";
 import { ExportButton } from "../../../shared/ui/ExportButton";
 import { ImportButton } from "../../../shared/ui/ImportButton";
+import { NameForm } from "../../../shared/ui/NameForm";
 import { checkMealPlansFile } from "./meal-plans-import";
 import "./MealPlansScreen.css";
 
@@ -124,8 +125,11 @@ export function MealPlansScreen() {
       <>
         {renaming ? (
           <NameForm
+            label="Nazwa jadłospisu"
             initial={plan.name}
-            saving={saving}
+            maxLength={PLAN_NAME_MAX}
+            busy={saving.status === "saving"}
+            error={saving.status === "error" ? saving.message : undefined}
             onSave={(name) => void saveName(plan, name)}
             onCancel={() => {
               setRenaming(false);
@@ -252,55 +256,6 @@ export function MealPlansScreen() {
         </aside>
       </div>
     </div>
-  );
-}
-
-type NameFormProps = {
-  initial: string;
-  saving: Saving;
-  onSave: (name: string) => void;
-  onCancel: () => void;
-};
-
-/** Name of one plan; an empty name cannot be saved — every plan always has a name. */
-function NameForm({ initial, saving, onSave, onCancel }: NameFormProps) {
-  const [name, setName] = useState(initial);
-  const trimmed = name.trim();
-  const busy = saving.status === "saving";
-
-  return (
-    <form
-      className="plans-name-form"
-      onSubmit={(e) => {
-        e.preventDefault();
-        if (trimmed && !busy) onSave(trimmed);
-      }}
-    >
-      <label className="plans-name-field">
-        <span>Nazwa jadłospisu</span>
-        <input
-          type="text"
-          className="input"
-          maxLength={PLAN_NAME_MAX}
-          value={name}
-          autoFocus
-          onChange={(e) => setName(e.target.value)}
-        />
-      </label>
-      <div className="actions">
-        <button type="submit" className="button is-primary" disabled={busy || !trimmed}>
-          {busy ? "Zapisywanie…" : "Zapisz"}
-        </button>
-        <button type="button" className="button" disabled={busy} onClick={onCancel}>
-          Anuluj
-        </button>
-      </div>
-      {saving.status === "error" && (
-        <p className="status is-error" role="alert">
-          Nie udało się zapisać. {saving.message}
-        </p>
-      )}
-    </form>
   );
 }
 

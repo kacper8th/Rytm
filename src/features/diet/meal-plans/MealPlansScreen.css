@@ -28,18 +28,12 @@
   margin-bottom: var(--space-3);
 }
 
-/* plan name: rename button and form above the items of the day */
+/* plan name: rename button above the items of the day (the form itself is the shared NameForm) */
 .meals-details > .actions {
   margin-bottom: var(--space-3);
 }
 
-.plans-name-form {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
-  margin-bottom: var(--space-3);
-}
-
+/* name of a new plan in the editor */
 .plans-name-field {
   display: flex;
   flex-direction: column;

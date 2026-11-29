@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { addTrainingType, deleteTrainingType } from "./profile";
+import { addTrainingType, deleteTrainingType, NAME_MAX } from "./profile";
 import type { SectionProps } from "./ProfileScreen";
 
 /** Training types as free text; in edit mode add and ✕ delete. */
@@ -57,7 +57,7 @@ export function TrainingTypesSection({ profile, editMode, busy, run, update }: S
             <input
               type="text"
               className="input"
-              maxLength={100}
+              maxLength={NAME_MAX}
               value={name}
               onChange={(e) => setName(e.target.value)}
               onKeyDown={(e) => e.key === "Enter" && trimmed && !busy && add()}

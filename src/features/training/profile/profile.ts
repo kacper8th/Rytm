@@ -14,6 +14,9 @@ export type BasicData = { birthDate: string; sex: Sex; heightCm: number; updated
 export type WeightMeasurement = { date: string; weightKg: number };
 export type TrainingType = { id: string; name: string };
 export type BodyArea = { id: string; name: string };
+
+/** Longest name of a training type or a body area; must match parseNameBody() in functions/_lib/profile.ts. */
+export const NAME_MAX = 100;
 export type HealthCondition = {
   id: string;
   areaId: string;
