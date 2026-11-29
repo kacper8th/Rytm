@@ -67,9 +67,12 @@ export function itemsToBuy<T extends PantryFields>(items: readonly T[]): T[] {
   return items.filter((item) => !isInPantry(item));
 }
 
+/** Own items (Manual items) have ids with this prefix. Must match CUSTOM_PREFIX in functions/_lib/shopping-list.ts. */
+const OWN_ITEM_PREFIX = "custom-";
+
 /** An own item (Manual items) — a name typed by hand, not a product from Products. */
 export function isOwnItem(item: Pick<ShoppingListItem, "productId">): boolean {
-  return item.productId.startsWith("custom-");
+  return item.productId.startsWith(OWN_ITEM_PREFIX);
 }
 
 export type ShoppingListSummary = {

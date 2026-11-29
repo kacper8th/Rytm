@@ -1,15 +1,16 @@
 import { useState } from "react";
 import { Link } from "react-router";
-import { dateLabel, number, saveWeight, today } from "./profile";
+import { todayIso } from "../../../shared/dates";
+import { dateLabel, number, saveWeight } from "./profile";
 import type { SectionProps } from "./ProfileScreen";
 
 /** The latest measurement and adding one (one per day — a second one replaces it); the rest is in Weight history. */
 export function WeightSection({ profile, busy, run, update }: SectionProps) {
   const latest = profile.weights[0];
-  const [date, setDate] = useState(today());
+  const [date, setDate] = useState(todayIso());
   const [weight, setWeight] = useState("");
   const weightKg = Number(weight.replace(",", "."));
-  const valid = date !== "" && date <= today() && weightKg >= 20 && weightKg <= 300;
+  const valid = date !== "" && date <= todayIso() && weightKg >= 20 && weightKg <= 300;
   const replaces = profile.weights.some((w) => w.date === date);
 
   function save() {
@@ -46,7 +47,7 @@ export function WeightSection({ profile, busy, run, update }: SectionProps) {
           <input
             type="date"
             className="input"
-            max={today()}
+            max={todayIso()}
             value={date}
             onChange={(e) => setDate(e.target.value)}
           />

@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from "react";
+import { parseDecimal } from "../../shared/csv";
 import { toIsoDate } from "../../shared/dates";
 import {
   parseRepeatRuleDraft,
@@ -7,7 +8,7 @@ import {
   type RepeatRuleDraft,
 } from "../../shared/ui/RepeatRuleFields";
 import type { Habit, NewHabit, Period } from "./habits";
-import { formatAmount, parseAmount } from "./periods";
+import { formatAmount } from "./periods";
 import "./Habits.css";
 
 /** Form of a goal or a limit — used to add and to edit, by Goals and Limits. */
@@ -42,7 +43,7 @@ function validate(kind: Kind, form: Form): NewHabit | string {
   if (!name) return NAME_ERROR;
   if (!form.startDate) return "Wybierz datę startu.";
 
-  const target = parseAmount(form.target);
+  const target = parseDecimal(form.target) ?? NaN;
   if (kind === "goal" ? !(target > 0) : !(target >= 0)) {
     return kind === "goal" ? "Cel: liczba większa od 0." : "Limit: liczba 0 lub większa.";
   }
@@ -51,7 +52,7 @@ function validate(kind: Kind, form: Form): NewHabit | string {
   if (unit.length > 20) return "Jednostka: najwyżej 20 znaków.";
 
   const parts = form.buttons.split(/[\s;]+/).filter(Boolean);
-  const values = parts.map(parseAmount);
+  const values = parts.map((part) => parseDecimal(part) ?? NaN);
   if (values.length === 0) return "Podaj co najmniej jedną wartość przycisku.";
   if (values.some((v) => !(v > 0 && v <= 1_000_000))) return "Wartości przycisków: liczby większe od 0, oddzielone spacją.";
   const buttonValues = [...new Set(values)].sort((a, b) => a - b);

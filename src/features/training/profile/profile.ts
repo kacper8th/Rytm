@@ -41,14 +41,6 @@ export type ConditionInput = Omit<HealthCondition, "id">;
 
 // ---- dates ----
 
-const pad = (n: number) => String(n).padStart(2, "0");
-
-/** Today on this device as YYYY-MM-DD. */
-export function today(): string {
-  const now = new Date();
-  return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
-}
-
 /** Full years between the date of birth and today. */
 export function ageFrom(birthDate: string): number {
   const [year, month, day] = birthDate.split("-").map(Number);

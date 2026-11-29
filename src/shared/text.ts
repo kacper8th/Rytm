@@ -7,6 +7,11 @@ export function normalize(text: string): string {
     .replace(/[̀-ͯ]/g, "");
 }
 
+/** First letter upper case, e.g. "warzywa" → "Warzywa". */
+export function capitalize(text: string): string {
+  return text.charAt(0).toUpperCase() + text.slice(1);
+}
+
 /** "Dieta 2800 kcal" → "dieta-2800-kcal" — for file names. */
 export function slugify(text: string): string {
   return normalize(text)

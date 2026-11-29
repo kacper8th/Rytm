@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { matchesWords } from "../../../shared/text";
+import { capitalize, matchesWords } from "../../../shared/text";
 import { MACROS_ON_CARD, MealDetails, nutrientShort, number } from "../meals/MealDetails";
 import {
   getMeals,
@@ -434,8 +434,6 @@ type MealPickerProps = {
 
 /** Filter of the meal list: one tag, "all", or nothing chosen yet (also all meals). */
 type MealFilter = MealTag | "all" | null;
-
-const capitalize = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
 
 /** Meals with filter buttons (tags / all, none chosen at first) and search by name; a tap opens a preview with gain steps from 0. */
 function MealPicker({ title, mealType, currentId, onPick, onCancel }: MealPickerProps) {

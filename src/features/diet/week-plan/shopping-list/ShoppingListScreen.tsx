@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router";
 import { number } from "../../meals/MealDetails";
 import { dateLabel, dateRangeLabel } from "../../../../shared/dates";
+import { capitalize } from "../../../../shared/text";
 import {
   deleteShoppingList,
   getShoppingList,
@@ -52,8 +53,6 @@ function writeHideChecked(value: boolean) {
     // Storage blocked (e.g. private window) — the setting is just not remembered.
   }
 }
-
-const capitalize = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
 
 /** Chosen day of the filter by day; null = "Wszystkie". Not remembered — every opening starts with all days. */
 type DayFilter = string | null;

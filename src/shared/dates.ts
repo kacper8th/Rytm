@@ -7,10 +7,19 @@ export const DAYS_IN_WEEK = 7;
 
 const DAY_NAMES = ["Poniedziałek", "Wtorek", "Środa", "Czwartek", "Piątek", "Sobota", "Niedziela"];
 const MONTH_NAMES = ["sty", "lut", "mar", "kwi", "maj", "cze", "lip", "sie", "wrz", "paź", "lis", "gru"];
+const MONTH_FULL_NAMES = [
+  "styczeń", "luty", "marzec", "kwiecień", "maj", "czerwiec",
+  "lipiec", "sierpień", "wrzesień", "październik", "listopad", "grudzień",
+];
 
 export function toIsoDate(date: Date): string {
   const pad = (n: number) => String(n).padStart(2, "0");
   return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
+}
+
+/** Today on this device as YYYY-MM-DD. */
+export function todayIso(): string {
+  return toIsoDate(new Date());
 }
 
 export function fromIsoDate(value: string): Date {
@@ -89,6 +98,12 @@ export function dateRangeLabel(from: string, to: string): string {
     return `${first.getDate()} ${month(first)} – ${last.getDate()} ${month(last)} ${last.getFullYear()}`;
   }
   return `${first.getDate()}–${last.getDate()} ${month(last)} ${last.getFullYear()}`;
+}
+
+/** A month (YYYY-MM) as e.g. "listopad 2026". */
+export function monthLabel(month: string): string {
+  const [year, number] = month.split("-").map(Number);
+  return `${MONTH_FULL_NAMES[number - 1]} ${year}`;
 }
 
 /** E.g. "Pon 2.11". */

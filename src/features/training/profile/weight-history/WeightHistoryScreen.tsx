@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router";
 import { dateLabel, deleteWeight, getProfile, number, type WeightMeasurement } from "../profile";
-import { dayLabel, measurementsLabel, monthName, weightMonths } from "./weight-history";
+import { monthLabel } from "../../../../shared/dates";
+import { dayLabel, measurementsLabel, weightMonths } from "./weight-history";
 import "../Profile.css";
 import "./WeightHistory.css";
 
@@ -112,7 +113,7 @@ export function WeightHistoryScreen() {
               aria-expanded={expanded}
               onClick={() => toggle(m.month)}
             >
-              <span className="weight-history-month-name">{monthName(m.month)}</span>
+              <span className="weight-history-month-name">{monthLabel(m.month)}</span>
               <span className="weight-history-month-meta">
                 {measurementsLabel(m.measurements.length)} · śr. {number.format(m.averageKg)} kg
                 {m.change !== null && ` · ${change.format(m.change)} kg`}

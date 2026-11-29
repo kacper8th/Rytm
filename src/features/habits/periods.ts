@@ -1,4 +1,4 @@
-import { addDays, dateLabel, daysBetween, fromIsoDate, toIsoDate, weekLabel, weekStartOf } from "../../shared/dates";
+import { addDays, dateLabel, daysBetween, fromIsoDate, monthLabel, toIsoDate, weekLabel, weekStartOf } from "../../shared/dates";
 import { occursOn } from "../../shared/recurrence";
 import { goalRule, type Entry, type Habit, type Period, type Settings } from "./habits";
 
@@ -8,11 +8,6 @@ import { goalRule, type Entry, type Habit, type Period, type Settings } from "./
  */
 
 export type Range = { from: string; to: string };
-
-const MONTH_NAMES = [
-  "styczeń", "luty", "marzec", "kwiecień", "maj", "czerwiec",
-  "lipiec", "sierpień", "wrzesień", "październik", "listopad", "grudzień",
-];
 
 /** The period of `period` kind that contains `date`. */
 export function periodRange(period: Period, date: string): Range {
@@ -43,8 +38,7 @@ export function periodLabel(period: Period, date: string): string {
   const range = periodRange(period, date);
   if (period === "day") return dateLabel(date);
   if (period === "week") return weekLabel(range.from);
-  const d = fromIsoDate(date);
-  return `${MONTH_NAMES[d.getMonth()]} ${d.getFullYear()}`;
+  return monthLabel(date.slice(0, 7));
 }
 
 /** How a period is named next to a target, e.g. "2000 ml dziennie". */
@@ -134,12 +128,6 @@ export function runLabel(start: string, end: string): string {
 /** An amount in Polish notation: up to 2 decimals, decimal comma, e.g. "0,5", "2000". */
 export function formatAmount(value: number): string {
   return value.toLocaleString("pl-PL", { maximumFractionDigits: 2, useGrouping: false });
-}
-
-/** A number typed by the user: dot or comma as the decimal mark; NaN when it is not a number. */
-export function parseAmount(text: string): number {
-  const value = text.trim().replace(",", ".");
-  return /^\d+(\.\d+)?$/.test(value) ? Number(value) : NaN;
 }
 
 /** The date from a `?date=YYYY-MM-DD` URL parameter; today when missing, invalid or in the future. */

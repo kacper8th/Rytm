@@ -20,21 +20,6 @@ export type WeightMonth = {
   change: number | null;
 };
 
-const MONTHS = [
-  "styczeń",
-  "luty",
-  "marzec",
-  "kwiecień",
-  "maj",
-  "czerwiec",
-  "lipiec",
-  "sierpień",
-  "wrzesień",
-  "październik",
-  "listopad",
-  "grudzień",
-];
-
 const WEEKDAYS = ["nd", "pon", "wt", "śr", "czw", "pt", "sob"];
 
 /** Measurements (newest first, as from the API) → months, newest first. */
@@ -58,12 +43,6 @@ export function weightMonths(weights: readonly WeightMeasurement[]): WeightMonth
       change: before ? m.measurements[0].weightKg - before.weightKg : null,
     };
   });
-}
-
-/** "2026-11" → "listopad 2026". */
-export function monthName(month: string): string {
-  const [year, number] = month.split("-").map(Number);
-  return `${MONTHS[number - 1]} ${year}`;
 }
 
 /** "2026-11-02" → "pon 02.11". */

@@ -1,8 +1,8 @@
 import { parseCsv, parseDecimal } from "../../../shared/csv";
+import { capitalize } from "../../../shared/text";
 import { getDietUsage, loadDietBase } from "../diet-base";
 import {
   affectedLines,
-  capitalize,
   checkHeader,
   countSummary,
   failedCheck,

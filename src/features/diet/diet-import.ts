@@ -119,8 +119,3 @@ export function countSummary(ids: readonly string[], isKnown: (id: string) => bo
   const updated = ids.filter(isKnown).length;
   return `Nowe: ${ids.length - updated}, zmienione: ${updated}`;
 }
-
-/** First letter upper case, as the spreadsheet import did. */
-export function capitalize(text: string): string {
-  return text.charAt(0).toUpperCase() + text.slice(1);
-}

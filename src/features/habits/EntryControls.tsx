@@ -1,7 +1,8 @@
 import { useState, type FormEvent } from "react";
+import { parseDecimal } from "../../shared/csv";
 import { dateLabel, toIsoDate } from "../../shared/dates";
 import type { Entry, Habit } from "./habits";
-import { formatAmount, parseAmount } from "./periods";
+import { formatAmount } from "./periods";
 
 const pad = (n: number) => String(n).padStart(2, "0");
 
@@ -37,7 +38,7 @@ export function EntryControls({
   const [amountText, setAmountText] = useState("");
   const [open, setOpen] = useState(false);
   const unit = habit.unit ?? "";
-  const amount = parseAmount(amountText);
+  const amount = parseDecimal(amountText) ?? NaN;
   const amountValid = amount > 0 && amount <= 1_000_000;
   const last = entries.length ? entries[entries.length - 1] : null;
 

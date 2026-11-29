@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router";
+import { capitalize } from "../../../shared/text";
 import { number } from "../meals/MealDetails";
 import { getProducts, type Product } from "../products/products";
 import { getPantry, removeFromPantry, setPantryGrams, type PantryItem } from "./pantry";
@@ -12,8 +13,6 @@ type Load = { status: "loading" } | { status: "error"; message: string } | { sta
 type Action = { status: "idle" } | { status: "saving" } | { status: "error"; message: string; retry: () => void };
 
 type Row = { item: PantryItem; product: Product };
-
-const capitalize = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
 
 /**
  * Pantry products grouped by category (categories A–Z, products A–Z);

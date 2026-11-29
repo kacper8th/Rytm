@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { ageFrom, dateLabel, number, saveBasicData, SEX_LABELS, today, type BasicData, type Sex } from "./profile";
+import { todayIso } from "../../../shared/dates";
+import { ageFrom, dateLabel, number, saveBasicData, SEX_LABELS, type BasicData, type Sex } from "./profile";
 import type { SectionProps } from "./ProfileScreen";
 
 /** "34 lata", "35 lat", "1 rok". */
@@ -61,7 +62,7 @@ function BasicDataForm({ basic, busy, onSave }: FormProps) {
   const [sex, setSex] = useState<Sex | "">(basic?.sex ?? "");
   const [height, setHeight] = useState(basic ? String(basic.heightCm) : "");
   const heightCm = Number(height.replace(",", "."));
-  const valid = birthDate !== "" && birthDate <= today() && sex !== "" && heightCm >= 50 && heightCm <= 250;
+  const valid = birthDate !== "" && birthDate <= todayIso() && sex !== "" && heightCm >= 50 && heightCm <= 250;
 
   return (
     <div className="profile-form">
@@ -70,7 +71,7 @@ function BasicDataForm({ basic, busy, onSave }: FormProps) {
         <input
           type="date"
           className="input"
-          max={today()}
+          max={todayIso()}
           value={birthDate}
           onChange={(e) => setBirthDate(e.target.value)}
         />
