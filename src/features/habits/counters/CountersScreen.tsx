@@ -61,12 +61,12 @@ export function CountersScreen() {
 
   return (
     <div className="habits">
-      <header className="habits-header">
+      <header className="screen-header has-action">
         <div>
-          <Link to="/habits" className="habits-back">
+          <Link to="/habits" className="screen-back">
             ← Nawyki
           </Link>
-          <h1 className="habits-title">Liczniki</h1>
+          <h1 className="screen-title">Liczniki</h1>
         </div>
         <Link to="/habits/counters/add" className="button is-primary">
           + Dodaj

@@ -30,12 +30,12 @@ export function SettingsScreen() {
 
   return (
     <div className="habits">
-      <header className="habits-header">
+      <header className="screen-header">
         <div>
-          <Link to="/habits" className="habits-back">
+          <Link to="/habits" className="screen-back">
             ← Nawyki
           </Link>
-          <h1 className="habits-title">Ustawienia</h1>
+          <h1 className="screen-title">Ustawienia</h1>
         </div>
       </header>
 
@@ -79,7 +79,7 @@ function SettingsForm({ initial }: { initial: Settings }) {
 
   return (
     <form className="habits-form" onSubmit={submit}>
-      <p className="habits-count">Co pokazuje karta Nawyki na ekranie głównym. Ustawienia są wspólne dla telefonu i komputera.</p>
+      <p className="screen-count">Co pokazuje karta Nawyki na ekranie głównym. Ustawienia są wspólne dla telefonu i komputera.</p>
 
       <fieldset className="field">
         <legend>Zakres dni</legend>

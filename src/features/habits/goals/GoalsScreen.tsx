@@ -102,12 +102,12 @@ export function GoalsScreen() {
 
   return (
     <div className="habits">
-      <header className="habits-header">
+      <header className="screen-header has-action">
         <div>
-          <Link to="/habits" className="habits-back">
+          <Link to="/habits" className="screen-back">
             ← Nawyki
           </Link>
-          <h1 className="habits-title">Cele</h1>
+          <h1 className="screen-title">Cele</h1>
         </div>
         <div className="actions">
           <Link to="/habits/goals/list" className="button">

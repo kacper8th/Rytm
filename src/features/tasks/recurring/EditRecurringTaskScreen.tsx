@@ -35,12 +35,12 @@ export function EditRecurringTaskScreen() {
 
   return (
     <div className="tasks">
-      <header className="tasks-header">
+      <header className="screen-header">
         <div>
-          <Link to="/tasks/recurring" className="tasks-back">
+          <Link to="/tasks/recurring" className="screen-back">
             ← Zadania cykliczne
           </Link>
-          <h1 className="tasks-title">Edycja zadania</h1>
+          <h1 className="screen-title">Edycja zadania</h1>
         </div>
       </header>
 
@@ -57,7 +57,7 @@ export function EditRecurringTaskScreen() {
 
       {load.status === "ready" && (
         <>
-          <p className="tasks-count">Zmiana reguły nie usuwa historii wykonań.</p>
+          <p className="screen-count">Zmiana reguły nie usuwa historii wykonań.</p>
           <RecurringTaskForm
             initial={load.task}
             onSave={async (task) => {

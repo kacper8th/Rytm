@@ -44,13 +44,13 @@ export function RecurringTasksScreen() {
 
   return (
     <div className="tasks">
-      <header className="tasks-header">
+      <header className="screen-header has-action">
         <div>
-          <Link to="/tasks" className="tasks-back">
+          <Link to="/tasks" className="screen-back">
             ← Zadania
           </Link>
-          <h1 className="tasks-title">Zadania cykliczne</h1>
-          {load.status === "ready" && <p className="tasks-count">Zadania: {load.tasks.length}</p>}
+          <h1 className="screen-title">Zadania cykliczne</h1>
+          {load.status === "ready" && <p className="screen-count">Zadania: {load.tasks.length}</p>}
         </div>
         <Link to="/tasks/recurring/add" className="button is-primary">
           + Dodaj

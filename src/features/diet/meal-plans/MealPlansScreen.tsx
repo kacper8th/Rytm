@@ -261,12 +261,12 @@ export function MealPlansScreen() {
 
 function PlansHeader({ count, children }: { count: number; children?: ReactNode }) {
   return (
-    <header className="meals-header">
-      <Link to="/diet" className="meals-back">
+    <header className="screen-header">
+      <Link to="/diet" className="screen-back">
         ← Dieta
       </Link>
-      <h1 className="meals-title">Jadłospisy</h1>
-      <p className="meals-count">{count} jadłospisów</p>
+      <h1 className="screen-title">Jadłospisy</h1>
+      <p className="screen-count">{count} jadłospisów</p>
       {children}
     </header>
   );

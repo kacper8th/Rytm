@@ -1,25 +1,3 @@
-.meals-header {
-  margin-bottom: var(--space-4);
-}
-
-.meals-back {
-  font-size: var(--font-size-sm);
-  color: var(--color-text-muted);
-  text-decoration: none;
-}
-
-.meals-title {
-  margin: var(--space-2) 0 0;
-  font-size: var(--font-size-xl);
-  font-weight: 700;
-}
-
-.meals-count {
-  margin: var(--space-1) 0 0;
-  font-size: var(--font-size-sm);
-  color: var(--color-text-muted);
-}
-
 .meals-unit {
   font-size: var(--font-size-xs);
   font-weight: 400;

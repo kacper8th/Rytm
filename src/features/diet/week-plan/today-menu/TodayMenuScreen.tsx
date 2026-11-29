@@ -32,11 +32,11 @@ export function TodayMenuScreen() {
 
   return (
     <div className="today-menu">
-      <header className="meals-header">
-        <Link to="/diet" className="meals-back">
+      <header className="screen-header">
+        <Link to="/diet" className="screen-back">
           ← Dieta
         </Link>
-        <h1 className="meals-title">Dzisiejsze menu</h1>
+        <h1 className="screen-title">Dzisiejsze menu</h1>
       </header>
 
       {load.status === "loading" && <p className="meals-empty">Ładowanie…</p>}

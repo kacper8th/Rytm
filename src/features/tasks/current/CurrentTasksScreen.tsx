@@ -103,12 +103,12 @@ export function CurrentTasksScreen() {
 
   return (
     <div className="tasks">
-      <header className="tasks-header">
+      <header className="screen-header">
         <div>
-          <Link to="/tasks" className="tasks-back">
+          <Link to="/tasks" className="screen-back">
             ← Zadania
           </Link>
-          <h1 className="tasks-title">Aktualne zadania</h1>
+          <h1 className="screen-title">Aktualne zadania</h1>
         </div>
       </header>
 

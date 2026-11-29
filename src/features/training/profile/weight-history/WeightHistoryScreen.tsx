@@ -66,11 +66,11 @@ export function WeightHistoryScreen() {
 
   return (
     <div className="profile">
-      <header className="profile-header">
-        <Link to="/training/profile" className="profile-back">
+      <header className="screen-header">
+        <Link to="/training/profile" className="screen-back">
           ← Profil
         </Link>
-        <h1 className="profile-title">Historia wagi</h1>
+        <h1 className="screen-title">Historia wagi</h1>
         {load.status === "ready" && load.weights.length > 0 && (
           <p className="profile-hint">Pomiary: {load.weights.length}</p>
         )}

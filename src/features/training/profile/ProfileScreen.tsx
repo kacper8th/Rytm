@@ -72,12 +72,12 @@ export function ProfileScreen() {
 
   return (
     <div className="profile">
-      <header className="profile-header">
-        <Link to="/training" className="profile-back">
+      <header className="screen-header">
+        <Link to="/training" className="screen-back">
           ← Trening
         </Link>
         <div className="profile-title-row">
-          <h1 className="profile-title">Profil</h1>
+          <h1 className="screen-title">Profil</h1>
           {section &&
             (editMode ? (
               <button type="button" className="button is-primary" onClick={() => setEditMode(false)}>

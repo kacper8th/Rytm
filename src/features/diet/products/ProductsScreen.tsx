@@ -84,12 +84,12 @@ export function ProductsScreen() {
 
   return (
     <div className="products page-wide">
-      <header className="products-header">
-        <Link to="/diet" className="products-back">
+      <header className="screen-header">
+        <Link to="/diet" className="screen-back">
           ← Dieta
         </Link>
-        <h1 className="products-title">Produkty</h1>
-        <p className="products-count">
+        <h1 className="screen-title">Produkty</h1>
+        <p className="screen-count">
           {query ? `${products.length} z ${allProducts.length}` : allProducts.length} produktów · wartości na
           100 g
         </p>

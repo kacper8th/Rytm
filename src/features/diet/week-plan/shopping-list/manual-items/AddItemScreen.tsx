@@ -62,12 +62,12 @@ export function AddItemScreen() {
 
   return (
     <div className="shopping">
-      <header className="meals-header">
-        <Link to={listUrl} className="meals-back">
+      <header className="screen-header">
+        <Link to={listUrl} className="screen-back">
           ← Lista zakupów
         </Link>
-        <h1 className="meals-title">Dodaj produkt</h1>
-        {list && <p className="meals-count">{dateRangeLabel(list.from, list.to)}</p>}
+        <h1 className="screen-title">Dodaj produkt</h1>
+        {list && <p className="screen-count">{dateRangeLabel(list.from, list.to)}</p>}
       </header>
 
       {choice.kind !== "own" && (

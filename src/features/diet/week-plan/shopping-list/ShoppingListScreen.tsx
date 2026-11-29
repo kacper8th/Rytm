@@ -227,13 +227,13 @@ export function ShoppingListScreen() {
 
   return (
     <div className="shopping">
-      <header className="meals-header">
-        <Link to="/diet/shopping-lists" className="meals-back">
+      <header className="screen-header">
+        <Link to="/diet/shopping-lists" className="screen-back">
           ← Listy zakupów
         </Link>
-        <h1 className="meals-title">{list ? dateRangeLabel(list.from, list.to) : "Lista zakupów"}</h1>
+        <h1 className="screen-title">{list ? dateRangeLabel(list.from, list.to) : "Lista zakupów"}</h1>
         {list && (
-          <p className="meals-count">
+          <p className="screen-count">
             Zaplanowane: {list.plannedDays}/{rangeDates(list.from, list.to).length} dni · kupione {checkedCount}/
             {toBuy.length}
           </p>

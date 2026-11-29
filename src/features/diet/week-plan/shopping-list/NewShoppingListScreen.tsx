@@ -55,11 +55,11 @@ export function NewShoppingListScreen() {
 
   return (
     <div className="shopping">
-      <header className="meals-header">
-        <Link to="/diet/shopping-lists" className="meals-back">
+      <header className="screen-header">
+        <Link to="/diet/shopping-lists" className="screen-back">
           ← Listy zakupów
         </Link>
-        <h1 className="meals-title">Nowa lista zakupów</h1>
+        <h1 className="screen-title">Nowa lista zakupów</h1>
       </header>
 
       <div className="shopping-range">

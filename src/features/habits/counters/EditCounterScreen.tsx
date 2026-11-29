@@ -35,12 +35,12 @@ export function EditCounterScreen() {
 
   return (
     <div className="habits">
-      <header className="habits-header">
+      <header className="screen-header">
         <div>
-          <Link to="/habits/counters" className="habits-back">
+          <Link to="/habits/counters" className="screen-back">
             ← Liczniki
           </Link>
-          <h1 className="habits-title">Edycja licznika</h1>
+          <h1 className="screen-title">Edycja licznika</h1>
         </div>
       </header>
 
@@ -58,7 +58,7 @@ export function EditCounterScreen() {
       {load.status === "ready" && (
         <>
           {load.counter.runCount > 1 && (
-            <p className="habits-count">Zmiana startu przesuwa też koniec poprzedniej serii.</p>
+            <p className="screen-count">Zmiana startu przesuwa też koniec poprzedniej serii.</p>
           )}
           <CounterForm
             initial={load.counter}

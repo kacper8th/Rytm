@@ -27,11 +27,11 @@ export function ShoppingListsScreen() {
 
   return (
     <div className="shopping">
-      <header className="meals-header">
-        <Link to="/diet" className="meals-back">
+      <header className="screen-header">
+        <Link to="/diet" className="screen-back">
           ← Dieta
         </Link>
-        <h1 className="meals-title">Listy zakupów</h1>
+        <h1 className="screen-title">Listy zakupów</h1>
       </header>
 
       <div className="actions shopping-actions">

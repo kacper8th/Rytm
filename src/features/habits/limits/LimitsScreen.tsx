@@ -97,12 +97,12 @@ export function LimitsScreen() {
 
   return (
     <div className="habits">
-      <header className="habits-header">
+      <header className="screen-header has-action">
         <div>
-          <Link to="/habits" className="habits-back">
+          <Link to="/habits" className="screen-back">
             ← Nawyki
           </Link>
-          <h1 className="habits-title">Limity</h1>
+          <h1 className="screen-title">Limity</h1>
         </div>
         <div className="actions">
           <Link to="/habits/limits/list" className="button">

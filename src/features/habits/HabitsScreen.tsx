@@ -5,7 +5,9 @@ import "./Habits.css";
 export function HabitsScreen() {
   return (
     <div className="habits">
-      <h1 className="habits-title">Nawyki</h1>
+      <header className="screen-header">
+        <h1 className="screen-title">Nawyki</h1>
+      </header>
       <PanelList
         panels={[
           { icon: "🎯", label: "Cele", to: "/habits/goals" },

@@ -106,12 +106,12 @@ export function StatisticsScreen() {
 
   return (
     <div className="habits">
-      <header className="habits-header">
+      <header className="screen-header">
         <div>
-          <Link to="/habits" className="habits-back">
+          <Link to="/habits" className="screen-back">
             ← Nawyki
           </Link>
-          <h1 className="habits-title">Statystyki</h1>
+          <h1 className="screen-title">Statystyki</h1>
         </div>
       </header>
 

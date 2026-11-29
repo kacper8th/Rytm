@@ -1,11 +1,12 @@
 import { PanelList } from "../../shared/ui/PanelList";
-import "./TrainingScreen.css";
 
 /** Main screen of Training: one panel per sub-module. */
 export function TrainingScreen() {
   return (
     <div className="training">
-      <h1 className="training-title">Trening</h1>
+      <header className="screen-header">
+        <h1 className="screen-title">Trening</h1>
+      </header>
       <PanelList
         panels={[
           { icon: "👤", label: "Profil", to: "/training/profile" },

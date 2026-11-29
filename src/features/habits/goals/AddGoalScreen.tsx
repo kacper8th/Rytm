@@ -8,12 +8,12 @@ export function AddGoalScreen() {
 
   return (
     <div className="habits">
-      <header className="habits-header">
+      <header className="screen-header">
         <div>
-          <Link to="/habits/goals/list" className="habits-back">
+          <Link to="/habits/goals/list" className="screen-back">
             ← Lista celów
           </Link>
-          <h1 className="habits-title">Nowy cel</h1>
+          <h1 className="screen-title">Nowy cel</h1>
         </div>
       </header>
 

@@ -13,7 +13,9 @@ export function MoreScreen() {
 
   return (
     <div className="more">
-      <h1 className="more-title">Więcej</h1>
+      <header className="screen-header">
+        <h1 className="screen-title">Więcej</h1>
+      </header>
       <ul className="more-list">
         {modules.map((m) => (
           <li key={m.id}>

@@ -35,12 +35,12 @@ export function EditGoalScreen() {
 
   return (
     <div className="habits">
-      <header className="habits-header">
+      <header className="screen-header">
         <div>
-          <Link to="/habits/goals/list" className="habits-back">
+          <Link to="/habits/goals/list" className="screen-back">
             ← Lista celów
           </Link>
-          <h1 className="habits-title">Edycja celu</h1>
+          <h1 className="screen-title">Edycja celu</h1>
         </div>
       </header>
 
@@ -57,7 +57,7 @@ export function EditGoalScreen() {
 
       {load.status === "ready" && (
         <>
-          <p className="habits-count">Wpisy zostają. Nowy cel obowiązuje też dla wcześniejszych dni.</p>
+          <p className="screen-count">Wpisy zostają. Nowy cel obowiązuje też dla wcześniejszych dni.</p>
           <HabitForm
             kind="goal"
             initial={load.goal}

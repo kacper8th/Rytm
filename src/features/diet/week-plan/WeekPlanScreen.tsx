@@ -155,11 +155,11 @@ export function WeekPlanScreen() {
 
   return (
     <div className="week-plan page-wide">
-      <header className="meals-header">
-        <Link to="/diet" className="meals-back">
+      <header className="screen-header">
+        <Link to="/diet" className="screen-back">
           ← Dieta
         </Link>
-        <h1 className="meals-title">Plan tygodnia</h1>
+        <h1 className="screen-title">Plan tygodnia</h1>
       </header>
 
       <PeriodNav

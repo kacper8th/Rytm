@@ -56,11 +56,11 @@ export function ExercisesScreen() {
 
   return (
     <div className="exercises">
-      <header className="exercises-header">
-        <Link to="/training" className="exercises-back">
+      <header className="screen-header">
+        <Link to="/training" className="screen-back">
           ← Trening
         </Link>
-        <h1 className="exercises-title">Ćwiczenia</h1>
+        <h1 className="screen-title">Ćwiczenia</h1>
       </header>
 
       <div className="exercises-filters">

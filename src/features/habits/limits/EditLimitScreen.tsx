@@ -35,12 +35,12 @@ export function EditLimitScreen() {
 
   return (
     <div className="habits">
-      <header className="habits-header">
+      <header className="screen-header">
         <div>
-          <Link to="/habits/limits/list" className="habits-back">
+          <Link to="/habits/limits/list" className="screen-back">
             ← Lista limitów
           </Link>
-          <h1 className="habits-title">Edycja limitu</h1>
+          <h1 className="screen-title">Edycja limitu</h1>
         </div>
       </header>
 
@@ -57,7 +57,7 @@ export function EditLimitScreen() {
 
       {load.status === "ready" && (
         <>
-          <p className="habits-count">Wpisy zostają. Nowy limit obowiązuje też dla wcześniejszych okresów.</p>
+          <p className="screen-count">Wpisy zostają. Nowy limit obowiązuje też dla wcześniejszych okresów.</p>
           <HabitForm
             kind="limit"
             initial={load.limit}

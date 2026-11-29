@@ -76,14 +76,14 @@ export function HabitList({ kind }: { kind: Kind }) {
 
   return (
     <div className="habits">
-      <header className="habits-header">
+      <header className="screen-header has-action">
         <div>
-          <Link to={texts.path} className="habits-back">
+          <Link to={texts.path} className="screen-back">
             ← {texts.back}
           </Link>
-          <h1 className="habits-title">{texts.title}</h1>
+          <h1 className="screen-title">{texts.title}</h1>
           {load.status === "ready" && (
-            <p className="habits-count">
+            <p className="screen-count">
               {texts.count}: {load.habits.length}
             </p>
           )}

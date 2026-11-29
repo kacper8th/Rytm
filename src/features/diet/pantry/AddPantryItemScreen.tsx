@@ -34,11 +34,11 @@ export function AddPantryItemScreen() {
 
   return (
     <div className="shopping">
-      <header className="meals-header">
-        <Link to="/diet/pantry" className="meals-back">
+      <header className="screen-header">
+        <Link to="/diet/pantry" className="screen-back">
           ← Magazyn
         </Link>
-        <h1 className="meals-title">Dodaj produkt</h1>
+        <h1 className="screen-title">Dodaj produkt</h1>
       </header>
 
       <ProductGramsPicker

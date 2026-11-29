@@ -8,12 +8,12 @@ export function AddRecurringTaskScreen() {
 
   return (
     <div className="tasks">
-      <header className="tasks-header">
+      <header className="screen-header">
         <div>
-          <Link to="/tasks/recurring" className="tasks-back">
+          <Link to="/tasks/recurring" className="screen-back">
             ← Zadania cykliczne
           </Link>
-          <h1 className="tasks-title">Nowe zadanie cykliczne</h1>
+          <h1 className="screen-title">Nowe zadanie cykliczne</h1>
         </div>
       </header>
 

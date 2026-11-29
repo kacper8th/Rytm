@@ -63,12 +63,12 @@ export function MealsScreen() {
 
   return (
     <div className="meals page-wide">
-      <header className="meals-header">
-        <Link to="/diet" className="meals-back">
+      <header className="screen-header">
+        <Link to="/diet" className="screen-back">
           ← Dieta
         </Link>
-        <h1 className="meals-title">Dania</h1>
-        <p className="meals-count">
+        <h1 className="screen-title">Dania</h1>
+        <p className="screen-count">
           {query ? `${meals.length} z ${allMeals.length}` : allMeals.length} dań
         </p>
         <ExportButton onExport={() => downloadFile(`posilki-${toIsoDate(new Date())}.csv`, exportMeals())} />

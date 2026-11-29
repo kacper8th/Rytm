@@ -5,7 +5,9 @@ import "./Tasks.css";
 export function TasksScreen() {
   return (
     <div className="tasks">
-      <h1 className="tasks-title tasks-hub-title">Zadania</h1>
+      <header className="screen-header">
+        <h1 className="screen-title">Zadania</h1>
+      </header>
       <PanelList
         panels={[
           { icon: "📅", label: "Aktualne zadania", to: "/tasks/current" },

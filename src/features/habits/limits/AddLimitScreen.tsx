@@ -8,12 +8,12 @@ export function AddLimitScreen() {
 
   return (
     <div className="habits">
-      <header className="habits-header">
+      <header className="screen-header">
         <div>
-          <Link to="/habits/limits/list" className="habits-back">
+          <Link to="/habits/limits/list" className="screen-back">
             ← Lista limitów
           </Link>
-          <h1 className="habits-title">Nowy limit</h1>
+          <h1 className="screen-title">Nowy limit</h1>
         </div>
       </header>
 

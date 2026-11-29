@@ -104,12 +104,12 @@ export function PantryScreen() {
 
   return (
     <div className="shopping">
-      <header className="meals-header">
-        <Link to="/diet" className="meals-back">
+      <header className="screen-header">
+        <Link to="/diet" className="screen-back">
           ← Dieta
         </Link>
-        <h1 className="meals-title">Magazyn</h1>
-        {items && <p className="meals-count">Produkty: {items.length}</p>}
+        <h1 className="screen-title">Magazyn</h1>
+        {items && <p className="screen-count">Produkty: {items.length}</p>}
       </header>
 
       {action.status === "saving" && <p className="status">Zapisywanie…</p>}

@@ -41,11 +41,11 @@ export function WeekStatisticsScreen() {
 
   return (
     <div className="week-stats">
-      <header className="meals-header">
-        <Link to={`/diet/week-plan?week=${weekStart}`} className="meals-back">
+      <header className="screen-header">
+        <Link to={`/diet/week-plan?week=${weekStart}`} className="screen-back">
           ← Plan tygodnia
         </Link>
-        <h1 className="meals-title">Statystyki tygodnia</h1>
+        <h1 className="screen-title">Statystyki tygodnia</h1>
       </header>
       <p className="week-stats-week">{weekLabel(weekStart)}</p>
 

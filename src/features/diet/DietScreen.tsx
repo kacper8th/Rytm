@@ -7,7 +7,9 @@ import "./DietScreen.css";
 export function DietScreen() {
   return (
     <div className="diet">
-      <h1 className="diet-title">Dieta</h1>
+      <header className="screen-header">
+        <h1 className="screen-title">Dieta</h1>
+      </header>
       <ul className="diet-list">
         <li>
           <Link to="/diet/today" className="diet-item">

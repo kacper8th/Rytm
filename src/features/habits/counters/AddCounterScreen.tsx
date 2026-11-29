@@ -8,16 +8,16 @@ export function AddCounterScreen() {
 
   return (
     <div className="habits">
-      <header className="habits-header">
+      <header className="screen-header">
         <div>
-          <Link to="/habits/counters" className="habits-back">
+          <Link to="/habits/counters" className="screen-back">
             ← Liczniki
           </Link>
-          <h1 className="habits-title">Nowy licznik</h1>
+          <h1 className="screen-title">Nowy licznik</h1>
         </div>
       </header>
 
-      <p className="habits-count">Data startu może być wcześniejsza (seria już trwa) albo późniejsza (np. od jutra).</p>
+      <p className="screen-count">Data startu może być wcześniejsza (seria już trwa) albo późniejsza (np. od jutra).</p>
       <CounterForm
         onSave={async (counter) => {
           await addHabit(counter);

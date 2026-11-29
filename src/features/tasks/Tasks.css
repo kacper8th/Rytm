@@ -1,37 +1,5 @@
 /* Tasks — main screen (panels), week view, recurring tasks list, add form. */
 
-/* main screen: panels */
-.tasks-hub-title {
-  margin: 0 0 var(--space-4);
-}
-
-.tasks-header {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: var(--space-2);
-  margin-bottom: var(--space-4);
-}
-
-.tasks-back {
-  font-size: var(--font-size-sm);
-  color: var(--color-text-muted);
-  text-decoration: none;
-}
-
-.tasks-title {
-  margin: var(--space-2) 0 0;
-  font-size: var(--font-size-xl);
-  font-weight: 700;
-}
-
-.tasks-count {
-  margin: var(--space-1) 0 0;
-  font-size: var(--font-size-sm);
-  color: var(--color-text-muted);
-}
-
 /* status and empty texts */
 .tasks-empty {
   color: var(--color-text-muted);
