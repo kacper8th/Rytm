@@ -12,6 +12,8 @@ export type Panel = {
   label: string;
   /** URL of the sub-module; missing = not built yet. */
   to?: string;
+  /** Number shown on the right (e.g. how many records the sub-module holds); missing = none. */
+  count?: number;
 };
 
 export function PanelList({ panels }: { panels: Panel[] }) {
@@ -24,6 +26,7 @@ export function PanelList({ panels }: { panels: Panel[] }) {
               {panel.icon}
             </span>
             <span>{panel.label}</span>
+            {panel.count !== undefined && <span className="panel-list-count">{panel.count}</span>}
             {!panel.to && <span className="panel-list-note">wkrótce</span>}
           </>
         );
