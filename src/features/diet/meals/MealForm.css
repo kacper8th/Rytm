@@ -6,21 +6,6 @@
   gap: var(--space-3);
 }
 
-.meal-form-tags {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2) var(--space-4);
-}
-
-.meal-form-tag {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  min-height: 44px;
-  color: var(--color-text);
-  font-size: var(--font-size-md);
-}
-
 /* Ingredients: name, grams, "Usuń" (or the gain note) in one row; the name wraps on a phone. */
 .meal-form-ingredients {
   display: flex;

@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { capitalize } from "../../../shared/text";
+import { CheckList } from "../../../shared/ui/CheckList";
 import { exerciseBlockers } from "./exercises-usage";
 import {
   EXERCISE_DESCRIPTION_MAX,
@@ -27,38 +28,7 @@ type ExerciseFormProps = {
 
 type Saving = { status: "idle" } | { status: "saving" } | { status: "error"; message: string };
 
-/** Ticks of one list; an item ticked in `blocked` (the other list of the pair) cannot be ticked here. */
-function CheckList<Id extends string>(props: {
-  legend: string;
-  items: readonly { id: Id; name: string }[];
-  checked: readonly Id[];
-  blocked: readonly Id[];
-  onChange: (checked: Id[]) => void;
-}) {
-  const { legend, items, checked, blocked, onChange } = props;
-  return (
-    <fieldset className="field">
-      <legend>{legend}</legend>
-      <div className="exercise-form-checks">
-        {items.map((item) => (
-          <label key={item.id} className="exercise-form-check">
-            <input
-              type="checkbox"
-              checked={checked.includes(item.id)}
-              disabled={blocked.includes(item.id)}
-              onChange={(e) =>
-                onChange(e.target.checked ? [...checked, item.id] : checked.filter((id) => id !== item.id))
-              }
-            />
-            {item.name}
-          </label>
-        ))}
-      </div>
-    </fieldset>
-  );
-}
-
-/** Ids in the order of the fixed list, so a saved exercise lists them as the app does. */
+/** Ids in the order of the fixed list, so a saved exercise lists them as the app does (also when loaded in another order). */
 function inListOrder<Id extends string>(ids: readonly Id[], list: readonly { id: Id }[]): Id[] {
   return list.map((item) => item.id).filter((id) => ids.includes(id));
 }

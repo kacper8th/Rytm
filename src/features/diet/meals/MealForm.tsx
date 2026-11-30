@@ -1,5 +1,6 @@
 import { useState, type KeyboardEvent } from "react";
 import { capitalize } from "../../../shared/text";
+import { CheckList } from "../../../shared/ui/CheckList";
 import { findProduct, type Product } from "../products/products";
 import { ProductGramsPicker } from "../products/ProductGramsPicker";
 import {
@@ -38,6 +39,9 @@ type Saving = { status: "idle" } | { status: "saving" } | { status: "error"; mes
 
 /** An ingredient row of the form; grams as typed. */
 type IngredientRow = { productId: string; grams: string };
+
+/** Tag ticks in the order of MEAL_TAGS, as the import saves them (CheckList keeps that order). */
+const tagItems = MEAL_TAGS.map((tag) => ({ id: tag, name: capitalize(tag) }));
 
 /** Gains of the form as saved; call only when every gain is valid. */
 function toMealGains(rows: GainRows): Partial<Record<GainMacro, MealGain>> {
@@ -102,11 +106,6 @@ export function MealForm({ meal, onSaved, onCancel }: MealFormProps) {
   const addingDuplicate = adding?.product ? ingredients.some((row) => row.productId === adding.product!.id) : false;
   const canAdd = adding?.product != null && !addingDuplicate && isValidGrams(parseGrams(adding.grams));
 
-  function toggleTag(tag: MealTag, on: boolean) {
-    // kept in the order of MEAL_TAGS, as the import saves them
-    setTags((current) => MEAL_TAGS.filter((t) => (t === tag ? on : current.includes(t))));
-  }
-
   function setRowGrams(productId: string, grams: string) {
     setIngredients((rows) => rows.map((row) => (row.productId === productId ? { ...row, grams } : row)));
   }
@@ -162,17 +161,7 @@ export function MealForm({ meal, onSaved, onCancel }: MealFormProps) {
         <input type="text" value={name} maxLength={MEAL_NAME_MAX} autoFocus onChange={(e) => setName(e.target.value)} />
       </label>
 
-      <fieldset className="field">
-        <legend>Pora posiłku</legend>
-        <div className="meal-form-tags">
-          {MEAL_TAGS.map((tag) => (
-            <label key={tag} className="meal-form-tag">
-              <input type="checkbox" checked={tags.includes(tag)} onChange={(e) => toggleTag(tag, e.target.checked)} />
-              {capitalize(tag)}
-            </label>
-          ))}
-        </div>
-      </fieldset>
+      <CheckList legend="Pora posiłku" items={tagItems} checked={tags} onChange={setTags} />
 
       <fieldset className="field">
         <legend>Składniki</legend>

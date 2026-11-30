@@ -6,26 +6,6 @@
   gap: var(--space-3);
 }
 
-.exercise-form-checks {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0 var(--space-4);
-}
-
-.exercise-form-check {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  min-height: 44px;
-  color: var(--color-text);
-  font-size: var(--font-size-md);
-}
-
-/* an item ticked in the other list of the pair */
-.exercise-form-check:has(input:disabled) {
-  color: var(--color-text-muted);
-}
-
 .exercise-form-variants {
   display: flex;
   flex-direction: column;
