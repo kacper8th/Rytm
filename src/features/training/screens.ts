@@ -1,5 +1,6 @@
 import { withExercises } from "./exercises/ExercisesGate";
 import { ExercisesScreen as ExercisesView } from "./exercises/ExercisesScreen";
+import { NewExerciseScreen as NewExerciseView } from "./exercises/NewExerciseScreen";
 import { SetFormScreen as SetFormView } from "./plan/SetFormScreen";
 import { TrainingPlanScreen as TrainingPlanView } from "./plan/TrainingPlanScreen";
 
@@ -12,5 +13,6 @@ export { TrainingScreen } from "./TrainingScreen";
 export { ProfileScreen } from "./profile/ProfileScreen";
 export { WeightHistoryScreen } from "./profile/weight-history/WeightHistoryScreen";
 export const ExercisesScreen = withExercises(ExercisesView);
+export const NewExerciseScreen = withExercises(NewExerciseView);
 export const SetFormScreen = withExercises(SetFormView);
 export const TrainingPlanScreen = withExercises(TrainingPlanView);

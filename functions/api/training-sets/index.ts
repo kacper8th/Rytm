@@ -1,5 +1,5 @@
 import { badRequest, json, type Env } from "../../_lib/http";
-import { parseSetBody, rowToSet, SET_COLUMNS, type TrainingSet, type TrainingSetRow } from "../../_lib/training-sets";
+import { parseSetBody, referencesError, rowToSet, SET_COLUMNS, type TrainingSet, type TrainingSetRow } from "../../_lib/training-sets";
 
 /** GET /api/training-sets — all sets in the order they were added. */
 export const onRequestGet: PagesFunction<Env> = async ({ env }) => {
@@ -17,6 +17,8 @@ export const onRequestPost: PagesFunction<Env> = async ({ env, request }) => {
   }
   const parsed = parseSetBody(body);
   if (typeof parsed === "string") return badRequest(parsed);
+  const refError = await referencesError(env.DB, parsed.exercises);
+  if (refError) return badRequest(refError);
 
   const set: TrainingSet = { id: crypto.randomUUID(), ...parsed };
   await env.DB.prepare("INSERT INTO training_sets (id, name, exercises, updated_at) VALUES (?, ?, ?, ?)")

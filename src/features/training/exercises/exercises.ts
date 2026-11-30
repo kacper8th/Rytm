@@ -43,6 +43,11 @@ export type Exercise = {
   variants: Variant[];
 };
 
+/** Limits — must match the ones in functions/_lib/training-exercises.ts. */
+export const EXERCISE_NAME_MAX = 100;
+export const EXERCISE_DESCRIPTION_MAX = 500;
+export const VARIANTS_MAX = 20;
+
 /** An empty value means "all". */
 export type ExerciseFilters = {
   muscleGroup: MuscleGroupId | "";
@@ -103,6 +108,30 @@ export function getExercises(): readonly Exercise[] {
 /** undefined = no exercise with this id (e.g. a saved set refers to an exercise removed from the base). */
 export function findExercise(id: string): Exercise | undefined {
   return byId.get(id);
+}
+
+/**
+ * Saves a new or changed exercise (PUT /api/training-exercises) and puts it into the loaded base; a new one goes to
+ * the end of the base order. The server refuses a change that removes a variant or an equipment option used in a set.
+ */
+export async function saveExercise(exercise: Exercise): Promise<void> {
+  await request("/api/training-exercises", {
+    method: "PUT",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ items: [exercise], mode: "add" }),
+  });
+  const current = exercises ?? [];
+  exercises = byId.has(exercise.id)
+    ? current.map((e) => (e.id === exercise.id ? exercise : e))
+    : [...current, exercise];
+  byId = new Map(exercises.map((e) => [e.id, e]));
+}
+
+/** Deletes the exercise (DELETE /api/training-exercises/:id) and removes it from the loaded base. */
+export async function deleteExercise(exerciseId: string): Promise<void> {
+  await request(`/api/training-exercises/${encodeURIComponent(exerciseId)}`, { method: "DELETE" });
+  exercises = (exercises ?? []).filter((e) => e.id !== exerciseId);
+  byId = new Map(exercises.map((e) => [e.id, e]));
 }
 
 /** Name of the equipment, or null for an unknown id. */

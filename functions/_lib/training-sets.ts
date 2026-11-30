@@ -1,8 +1,9 @@
+import { EXERCISE_COLUMNS, referenceError, rowToExercise, type ExerciseRow } from "./training-exercises";
 import { isId, isInt, isRecord } from "./validation";
 
 /**
  * Training plan sets: checks of request bodies and row mapping.
- * Exercise, variant and equipment ids are checked only for their shape; the app offers only ids from its exercise base.
+ * parseSetBody checks the shape; referencesError checks exercise, variant and equipment ids against the exercise base.
  * Limits must match the ones in src/features/training/plan/training-plan.ts.
  */
 
@@ -82,4 +83,19 @@ export function parseSetBody(body: unknown): Omit<TrainingSet, "id"> | string {
     exercises.push(exercise);
   }
   return { name, exercises };
+}
+
+/** Whether every exercise of the set exists, with its variant and equipment option: the first error, or null. */
+export async function referencesError(db: D1Database, exercises: readonly SetExercise[]): Promise<string | null> {
+  const ids = [...new Set(exercises.map((e) => e.exerciseId))];
+  const { results } = await db
+    .prepare(`SELECT ${EXERCISE_COLUMNS} FROM training_exercises WHERE id IN (SELECT value FROM json_each(?))`)
+    .bind(JSON.stringify(ids))
+    .all<ExerciseRow>();
+  const byId = new Map(results.map((row) => [row.id, rowToExercise(row)]));
+  for (const [index, item] of exercises.entries()) {
+    const error = referenceError(item, byId.get(item.exerciseId));
+    if (error) return `Exercise ${index + 1}: ${error}`;
+  }
+  return null;
 }

@@ -1,6 +1,9 @@
-import { useState } from "react";
-import { Link } from "react-router";
+import { useEffect, useRef, useState } from "react";
+import { Link, useLocation } from "react-router";
+import { ExerciseForm } from "./ExerciseForm";
+import { exerciseBlockers } from "./exercises-usage";
 import {
+  deleteExercise,
   exerciseMatches,
   getEquipment,
   getExercises,
@@ -11,6 +14,7 @@ import {
   type ExerciseFilters,
   type MuscleGroupId,
 } from "./exercises";
+import type { ExercisesLocationState } from "./NewExerciseScreen";
 import "./ExercisesScreen.css";
 
 const collator = new Intl.Collator("pl");
@@ -23,8 +27,22 @@ function ExerciseLine({ label, value }: { label: string; value: string }) {
   );
 }
 
+/** Deleting state of one exercise; the message is shown in its card. */
+type Deleting = { status: "idle" } | { status: "saving"; id: string } | { status: "error"; id: string; message: string };
+
 export function ExercisesScreen() {
   const [filters, setFilters] = useState<ExerciseFilters>({ muscleGroup: "", equipment: "", type: "" });
+  const location = useLocation();
+  // an exercise just added on the New exercise screen is shown on return
+  const [shownId] = useState(() => (location.state as ExercisesLocationState | null)?.shownId ?? null);
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const [deleting, setDeleting] = useState<Deleting>({ status: "idle" });
+  const listRef = useRef<HTMLUListElement>(null);
+
+  // the exercise shown on return may be far down the list: bring its card into view once (first render only)
+  useEffect(() => {
+    if (shownId) listRef.current?.querySelector(".exercises-item.is-shown")?.scrollIntoView({ block: "start" });
+  }, []);
 
   const muscleGroups = getMuscleGroups();
   const equipment = getEquipment();
@@ -54,13 +72,52 @@ export function ExercisesScreen() {
     return [needed, choice].filter(Boolean).join(" + ");
   }
 
+  /** Opens the edit form of one exercise (or none); another open form closes without saving. */
+  function edit(exerciseId: string | null) {
+    setEditingId(exerciseId);
+    setDeleting({ status: "idle" });
+  }
+
+  async function removeExercise(exercise: Exercise) {
+    edit(null);
+    setDeleting({ status: "saving", id: exercise.id });
+    try {
+      const blockers = await exerciseBlockers(exercise, null);
+      if (blockers.length > 0) {
+        setDeleting({ status: "error", id: exercise.id, message: `${blockers.join(" ")} Najpierw usuń je stamtąd.` });
+        return;
+      }
+    } catch (error) {
+      const message = `Nie udało się sprawdzić, gdzie ćwiczenie jest użyte. ${(error as Error).message}`;
+      setDeleting({ status: "error", id: exercise.id, message });
+      return;
+    }
+    if (!window.confirm(`Usunąć ćwiczenie „${exercise.name}”? Nie da się tego cofnąć w aplikacji.`)) {
+      setDeleting({ status: "idle" });
+      return;
+    }
+    try {
+      await deleteExercise(exercise.id);
+      setDeleting({ status: "idle" });
+    } catch (error) {
+      setDeleting({ status: "error", id: exercise.id, message: `Nie udało się usunąć. ${(error as Error).message}` });
+    }
+  }
+
+  const busyDeleting = deleting.status === "saving";
+
   return (
     <div className="exercises">
-      <header className="screen-header">
-        <Link to="/training" className="screen-back">
-          ← Trening
+      <header className="screen-header has-action">
+        <div>
+          <Link to="/training" className="screen-back">
+            ← Trening
+          </Link>
+          <h1 className="screen-title">Ćwiczenia</h1>
+        </div>
+        <Link to="/training/exercises/new" className="button is-primary">
+          + Nowe ćwiczenie
         </Link>
-        <h1 className="screen-title">Ćwiczenia</h1>
       </header>
 
       <div className="exercises-filters">
@@ -107,19 +164,43 @@ export function ExercisesScreen() {
 
       {exercises.length === 0 && <p className="screen-empty">Brak ćwiczeń.</p>}
 
-      <ul className="exercises-list">
+      <ul className="exercises-list" ref={listRef}>
         {exercises.map((exercise) => (
-          <li key={exercise.id} className="exercises-item">
+          <li key={exercise.id} className={"exercises-item" + (exercise.id === shownId ? " is-shown" : "")}>
             <h2 className="exercises-name">{exercise.name}</h2>
-            {exercise.description && <p className="exercises-description">{exercise.description}</p>}
-            <ExerciseLine label="Typ" value={typeNames.get(exercise.type) ?? ""} />
-            <ExerciseLine label="Główne" value={groupsOf(exercise.main)} />
-            {exercise.supporting.length > 0 && (
-              <ExerciseLine label="Pomocnicze" value={groupsOf(exercise.supporting)} />
-            )}
-            <ExerciseLine label="Sprzęt" value={equipmentOf(exercise)} />
-            {exercise.variants.length > 0 && (
-              <ExerciseLine label="Warianty" value={exercise.variants.map((v) => v.name).join(", ")} />
+            {editingId === exercise.id ? (
+              <ExerciseForm exercise={exercise} onSaved={() => edit(null)} onCancel={() => edit(null)} />
+            ) : (
+              <>
+                {exercise.description && <p className="exercises-description">{exercise.description}</p>}
+                <ExerciseLine label="Typ" value={typeNames.get(exercise.type) ?? ""} />
+                <ExerciseLine label="Główne" value={groupsOf(exercise.main)} />
+                {exercise.supporting.length > 0 && (
+                  <ExerciseLine label="Pomocnicze" value={groupsOf(exercise.supporting)} />
+                )}
+                <ExerciseLine label="Sprzęt" value={equipmentOf(exercise)} />
+                {exercise.variants.length > 0 && (
+                  <ExerciseLine label="Warianty" value={exercise.variants.map((v) => v.name).join(", ")} />
+                )}
+                <div className="actions exercises-actions">
+                  <button type="button" className="button" disabled={busyDeleting} onClick={() => edit(exercise.id)}>
+                    Edytuj
+                  </button>
+                  <button
+                    type="button"
+                    className="button"
+                    disabled={busyDeleting}
+                    onClick={() => void removeExercise(exercise)}
+                  >
+                    {deleting.status === "saving" && deleting.id === exercise.id ? "Usuwanie…" : "Usuń ćwiczenie"}
+                  </button>
+                </div>
+                {deleting.status === "error" && deleting.id === exercise.id && (
+                  <p className="status is-error" role="alert">
+                    {deleting.message}
+                  </p>
+                )}
+              </>
             )}
           </li>
         ))}

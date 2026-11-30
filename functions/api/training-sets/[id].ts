@@ -1,5 +1,5 @@
 import { badRequest, json, notFound, type Env } from "../../_lib/http";
-import { parseSetBody, type TrainingSet } from "../../_lib/training-sets";
+import { parseSetBody, referencesError, type TrainingSet } from "../../_lib/training-sets";
 import { isId } from "../../_lib/validation";
 
 /** PUT /api/training-sets/:id — body { name, exercises }: replaces the name and all exercises. Returns the set. */
@@ -14,6 +14,8 @@ export const onRequestPut: PagesFunction<Env, "id"> = async ({ env, params, requ
   }
   const parsed = parseSetBody(body);
   if (typeof parsed === "string") return badRequest(parsed);
+  const refError = await referencesError(env.DB, parsed.exercises);
+  if (refError) return badRequest(refError);
 
   const result = await env.DB.prepare("UPDATE training_sets SET name = ?, exercises = ?, updated_at = ? WHERE id = ?")
     .bind(parsed.name, JSON.stringify(parsed.exercises), new Date().toISOString(), id)

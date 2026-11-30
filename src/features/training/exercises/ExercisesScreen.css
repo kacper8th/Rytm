@@ -33,6 +33,19 @@
   border-radius: var(--radius-lg);
 }
 
+/* an exercise just added, shown on return from the New exercise screen */
+.exercises-item.is-shown {
+  border-color: var(--color-accent);
+}
+
+.exercises-actions {
+  margin-top: var(--space-3);
+}
+
+.exercises-actions + .status {
+  margin: var(--space-2) 0 0;
+}
+
 .exercises-name {
   margin: 0 0 var(--space-2);
   font-size: var(--font-size-md);

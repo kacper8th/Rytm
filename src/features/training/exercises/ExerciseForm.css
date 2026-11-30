@@ -1,0 +1,47 @@
+/* Edit form of an exercise (ExerciseForm): fields one under another, ticks wrap in rows, variants as name + × rows. */
+
+.exercise-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.exercise-form-checks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--space-4);
+}
+
+.exercise-form-check {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 44px;
+  color: var(--color-text);
+  font-size: var(--font-size-md);
+}
+
+/* an item ticked in the other list of the pair */
+.exercise-form-check:has(input:disabled) {
+  color: var(--color-text-muted);
+}
+
+.exercise-form-variants {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: 0 0 var(--space-2);
+  padding: 0;
+  list-style: none;
+}
+
+.exercise-form-variant {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.exercise-form-variant .input {
+  flex: 1;
+  min-width: 0;
+}

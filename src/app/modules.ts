@@ -90,6 +90,7 @@ export const MODULES: AppModule[] = [
       { path: "profile", Component: lazyScreen(training, "ProfileScreen") },
       { path: "profile/weight-history", Component: lazyScreen(training, "WeightHistoryScreen") },
       { path: "exercises", Component: lazyScreen(training, "ExercisesScreen") },
+      { path: "exercises/new", Component: lazyScreen(training, "NewExerciseScreen") },
       { path: "plan", Component: lazyScreen(training, "TrainingPlanScreen") },
       { path: "plan/new", Component: lazyScreen(training, "SetFormScreen") },
       { path: "plan/:id", Component: lazyScreen(training, "SetFormScreen") },
