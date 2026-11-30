@@ -1,5 +1,4 @@
-import { isUuid } from "./diet-base";
-import { isId, isRecord } from "./validation";
+import { isId, isRecord, isUuid } from "./validation";
 
 /**
  * Training exercises (the exercise base): row mapping, checks of saved exercises and of the training sets that use them.

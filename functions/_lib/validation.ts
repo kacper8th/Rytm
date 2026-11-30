@@ -10,6 +10,11 @@ export const isInt = (v: unknown, min: number, max: number): v is number =>
 
 export const isId = (v: unknown): v is string => typeof v === "string" && v.length > 0 && v.length <= 100;
 
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/** Ids created by the app are UUIDs (36 characters, groups 8-4-4-4-12). */
+export const isUuid = (v: unknown): v is string => typeof v === "string" && UUID.test(v);
+
 /** A real calendar date as YYYY-MM-DD. */
 export function isIsoDate(v: unknown): v is string {
   if (typeof v !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(v)) return false;

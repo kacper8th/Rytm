@@ -1,5 +1,5 @@
 import { badRequest, json, notFound, type Env } from "../../../_lib/http";
-import { isUuid } from "../../../_lib/diet-base";
+import { isUuid } from "../../../_lib/validation";
 
 /**
  * DELETE /api/meal-plans/:id — deletes the meal plan. Nothing in the base refers to a plan; week plan days are copies

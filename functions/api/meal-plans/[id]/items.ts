@@ -1,6 +1,6 @@
 import { badRequest, json, notFound, type Env } from "../../../_lib/http";
-import { isRecord } from "../../../_lib/validation";
-import { checkPlanReferences, idsOf, isUuid, parsePlanItems, rowToMeal, type MealRow } from "../../../_lib/diet-base";
+import { isRecord, isUuid } from "../../../_lib/validation";
+import { checkPlanReferences, idsOf, parsePlanItems, rowToMeal, type MealRow } from "../../../_lib/diet-base";
 
 /**
  * PUT /api/meal-plans/:id/items — body { items }: replaces the items of the meal plan (edit in the app; last save wins).

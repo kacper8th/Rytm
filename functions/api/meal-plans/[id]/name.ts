@@ -1,5 +1,6 @@
 import { badRequest, json, notFound, type Env } from "../../../_lib/http";
-import { isUuid, parsePlanName } from "../../../_lib/diet-base";
+import { parsePlanName } from "../../../_lib/diet-base";
+import { isUuid } from "../../../_lib/validation";
 
 /** PUT /api/meal-plans/:id/name — body { name }: renames the meal plan. Returns { id, name }. */
 export const onRequestPut: PagesFunction<Env, "id"> = async ({ env, params, request }) => {

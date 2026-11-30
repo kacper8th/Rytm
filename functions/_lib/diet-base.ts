@@ -4,7 +4,7 @@
  * The app does the full check of a CSV file; the server checks the shape and that every reference exists.
  */
 import { checkMealType, GAIN_MACROS } from "./diet-rules";
-import { isInt, isRecord } from "./validation";
+import { isInt, isRecord, isUuid } from "./validation";
 
 // ---- shared with the app — must match the app code named next to each constant ----
 
@@ -80,11 +80,6 @@ export const rowToMealPlan = (r: MealPlanRow): MealPlan => ({
 });
 
 // ---- checks ----
-
-const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-
-/** Ids of the Diet base are UUIDs (36 characters, groups 8-4-4-4-12). */
-export const isUuid = (v: unknown): v is string => typeof v === "string" && UUID.test(v);
 
 const isText = (v: unknown, max: number): v is string => typeof v === "string" && v.trim().length > 0 && v.length <= max;
 const isAmount = (v: unknown): v is number => typeof v === "number" && Number.isFinite(v) && v >= 0;

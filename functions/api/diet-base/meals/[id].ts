@@ -1,5 +1,6 @@
 import { badRequest, json, notFound, type Env } from "../../../_lib/http";
-import { isUuid, rowToMealPlan, usedInBase, type MealPlanRow } from "../../../_lib/diet-base";
+import { rowToMealPlan, usedInBase, type MealPlanRow } from "../../../_lib/diet-base";
+import { isUuid } from "../../../_lib/validation";
 
 /**
  * DELETE /api/diet-base/meals/:id — deletes the meal; not when a meal plan still uses it (error 400). Week plan days are

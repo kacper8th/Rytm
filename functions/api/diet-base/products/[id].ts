@@ -1,5 +1,6 @@
 import { badRequest, json, notFound, type Env } from "../../../_lib/http";
-import { isUuid, rowToMeal, rowToMealPlan, usedInBase, type MealPlanRow, type MealRow } from "../../../_lib/diet-base";
+import { rowToMeal, rowToMealPlan, usedInBase, type MealPlanRow, type MealRow } from "../../../_lib/diet-base";
+import { isUuid } from "../../../_lib/validation";
 
 /**
  * DELETE /api/diet-base/products/:id — deletes the product; not when a meal or a meal plan still uses it (error 400).

@@ -1,6 +1,6 @@
 import { badRequest, json, notFound, type Env } from "../../_lib/http";
-import { isRecord } from "../../_lib/validation";
-import { checkPlanReferences, idsOf, isUuid, parsePlanItems, parsePlanName, rowToMeal, type MealRow } from "../../_lib/diet-base";
+import { isRecord, isUuid } from "../../_lib/validation";
+import { checkPlanReferences, idsOf, parsePlanItems, parsePlanName, rowToMeal, type MealRow } from "../../_lib/diet-base";
 
 /**
  * POST /api/meal-plans — body { variantId, name, items }: adds a new meal plan to the variant (new plan in the app).
