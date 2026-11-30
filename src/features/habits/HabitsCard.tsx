@@ -1,5 +1,7 @@
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { Link } from "react-router";
+import { useLoad } from "../../shared/load-state";
+import { RetryError } from "../../shared/ui/StatusMessages";
 import { addDays, dateLabel, toIsoDate } from "../../shared/dates";
 import { Card } from "../../shared/ui/Card";
 import {
@@ -30,7 +32,6 @@ import {
 import "./Habits.css";
 
 type Data = { habits: Habit[]; entries: Entry[]; settings: Settings };
-type Load = { status: "loading" } | { status: "error"; message: string } | { status: "ready"; data: Data };
 
 /** One goal or limit on the card, with its sum in the period that contains today. */
 type Row = { habit: Habit; sum: number; state: "done" | "open" | "missed" | "within" | "exceeded" };
@@ -54,21 +55,13 @@ const SHOW_ALL_DAYS = 400;
 export function HabitsCard() {
   const today = toIsoDate(new Date());
   const range = loadRange(today);
-  const [load, setLoad] = useState<Load>({ status: "loading" });
-  const [reloadCount, setReloadCount] = useState(0);
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
 
-  useEffect(() => {
-    let cancelled = false;
-    Promise.all([getHabits(), getEntries(range.from, range.to), getSettings()]).then(
-      ([habits, entries, settings]) => !cancelled && setLoad({ status: "ready", data: { habits, entries, settings } }),
-      (error: Error) => !cancelled && setLoad({ status: "error", message: error.message }),
-    );
-    return () => {
-      cancelled = true;
-    };
-  }, [range.from, range.to, reloadCount]);
+  const { load, reload, setData } = useLoad(async (): Promise<Data> => {
+    const [habits, entries, settings] = await Promise.all([getHabits(), getEntries(range.from, range.to), getSettings()]);
+    return { habits, entries, settings };
+  }, [range.from, range.to]);
 
   const view = useMemo(() => {
     if (load.status !== "ready") return null;
@@ -112,7 +105,7 @@ export function HabitsCard() {
     setSaveError(null);
     try {
       const entry = await addEntry(habit.id, today, amount);
-      setLoad((prev) => (prev.status === "ready" ? { status: "ready", data: { ...prev.data, entries: [...prev.data.entries, entry] } } : prev));
+      setData((data) => ({ ...data, entries: [...data.entries, entry] }));
     } catch (error) {
       setSaveError((error as Error).message);
     }
@@ -127,7 +120,7 @@ export function HabitsCard() {
     setSaveError(null);
     try {
       const saved = await saveSettings({ ...settings, homeShowAll: !settings.homeShowAll });
-      setLoad((prev) => (prev.status === "ready" ? { status: "ready", data: { ...prev.data, settings: saved } } : prev));
+      setData((data) => ({ ...data, settings: saved }));
     } catch (error) {
       setSaveError((error as Error).message);
     }
@@ -139,14 +132,7 @@ export function HabitsCard() {
   return (
     <Card icon="✔️" title="Nawyki" badge={badge}>
       {load.status === "loading" && <p className="habits-row-note">Wczytywanie…</p>}
-      {load.status === "error" && (
-        <div className="status is-error" role="alert">
-          <span>Nie udało się wczytać nawyków. {load.message}</span>
-          <button type="button" className="button" onClick={() => setReloadCount((n) => n + 1)}>
-            Spróbuj ponownie
-          </button>
-        </div>
-      )}
+      {load.status === "error" && <RetryError text="Nie udało się wczytać nawyków." message={load.message} onRetry={reload} />}
       {saveError && (
         <p className="status is-error" role="alert">
           Nie udało się zapisać. {saveError}

@@ -1,12 +1,12 @@
-import { useEffect, useState, type FormEvent } from "react";
+import { useState, type FormEvent } from "react";
 import { Link } from "react-router";
+import { useAction, useLoad } from "../../../shared/load-state";
+import { ActionStatus, RetryError } from "../../../shared/ui/StatusMessages";
 import { dateLabel, toIsoDate } from "../../../shared/dates";
 import { deleteHabit, getHabits, restartCounter, undoRestart, type Habit } from "../habits";
 import { runLabel } from "../periods";
 import "../Habits.css";
 
-type Load = { status: "loading" } | { status: "error"; message: string } | { status: "ready"; counters: Habit[] };
-type Action = { status: "idle" } | { status: "saving" } | { status: "error"; message: string; retry: () => void };
 
 /**
  * All counters, by name, with the days of the current run. Restart (on a picked date, today by default), undo of the
@@ -14,37 +14,19 @@ type Action = { status: "idle" } | { status: "saving" } | { status: "error"; mes
  */
 export function CountersScreen() {
   const today = toIsoDate(new Date());
-  const [load, setLoad] = useState<Load>({ status: "loading" });
-  const [reloadCount, setReloadCount] = useState(0);
-  const [action, setAction] = useState<Action>({ status: "idle" });
   /** The counter whose restart form is open. */
   const [restarting, setRestarting] = useState<string | null>(null);
 
-  useEffect(() => {
-    let cancelled = false;
-    getHabits().then(
-      (habits) => !cancelled && setLoad({ status: "ready", counters: habits.filter((h) => h.kind === "counter") }),
-      (error: Error) => !cancelled && setLoad({ status: "error", message: error.message }),
-    );
-    return () => {
-      cancelled = true;
-    };
-  }, [reloadCount]);
+  const { load, reload, refresh } = useLoad(async () => (await getHabits()).filter((h) => h.kind === "counter"), []);
+  const { action, run, busy } = useAction();
 
   /** Runs a change on the server, then loads the counters again. */
-  function save(run: () => Promise<void>) {
-    const attempt = async () => {
-      setAction({ status: "saving" });
-      try {
-        await run();
-        setAction({ status: "idle" });
-        setRestarting(null);
-        setReloadCount((n) => n + 1);
-      } catch (error) {
-        setAction({ status: "error", message: (error as Error).message, retry: () => void attempt() });
-      }
-    };
-    void attempt();
+  function save(change: () => Promise<void>) {
+    run(async () => {
+      await change();
+      setRestarting(null);
+      refresh();
+    });
   }
 
   function undo(counter: Habit) {
@@ -56,8 +38,6 @@ export function CountersScreen() {
     if (!window.confirm(`Usunąć licznik „${counter.name}”? Zniknie też cała historia serii.`)) return;
     save(() => deleteHabit(counter.id));
   }
-
-  const busy = action.status === "saving";
 
   return (
     <div className="habits">
@@ -73,35 +53,20 @@ export function CountersScreen() {
         </Link>
       </header>
 
-      {action.status === "saving" && <p className="status">Zapisywanie…</p>}
-      {action.status === "error" && (
-        <div className="status is-error" role="alert">
-          <span>Nie udało się zapisać. {action.message}</span>
-          <button type="button" className="button" onClick={action.retry}>
-            Spróbuj ponownie
-          </button>
-        </div>
-      )}
+      <ActionStatus action={action} errorText="Nie udało się zapisać." />
 
       {load.status === "loading" && <p className="status">Wczytywanie…</p>}
-      {load.status === "error" && (
-        <div className="status is-error" role="alert">
-          <span>Nie udało się wczytać liczników. {load.message}</span>
-          <button type="button" className="button" onClick={() => setReloadCount((n) => n + 1)}>
-            Spróbuj ponownie
-          </button>
-        </div>
-      )}
+      {load.status === "error" && <RetryError text="Nie udało się wczytać liczników." message={load.message} onRetry={reload} />}
 
-      {load.status === "ready" && load.counters.length === 0 && (
+      {load.status === "ready" && load.data.length === 0 && (
         <p className="screen-empty">
           Brak liczników. <Link to="/habits/counters/add">Dodaj licznik</Link>.
         </p>
       )}
 
-      {load.status === "ready" && load.counters.length > 0 && (
+      {load.status === "ready" && load.data.length > 0 && (
         <ul className="habits-cards">
-          {load.counters.map((counter) => {
+          {load.data.map((counter) => {
             const start = counter.runStart ?? counter.startDate;
             return (
               <li key={counter.id} className="habits-card">

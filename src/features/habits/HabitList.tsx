@@ -1,5 +1,6 @@
-import { useEffect, useState } from "react";
 import { Link } from "react-router";
+import { useAction, useLoad } from "../../shared/load-state";
+import { ActionStatus, RetryError } from "../../shared/ui/StatusMessages";
 import { dateLabel } from "../../shared/dates";
 import { ruleLabel } from "../../shared/recurrence";
 import { deleteHabit, getHabits, goalRule, type Habit } from "./habits";
@@ -7,8 +8,6 @@ import { formatAmount, PERIOD_ADVERBS } from "./periods";
 import "./Habits.css";
 
 type Kind = "goal" | "limit";
-type Load = { status: "loading" } | { status: "error"; message: string } | { status: "ready"; habits: Habit[] };
-type Action = { status: "idle" } | { status: "saving" } | { status: "error"; message: string; retry: () => void };
 
 /** Polish texts of the list, by kind. */
 const TEXTS: Record<Kind, { path: string; back: string; title: string; count: string; empty: string; one: string; loadError: string }> = {
@@ -43,35 +42,16 @@ export function habitLabel(habit: Habit): string {
 /** All goals or all limits, by name; ✎ edits, ✕ deletes the habit with its entries. Shared by Goals and Limits. */
 export function HabitList({ kind }: { kind: Kind }) {
   const texts = TEXTS[kind];
-  const [load, setLoad] = useState<Load>({ status: "loading" });
-  const [reloadCount, setReloadCount] = useState(0);
-  const [action, setAction] = useState<Action>({ status: "idle" });
 
-  useEffect(() => {
-    let cancelled = false;
-    setLoad({ status: "loading" });
-    getHabits().then(
-      (habits) => !cancelled && setLoad({ status: "ready", habits: habits.filter((h) => h.kind === kind) }),
-      (error: Error) => !cancelled && setLoad({ status: "error", message: error.message }),
-    );
-    return () => {
-      cancelled = true;
-    };
-  }, [kind, reloadCount]);
+  const { load, reload, setData } = useLoad(async () => (await getHabits()).filter((h) => h.kind === kind), [kind]);
+  const { action, run, busy } = useAction();
 
   function remove(habit: Habit) {
     if (!window.confirm(`Usunąć ${texts.one} „${habit.name}”? Zniknie też cała historia wpisów.`)) return;
-    const attempt = async () => {
-      setAction({ status: "saving" });
-      try {
-        await deleteHabit(habit.id);
-        setLoad((prev) => (prev.status === "ready" ? { status: "ready", habits: prev.habits.filter((h) => h.id !== habit.id) } : prev));
-        setAction({ status: "idle" });
-      } catch (error) {
-        setAction({ status: "error", message: (error as Error).message, retry: () => void attempt() });
-      }
-    };
-    void attempt();
+    run(async () => {
+      await deleteHabit(habit.id);
+      setData((habits) => habits.filter((h) => h.id !== habit.id));
+    });
   }
 
   return (
@@ -84,7 +64,7 @@ export function HabitList({ kind }: { kind: Kind }) {
           <h1 className="screen-title">{texts.title}</h1>
           {load.status === "ready" && (
             <p className="screen-count">
-              {texts.count}: {load.habits.length}
+              {texts.count}: {load.data.length}
             </p>
           )}
         </div>
@@ -93,33 +73,16 @@ export function HabitList({ kind }: { kind: Kind }) {
         </Link>
       </header>
 
-      {action.status === "saving" && <p className="status">Zapisywanie…</p>}
-      {action.status === "error" && (
-        <div className="status is-error" role="alert">
-          <span>Nie udało się usunąć. {action.message}</span>
-          <button type="button" className="button" onClick={action.retry}>
-            Spróbuj ponownie
-          </button>
-        </div>
-      )}
+      <ActionStatus action={action} errorText="Nie udało się usunąć." />
 
       {load.status === "loading" && <p className="status">Wczytywanie…</p>}
-      {load.status === "error" && (
-        <div className="status is-error" role="alert">
-          <span>
-            {texts.loadError} {load.message}
-          </span>
-          <button type="button" className="button" onClick={() => setReloadCount((n) => n + 1)}>
-            Spróbuj ponownie
-          </button>
-        </div>
-      )}
+      {load.status === "error" && <RetryError text={texts.loadError} message={load.message} onRetry={reload} />}
 
-      {load.status === "ready" && load.habits.length === 0 && <p className="screen-empty">{texts.empty}</p>}
+      {load.status === "ready" && load.data.length === 0 && <p className="screen-empty">{texts.empty}</p>}
 
-      {load.status === "ready" && load.habits.length > 0 && (
+      {load.status === "ready" && load.data.length > 0 && (
         <ul className="habits-list">
-          {load.habits.map((habit) => (
+          {load.data.map((habit) => (
             <li key={habit.id} className="habits-row">
               <div className="habits-row-main">
                 <span className="habits-row-title">{habit.name}</span>
@@ -138,7 +101,7 @@ export function HabitList({ kind }: { kind: Kind }) {
                 type="button"
                 className="icon-button"
                 onClick={() => remove(habit)}
-                disabled={action.status === "saving"}
+                disabled={busy}
                 aria-label={`Usuń ${texts.one} ${habit.name}`}
               >
                 ✕

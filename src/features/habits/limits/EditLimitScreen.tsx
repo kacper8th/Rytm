@@ -1,37 +1,19 @@
-import { useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router";
+import { useLoad } from "../../../shared/load-state";
+import { RetryError } from "../../../shared/ui/StatusMessages";
 import { HabitForm } from "../HabitForm";
-import { getHabits, updateHabit, type Habit } from "../habits";
+import { getHabits, updateHabit } from "../habits";
 import "../Habits.css";
 
-type Load =
-  | { status: "loading" }
-  | { status: "error"; message: string }
-  | { status: "missing" }
-  | { status: "ready"; limit: Habit };
 
 /** Edit form of one limit; entries are kept and judged by the new limit. */
 export function EditLimitScreen() {
   const { id } = useParams();
   const navigate = useNavigate();
-  const [load, setLoad] = useState<Load>({ status: "loading" });
-  const [reloadCount, setReloadCount] = useState(0);
 
-  useEffect(() => {
-    let cancelled = false;
-    setLoad({ status: "loading" });
-    getHabits().then(
-      (habits) => {
-        if (cancelled) return;
-        const limit = habits.find((h) => h.id === id && h.kind === "limit");
-        setLoad(limit ? { status: "ready", limit } : { status: "missing" });
-      },
-      (error: Error) => !cancelled && setLoad({ status: "error", message: error.message }),
-    );
-    return () => {
-      cancelled = true;
-    };
-  }, [id, reloadCount]);
+  // null = no limit with this id
+  const { load, reload } = useLoad(async () => (await getHabits()).find((h) => h.id === id && h.kind === "limit") ?? null, [id]);
+  const limit = load.status === "ready" ? load.data : undefined;
 
   return (
     <div className="habits">
@@ -45,24 +27,17 @@ export function EditLimitScreen() {
       </header>
 
       {load.status === "loading" && <p className="status">Wczytywanie…</p>}
-      {load.status === "error" && (
-        <div className="status is-error" role="alert">
-          <span>Nie udało się wczytać limitu. {load.message}</span>
-          <button type="button" className="button" onClick={() => setReloadCount((n) => n + 1)}>
-            Spróbuj ponownie
-          </button>
-        </div>
-      )}
-      {load.status === "missing" && <p className="screen-empty">Nie znaleziono limitu - mógł zostać usunięty.</p>}
+      {load.status === "error" && <RetryError text="Nie udało się wczytać limitu." message={load.message} onRetry={reload} />}
+      {limit === null && <p className="screen-empty">Nie znaleziono limitu - mógł zostać usunięty.</p>}
 
-      {load.status === "ready" && (
+      {limit && (
         <>
           <p className="screen-count">Wpisy zostają. Nowy limit obowiązuje też dla wcześniejszych okresów.</p>
           <HabitForm
             kind="limit"
-            initial={load.limit}
-            onSave={async (limit) => {
-              await updateHabit(load.limit.id, limit);
+            initial={limit}
+            onSave={async (changed) => {
+              await updateHabit(limit.id, changed);
               navigate("/habits/limits/list");
             }}
           />

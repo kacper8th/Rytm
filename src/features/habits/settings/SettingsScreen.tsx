@@ -1,9 +1,10 @@
-import { useEffect, useState, type FormEvent } from "react";
+import { useState, type FormEvent } from "react";
 import { Link } from "react-router";
+import { useLoad } from "../../../shared/load-state";
+import { RetryError } from "../../../shared/ui/StatusMessages";
 import { getSettings, saveSettings, type HomeRange, type Settings } from "../habits";
 import "../Habits.css";
 
-type Load = { status: "loading" } | { status: "error"; message: string } | { status: "ready"; settings: Settings };
 
 const RANGE_OPTIONS: { value: HomeRange; label: string }[] = [
   { value: "day", label: "Dziś" },
@@ -14,19 +15,8 @@ const RANGE_OPTIONS: { value: HomeRange; label: string }[] = [
 
 /** Settings of the Habits card on Home, shared by all devices: its range of days and "show all". */
 export function SettingsScreen() {
-  const [load, setLoad] = useState<Load>({ status: "loading" });
-  const [reloadCount, setReloadCount] = useState(0);
 
-  useEffect(() => {
-    let cancelled = false;
-    getSettings().then(
-      (settings) => !cancelled && setLoad({ status: "ready", settings }),
-      (error: Error) => !cancelled && setLoad({ status: "error", message: error.message }),
-    );
-    return () => {
-      cancelled = true;
-    };
-  }, [reloadCount]);
+  const { load, reload } = useLoad(getSettings, []);
 
   return (
     <div className="habits">
@@ -40,15 +30,8 @@ export function SettingsScreen() {
       </header>
 
       {load.status === "loading" && <p className="status">Wczytywanie…</p>}
-      {load.status === "error" && (
-        <div className="status is-error" role="alert">
-          <span>Nie udało się wczytać ustawień. {load.message}</span>
-          <button type="button" className="button" onClick={() => setReloadCount((n) => n + 1)}>
-            Spróbuj ponownie
-          </button>
-        </div>
-      )}
-      {load.status === "ready" && <SettingsForm initial={load.settings} />}
+      {load.status === "error" && <RetryError text="Nie udało się wczytać ustawień." message={load.message} onRetry={reload} />}
+      {load.status === "ready" && <SettingsForm initial={load.data} />}
     </div>
   );
 }

@@ -1,5 +1,7 @@
-import { useEffect, useMemo, useState } from "react";
+import { useMemo } from "react";
 import { Link, useSearchParams } from "react-router";
+import { useAction, useLoad } from "../../../shared/load-state";
+import { ActionStatus, RetryError } from "../../../shared/ui/StatusMessages";
 import { addDays, dateLabel, toIsoDate } from "../../../shared/dates";
 import { PeriodNav } from "../../../shared/ui/PeriodNav";
 import { EntryControls } from "../EntryControls";
@@ -20,8 +22,6 @@ import {
 import "../Habits.css";
 
 type Data = { habits: Habit[]; entries: Entry[] };
-type Load = { status: "loading" } | { status: "error"; message: string } | { status: "ready"; data: Data };
-type Action = { status: "idle" } | { status: "saving" } | { status: "error"; message: string; retry: () => void };
 
 /**
  * Period screen of Limits: each limit with its sum in the period the shown day belongs to (a daily limit that day,
@@ -33,21 +33,12 @@ export function LimitsScreen() {
   const today = toIsoDate(new Date());
   const date = dateFromParam(params.get("date"), today);
   const range = loadRange(date);
-  const [load, setLoad] = useState<Load>({ status: "loading" });
-  const [reloadCount, setReloadCount] = useState(0);
-  const [action, setAction] = useState<Action>({ status: "idle" });
 
-  useEffect(() => {
-    let cancelled = false;
-    setLoad({ status: "loading" });
-    Promise.all([getHabits(), getEntries(range.from, range.to)]).then(
-      ([habits, entries]) => !cancelled && setLoad({ status: "ready", data: { habits, entries } }),
-      (error: Error) => !cancelled && setLoad({ status: "error", message: error.message }),
-    );
-    return () => {
-      cancelled = true;
-    };
-  }, [range.from, range.to, reloadCount]);
+  const { load, reload, setData } = useLoad(async (): Promise<Data> => {
+    const [habits, entries] = await Promise.all([getHabits(), getEntries(range.from, range.to)]);
+    return { habits, entries };
+  }, [range.from, range.to]);
+  const { action, run, busy } = useAction();
 
   const data = load.status === "ready" ? load.data : null;
 
@@ -67,18 +58,11 @@ export function LimitsScreen() {
     setParams(next === today ? {} : { date: next }, { replace: true });
   }
 
-  function save(run: () => Promise<(entries: Entry[]) => Entry[]>) {
-    const attempt = async () => {
-      setAction({ status: "saving" });
-      try {
-        const apply = await run();
-        setLoad((prev) => (prev.status === "ready" ? { status: "ready", data: { ...prev.data, entries: apply(prev.data.entries) } } : prev));
-        setAction({ status: "idle" });
-      } catch (error) {
-        setAction({ status: "error", message: (error as Error).message, retry: () => void attempt() });
-      }
-    };
-    void attempt();
+  function save(change: () => Promise<(entries: Entry[]) => Entry[]>) {
+    run(async () => {
+      const apply = await change();
+      setData((data) => ({ ...data, entries: apply(data.entries) }));
+    });
   }
 
   const add = (limit: Habit, amount: number) =>
@@ -92,8 +76,6 @@ export function LimitsScreen() {
       await deleteEntry(entry.id);
       return (entries) => entries.filter((e) => e.id !== entry.id);
     });
-
-  const busy = action.status === "saving";
 
   return (
     <div className="habits">
@@ -123,25 +105,10 @@ export function LimitsScreen() {
         onReset={date === today ? undefined : () => setDate(today)}
       />
 
-      {action.status === "saving" && <p className="status">Zapisywanie…</p>}
-      {action.status === "error" && (
-        <div className="status is-error" role="alert">
-          <span>Nie udało się zapisać. {action.message}</span>
-          <button type="button" className="button" onClick={action.retry}>
-            Spróbuj ponownie
-          </button>
-        </div>
-      )}
+      <ActionStatus action={action} errorText="Nie udało się zapisać." />
 
       {load.status === "loading" && <p className="status">Wczytywanie…</p>}
-      {load.status === "error" && (
-        <div className="status is-error" role="alert">
-          <span>Nie udało się wczytać limitów. {load.message}</span>
-          <button type="button" className="button" onClick={() => setReloadCount((n) => n + 1)}>
-            Spróbuj ponownie
-          </button>
-        </div>
-      )}
+      {load.status === "error" && <RetryError text="Nie udało się wczytać limitów." message={load.message} onRetry={reload} />}
 
       {limits && !hasLimits && (
         <p className="screen-empty">

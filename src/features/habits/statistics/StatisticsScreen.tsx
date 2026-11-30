@@ -1,5 +1,7 @@
-import { useEffect, useMemo, useState } from "react";
+import { useMemo } from "react";
 import { Link, useSearchParams } from "react-router";
+import { useLoad } from "../../../shared/load-state";
+import { RetryError } from "../../../shared/ui/StatusMessages";
 import {
   addDays,
   dateLabel,
@@ -25,7 +27,6 @@ import {
 import "../Habits.css";
 
 type Data = { habits: Habit[]; entries: Entry[]; runs: Map<string, Run[]> };
-type Load = { status: "loading" } | { status: "error"; message: string } | { status: "ready"; data: Data };
 
 /** What one cell of the grid shows. */
 type Cell = { date: string; mark: "done" | "missed" | "open" | "off" | "none"; amount: number };
@@ -69,25 +70,13 @@ export function StatisticsScreen() {
   // Monthly periods need the whole months the week touches.
   const from = periodRange("month", weekStart).from;
   const to = periodRange("month", weekEnd).to;
-  const [load, setLoad] = useState<Load>({ status: "loading" });
-  const [reloadCount, setReloadCount] = useState(0);
 
-  useEffect(() => {
-    let cancelled = false;
-    setLoad({ status: "loading" });
-    (async () => {
-      const [habits, entries, allRuns] = await Promise.all([getHabits(), getEntries(from, to), getAllRuns()]);
-      const runs = new Map<string, Run[]>();
-      for (const run of allRuns) runs.set(run.habitId, [...(runs.get(run.habitId) ?? []), run]);
-      return { habits, entries, runs };
-    })().then(
-      (data) => !cancelled && setLoad({ status: "ready", data }),
-      (error: Error) => !cancelled && setLoad({ status: "error", message: error.message }),
-    );
-    return () => {
-      cancelled = true;
-    };
-  }, [from, to, reloadCount]);
+  const { load, reload } = useLoad(async (): Promise<Data> => {
+    const [habits, entries, allRuns] = await Promise.all([getHabits(), getEntries(from, to), getAllRuns()]);
+    const runs = new Map<string, Run[]>();
+    for (const run of allRuns) runs.set(run.habitId, [...(runs.get(run.habitId) ?? []), run]);
+    return { habits, entries, runs };
+  }, [from, to]);
 
   const data = load.status === "ready" ? load.data : null;
 
@@ -116,14 +105,7 @@ export function StatisticsScreen() {
       </header>
 
       {load.status === "loading" && <p className="status">Wczytywanie…</p>}
-      {load.status === "error" && (
-        <div className="status is-error" role="alert">
-          <span>Nie udało się wczytać statystyk. {load.message}</span>
-          <button type="button" className="button" onClick={() => setReloadCount((n) => n + 1)}>
-            Spróbuj ponownie
-          </button>
-        </div>
-      )}
+      {load.status === "error" && <RetryError text="Nie udało się wczytać statystyk." message={load.message} onRetry={reload} />}
 
       <section className="habits-section">
         <h2 className="habits-section-title">Cele i limity</h2>
