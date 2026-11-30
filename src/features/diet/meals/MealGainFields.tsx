@@ -1,6 +1,5 @@
 import type { KeyboardEvent } from "react";
-import { findProduct, type Product } from "../products/products";
-import { ProductGramsPicker } from "../products/ProductGramsPicker";
+import { findProduct } from "../products/products";
 import { GAIN_MACROS, type GainMacro } from "./meals";
 
 /** A gain of the form; max and grams as typed. A gain without products does not exist (removed with its last product). */
@@ -9,7 +8,7 @@ export type GainRow = { max: string; items: { productId: string; grams: string }
 export type GainRows = Partial<Record<GainMacro, GainRow>>;
 
 /** Adding a product to one gain: null = closed. */
-export type GainAdding = { key: GainMacro; query: string; product: Product | null; grams: string } | null;
+export type GainAdding = { key: GainMacro; productId: string; grams: string } | null;
 
 /** Grams typed in a field ("1,5" allowed); NaN when not a number. */
 export function parseGrams(text: string): number {
@@ -47,26 +46,14 @@ export function MealGainFields({ gains, onGains, ingredientIds, adding, onAdding
     onGains(next);
   }
 
-  /** Why the chosen product cannot be added to the gain, or null when it can. */
-  function addingProblem(): string | null {
-    if (!adding?.product) return null;
-    const productId = adding.product.id;
-    if (!ingredientIds.includes(productId)) return "Ten produkt nie jest składnikiem dania - najpierw dodaj go do składników.";
-    if (gains[adding.key]?.items.some((item) => item.productId === productId)) {
-      return "Ten produkt już jest w tym przyroście - zmień jego ilość na liście.";
-    }
-    return null;
-  }
-
-  const problem = addingProblem();
-  const canAdd = adding?.product != null && problem === null && isValidGrams(parseGrams(adding.grams));
+  const canAdd = adding !== null && adding.productId !== "" && isValidGrams(parseGrams(adding.grams));
 
   function addProduct() {
-    if (!adding?.product || !canAdd) return;
+    if (!adding || !canAdd) return;
     const gain = gains[adding.key];
     setGain(adding.key, {
       max: gain?.max ?? "",
-      items: [...(gain?.items ?? []), { productId: adding.product.id, grams: adding.grams }],
+      items: [...(gain?.items ?? []), { productId: adding.productId, grams: adding.grams }],
     });
     onAdding(null);
   }
@@ -84,6 +71,8 @@ export function MealGainFields({ gains, onGains, ingredientIds, adding, onAdding
       <p className="meal-form-hint">Jeden krok dodaje naraz wszystkie produkty przyrostu; kroki od 0 do max.</p>
       {GAIN_MACROS.map(({ key, label }) => {
         const gain = gains[key];
+        // a gain product must be an ingredient, so the choice is limited to the ingredients not yet in this gain
+        const free = ingredientIds.filter((id) => !gain?.items.some((item) => item.productId === id));
         const isAdding = adding?.key === key;
         const maxInvalid = gain !== undefined && !isValidGainMax(gain.max);
         return (
@@ -156,15 +145,35 @@ export function MealGainFields({ gains, onGains, ingredientIds, adding, onAdding
 
             {isAdding ? (
               <div className="meal-form-add" onKeyDown={onAddKeyDown}>
-                <ProductGramsPicker
-                  query={adding.query}
-                  onQuery={(query) => onAdding({ ...adding, query })}
-                  product={adding.product}
-                  onProduct={(product) => onAdding({ ...adding, product })}
-                  grams={adding.grams}
-                  onGrams={(grams) => onAdding({ ...adding, grams })}
-                />
-                {problem && <p className="status is-error">{problem}</p>}
+                <div className="meal-form-gain-add-fields">
+                  <select
+                    className="input"
+                    aria-label={`${label} - produkt`}
+                    value={adding.productId}
+                    autoFocus
+                    onChange={(e) => onAdding({ ...adding, productId: e.target.value })}
+                  >
+                    <option value="">Wybierz składnik…</option>
+                    {free.map((id) => (
+                      <option key={id} value={id}>
+                        {productName(id)}
+                      </option>
+                    ))}
+                  </select>
+                  <span className="meal-form-ingredient-grams">
+                    <input
+                      type="number"
+                      inputMode="decimal"
+                      min="0"
+                      step="any"
+                      className="input"
+                      aria-label={`${label} - gramy na krok`}
+                      value={adding.grams}
+                      onChange={(e) => onAdding({ ...adding, grams: e.target.value })}
+                    />
+                    g
+                  </span>
+                </div>
                 <div className="actions">
                   <button type="button" className="button is-primary" disabled={!canAdd} onClick={addProduct}>
                     Dodaj
@@ -179,8 +188,8 @@ export function MealGainFields({ gains, onGains, ingredientIds, adding, onAdding
                 <button
                   type="button"
                   className="button"
-                  disabled={disabled || adding !== null}
-                  onClick={() => onAdding({ key, query: "", product: null, grams: "" })}
+                  disabled={disabled || adding !== null || free.length === 0}
+                  onClick={() => onAdding({ key, productId: "", grams: "" })}
                 >
                   Dodaj produkt
                 </button>

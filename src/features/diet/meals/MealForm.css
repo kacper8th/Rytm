@@ -122,3 +122,20 @@
   margin: 0;
 }
 
+/* Adding a product to a gain: ingredient select and grams per step in one row. */
+.meal-form-gain-add-fields {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.meal-form-gain-add-fields select.input {
+  width: 100%;
+  min-width: 0;
+}
+
+.meal-form-gain-add-fields .meal-form-ingredient-grams .input {
+  width: 5.5em;
+  text-align: right;
+}
