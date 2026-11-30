@@ -1,6 +1,7 @@
 import type { KeyboardEvent } from "react";
 import { findProduct } from "../products/products";
-import { GAIN_MACROS, type GainMacro } from "./meals";
+import { GAIN_MACROS, mealTotals, type GainMacro, type MealIngredient } from "./meals";
+import { MACROS_ON_CARD, number, nutrientShort } from "./MealDetails";
 
 /** A gain of the form; max and grams as typed. A gain without products does not exist (removed with its last product). */
 export type GainRow = { max: string; items: { productId: string; grams: string }[] };
@@ -16,6 +17,15 @@ export function parseGrams(text: string): number {
 }
 
 export const isValidGrams = (grams: number) => Number.isFinite(grams) && grams > 0;
+
+/** Form rows as ingredients for the live macros; a row with invalid grams or an unknown product counts as 0 (left out). */
+export function formIngredients(rows: readonly { productId: string; grams: string }[]): MealIngredient[] {
+  return rows.flatMap((row) => {
+    const product = findProduct(row.productId);
+    const grams = parseGrams(row.grams);
+    return product && isValidGrams(grams) ? [{ product, grams }] : [];
+  });
+}
 
 /** Must match the server check of a gain: a whole number 1–100. */
 const GAIN_MAX_LIMIT = 100;
@@ -75,6 +85,7 @@ export function MealGainFields({ gains, onGains, ingredientIds, adding, onAdding
         const free = ingredientIds.filter((id) => !gain?.items.some((item) => item.productId === id));
         const isAdding = adding?.key === key;
         const maxInvalid = gain !== undefined && !isValidGainMax(gain.max);
+        const step = gain ? mealTotals(formIngredients(gain.items)) : null;
         return (
           <div key={key} className="meal-form-gain">
             <div className="meal-form-gain-head">
@@ -137,6 +148,11 @@ export function MealGainFields({ gains, onGains, ingredientIds, adding, onAdding
                   );
                 })}
               </ul>
+            )}
+            {step && (
+              <p className="meal-form-gain-step">
+                1 krok: {MACROS_ON_CARD.map((m) => `${nutrientShort(m)} +${number.format(step[m])} g`).join(" · ")}
+              </p>
             )}
             {maxInvalid && <p className="status is-error">Max kroków musi być liczbą całkowitą od 1 do {GAIN_MAX_LIMIT}.</p>}
             {gain?.items.some((item) => !isValidGrams(parseGrams(item.grams))) && (

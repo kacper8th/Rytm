@@ -6,6 +6,7 @@ import {
   GAIN_MACROS,
   MEAL_NAME_MAX,
   MEAL_TAGS,
+  mealTotals,
   plansOverGainMax,
   saveMeal,
   type GainMacro,
@@ -13,7 +14,9 @@ import {
   type MealGain,
   type MealTag,
 } from "./meals";
+import { MACROS_ON_CARD, number, nutrientShort } from "./MealDetails";
 import {
+  formIngredients,
   isValidGainMax,
   isValidGrams,
   MealGainFields,
@@ -79,6 +82,9 @@ export function MealForm({ meal, onSaved, onCancel }: MealFormProps) {
   });
   const [addingGain, setAddingGain] = useState<GainAdding>(null);
   const gainProducts = new Set(GAIN_MACROS.flatMap(({ key }) => gains[key]?.items.map((item) => item.productId) ?? []));
+
+  // live macros of the base meal (no gain steps), for the bar at the bottom of the form
+  const totals = mealTotals(formIngredients(ingredients));
 
   const busy = saving.status === "saving";
   const trimmedName = name.trim();
@@ -282,6 +288,18 @@ export function MealForm({ meal, onSaved, onCancel }: MealFormProps) {
           Nie udało się zapisać. {saving.message}
         </p>
       )}
+
+      <div className="meal-form-totals" aria-live="polite">
+        <span className="meal-form-totals-label">Danie bez przyrostu</span>
+        <span className="meal-form-totals-values">
+          <span>{number.format(totals.kcal)} kcal</span>
+          {MACROS_ON_CARD.map((m) => (
+            <span key={m}>
+              {nutrientShort(m)} {number.format(totals[m])} g
+            </span>
+          ))}
+        </span>
+      </div>
     </form>
   );
 }

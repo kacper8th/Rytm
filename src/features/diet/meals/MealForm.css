@@ -122,6 +122,57 @@
   margin: 0;
 }
 
+/* What one step of a gain adds (B / T / W). */
+.meal-form-gain-step {
+  margin: 0;
+  font-size: var(--font-size-xs);
+  color: var(--color-text-muted);
+}
+
+/* Live macros of the base meal, stuck to the bottom of the screen (above the phone navigation) while the form scrolls. */
+.meal-form-totals {
+  position: sticky;
+  bottom: calc(var(--nav-height) + env(safe-area-inset-bottom));
+  z-index: 1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-1) var(--space-3);
+  padding: var(--space-2) var(--space-3);
+  background: var(--color-surface-raised);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  color: var(--color-text);
+  font-size: var(--font-size-md);
+}
+
+.meal-form-totals-label {
+  font-size: var(--font-size-xs);
+  color: var(--color-text-muted);
+}
+
+.meal-form-totals-values {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-2);
+  font-weight: 600;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+/* PC: no bottom navigation - the bar sticks to the bottom of the details panel or the window. */
+@media (min-width: 900px) {
+  .meal-form-totals {
+    bottom: 0;
+  }
+
+  /* in the details panel the bar sticks above the panel's bottom padding; the shadow hides the form scrolling under it */
+  .diet-panel .meal-form-totals {
+    box-shadow: 0 var(--space-4) 0 var(--color-surface);
+  }
+}
+
 /* Adding a product to a gain: ingredient select and grams per step in one row. */
 .meal-form-gain-add-fields {
   display: grid;
