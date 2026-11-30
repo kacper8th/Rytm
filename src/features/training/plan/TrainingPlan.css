@@ -1,0 +1,156 @@
+/* Training plan — list of sets and the set form. */
+
+.training-plan-note {
+  font-size: var(--font-size-sm);
+  color: var(--color-text-muted);
+}
+
+.training-plan-exercise-name {
+  overflow-wrap: anywhere;
+}
+
+/* list of sets */
+.training-plan-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.training-plan-set {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+}
+
+.training-plan-set-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  width: 100%;
+  min-height: 44px;
+  padding: var(--space-2) var(--space-3);
+  background: none;
+  border: none;
+  color: var(--color-text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.training-plan-set-name {
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.training-plan-set-details {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: 0 var(--space-3) var(--space-3);
+}
+
+.training-plan-exercises {
+  margin: 0;
+  padding-left: var(--space-5);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.training-plan-exercises li {
+  display: flex;
+  flex-direction: column;
+}
+
+/* set form */
+.training-plan-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  max-width: 720px;
+}
+
+.training-plan-rows {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.training-plan-row {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-3);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+}
+
+.training-plan-row-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.training-plan-row-buttons {
+  display: flex;
+  gap: var(--space-1);
+  flex-shrink: 0;
+}
+
+/* fields of one exercise: two columns on the phone, more on a wider screen */
+.training-plan-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: var(--space-3);
+}
+
+.training-plan-fields input,
+.training-plan-fields select {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+.training-plan-add {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.training-plan-results {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.training-plan-result {
+  width: 100%;
+  min-height: 44px;
+  padding: var(--space-2) var(--space-3);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  color: var(--color-text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+@media (hover: hover) {
+  .training-plan-set-header:hover,
+  .training-plan-result:hover {
+    background: var(--color-surface-raised);
+  }
+}

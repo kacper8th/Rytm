@@ -60,6 +60,16 @@ export function getExercises(): readonly Exercise[] {
   return EXERCISES;
 }
 
+/** undefined = no exercise with this id (e.g. a saved set refers to an exercise removed from the base). */
+export function findExercise(id: string): Exercise | undefined {
+  return EXERCISES.find((exercise) => exercise.id === id);
+}
+
+/** Name of the equipment, or null for an unknown id. */
+export function equipmentName(id: string): string | null {
+  return EQUIPMENT.find((item) => item.id === id)?.name ?? null;
+}
+
 export function getMuscleGroups(): readonly MuscleGroup[] {
   return MUSCLE_GROUPS;
 }

@@ -11,6 +11,7 @@ export function TrainingScreen() {
         panels={[
           { icon: "👤", label: "Profil", to: "/training/profile" },
           { icon: "💪", label: "Ćwiczenia", to: "/training/exercises" },
+          { icon: "📝", label: "Plan treningowy", to: "/training/plan" },
         ]}
       />
     </div>

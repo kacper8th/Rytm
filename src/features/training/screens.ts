@@ -5,4 +5,6 @@
 export { TrainingScreen } from "./TrainingScreen";
 export { ExercisesScreen } from "./exercises/ExercisesScreen";
 export { ProfileScreen } from "./profile/ProfileScreen";
+export { SetFormScreen } from "./plan/SetFormScreen";
+export { TrainingPlanScreen } from "./plan/TrainingPlanScreen";
 export { WeightHistoryScreen } from "./profile/weight-history/WeightHistoryScreen";
