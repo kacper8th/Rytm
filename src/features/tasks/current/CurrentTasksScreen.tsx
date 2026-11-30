@@ -1,14 +1,12 @@
-import { useEffect, useMemo, useState } from "react";
+import { useMemo } from "react";
 import { Link, useSearchParams } from "react-router";
 import { dateLabel, dayDate, DAYS_IN_WEEK, shiftWeek, toIsoDate, weekFromParam, weekLabel } from "../../../shared/dates";
+import { useAction, useLoad } from "../../../shared/load-state";
 import { occursOn, overdueDates } from "../../../shared/recurrence";
 import { PeriodNav } from "../../../shared/ui/PeriodNav";
-import { getTasks, markDone, unmarkDone, type Completion, type Task, type TasksData } from "../tasks";
+import { ActionStatus, RetryError } from "../../../shared/ui/StatusMessages";
+import { getTasks, markDone, unmarkDone, type Completion, type Task } from "../tasks";
 import "../Tasks.css";
-
-type Load = { status: "loading" } | { status: "error"; message: string } | { status: "ready"; data: TasksData };
-
-type Action = { status: "idle" } | { status: "saving" } | { status: "error"; message: string; retry: () => void };
 
 type Occurrence = { task: Task; date: string };
 type OverdueRow = { task: Task; dates: string[] };
@@ -33,22 +31,9 @@ function doneByTask(completions: readonly Completion[]): Map<string, Set<string>
 export function CurrentTasksScreen() {
   const [params, setParams] = useSearchParams();
   const weekStart = weekFromParam(params.get("week"));
-  const [load, setLoad] = useState<Load>({ status: "loading" });
-  const [reloadCount, setReloadCount] = useState(0);
-  const [action, setAction] = useState<Action>({ status: "idle" });
+  const { load, reload, setData } = useLoad(getTasks, []);
+  const { action, run, busy } = useAction();
   const today = toIsoDate(new Date());
-
-  useEffect(() => {
-    let cancelled = false;
-    setLoad({ status: "loading" });
-    getTasks().then(
-      (data) => !cancelled && setLoad({ status: "ready", data }),
-      (error: Error) => !cancelled && setLoad({ status: "error", message: error.message }),
-    );
-    return () => {
-      cancelled = true;
-    };
-  }, [reloadCount]);
 
   const data = load.status === "ready" ? load.data : null;
 
@@ -80,25 +65,16 @@ export function CurrentTasksScreen() {
 
   /** Saves on the server, then updates the local list of done occurrences. */
   function toggle(task: Task, date: string, makeDone: boolean) {
-    const attempt = async () => {
-      setAction({ status: "saving" });
-      try {
-        await (makeDone ? markDone(task.id, date) : unmarkDone(task.id, date));
-        setLoad((prev) => {
-          if (prev.status !== "ready") return prev;
-          const rest = prev.data.completions.filter((c) => !(c.taskId === task.id && c.date === date));
-          const completions = makeDone ? [...rest, { taskId: task.id, date, doneAt: new Date().toISOString() }] : rest;
-          return { status: "ready", data: { ...prev.data, completions } };
-        });
-        setAction({ status: "idle" });
-      } catch (error) {
-        setAction({ status: "error", message: (error as Error).message, retry: () => void attempt() });
-      }
-    };
-    void attempt();
+    run(async () => {
+      await (makeDone ? markDone(task.id, date) : unmarkDone(task.id, date));
+      setData((prev) => {
+        const rest = prev.completions.filter((c) => !(c.taskId === task.id && c.date === date));
+        const completions = makeDone ? [...rest, { taskId: task.id, date, doneAt: new Date().toISOString() }] : rest;
+        return { ...prev, completions };
+      });
+    });
   }
 
-  const busy = action.status === "saving";
   const weekIsEmpty = view && view.days.every((d) => d.items.length === 0) && view.doneInWeek.length === 0;
 
   return (
@@ -120,25 +96,10 @@ export function CurrentTasksScreen() {
         onReset={weekStart === weekFromParam(null) ? undefined : () => setWeek(weekFromParam(null))}
       />
 
-      {action.status === "saving" && <p className="status">Zapisywanie…</p>}
-      {action.status === "error" && (
-        <div className="status is-error" role="alert">
-          <span>Nie udało się zapisać. {action.message}</span>
-          <button type="button" className="button" onClick={action.retry}>
-            Spróbuj ponownie
-          </button>
-        </div>
-      )}
+      <ActionStatus action={action} errorText="Nie udało się zapisać." />
 
       {load.status === "loading" && <p className="status">Wczytywanie…</p>}
-      {load.status === "error" && (
-        <div className="status is-error" role="alert">
-          <span>Nie udało się wczytać zadań. {load.message}</span>
-          <button type="button" className="button" onClick={() => setReloadCount((n) => n + 1)}>
-            Spróbuj ponownie
-          </button>
-        </div>
-      )}
+      {load.status === "error" && <RetryError text="Nie udało się wczytać zadań." message={load.message} onRetry={reload} />}
 
       {view && data && (
         <>

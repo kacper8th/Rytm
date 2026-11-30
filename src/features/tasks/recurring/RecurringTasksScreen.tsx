@@ -1,45 +1,22 @@
-import { useEffect, useState } from "react";
 import { Link } from "react-router";
 import { dateLabel } from "../../../shared/dates";
+import { useAction, useLoad } from "../../../shared/load-state";
 import { ruleLabel } from "../../../shared/recurrence";
+import { ActionStatus, RetryError } from "../../../shared/ui/StatusMessages";
 import { deleteTask, getTasks, type Task } from "../tasks";
 import "../Tasks.css";
 
-type Load = { status: "loading" } | { status: "error"; message: string } | { status: "ready"; tasks: Task[] };
-
-type Action = { status: "idle" } | { status: "saving" } | { status: "error"; message: string; retry: () => void };
-
 /** All recurring tasks with their repeat rule; ✕ deletes the whole series with its history. */
 export function RecurringTasksScreen() {
-  const [load, setLoad] = useState<Load>({ status: "loading" });
-  const [reloadCount, setReloadCount] = useState(0);
-  const [action, setAction] = useState<Action>({ status: "idle" });
-
-  useEffect(() => {
-    let cancelled = false;
-    setLoad({ status: "loading" });
-    getTasks().then(
-      ({ tasks }) => !cancelled && setLoad({ status: "ready", tasks }),
-      (error: Error) => !cancelled && setLoad({ status: "error", message: error.message }),
-    );
-    return () => {
-      cancelled = true;
-    };
-  }, [reloadCount]);
+  const { load, reload, setData } = useLoad(async () => (await getTasks()).tasks, []);
+  const { action, run, busy } = useAction();
 
   function remove(task: Task) {
     if (!window.confirm(`Usunąć zadanie „${task.title}”? Zniknie też cała historia wykonań.`)) return;
-    const attempt = async () => {
-      setAction({ status: "saving" });
-      try {
-        await deleteTask(task.id);
-        setLoad((prev) => (prev.status === "ready" ? { status: "ready", tasks: prev.tasks.filter((t) => t.id !== task.id) } : prev));
-        setAction({ status: "idle" });
-      } catch (error) {
-        setAction({ status: "error", message: (error as Error).message, retry: () => void attempt() });
-      }
-    };
-    void attempt();
+    run(async () => {
+      await deleteTask(task.id);
+      setData((tasks) => tasks.filter((t) => t.id !== task.id));
+    });
   }
 
   return (
@@ -50,38 +27,23 @@ export function RecurringTasksScreen() {
             ← Zadania
           </Link>
           <h1 className="screen-title">Zadania cykliczne</h1>
-          {load.status === "ready" && <p className="screen-count">Zadania: {load.tasks.length}</p>}
+          {load.status === "ready" && <p className="screen-count">Zadania: {load.data.length}</p>}
         </div>
         <Link to="/tasks/recurring/add" className="button is-primary">
           + Dodaj
         </Link>
       </header>
 
-      {action.status === "saving" && <p className="status">Zapisywanie…</p>}
-      {action.status === "error" && (
-        <div className="status is-error" role="alert">
-          <span>Nie udało się usunąć. {action.message}</span>
-          <button type="button" className="button" onClick={action.retry}>
-            Spróbuj ponownie
-          </button>
-        </div>
-      )}
+      <ActionStatus action={action} errorText="Nie udało się usunąć." />
 
       {load.status === "loading" && <p className="status">Wczytywanie…</p>}
-      {load.status === "error" && (
-        <div className="status is-error" role="alert">
-          <span>Nie udało się wczytać zadań. {load.message}</span>
-          <button type="button" className="button" onClick={() => setReloadCount((n) => n + 1)}>
-            Spróbuj ponownie
-          </button>
-        </div>
-      )}
+      {load.status === "error" && <RetryError text="Nie udało się wczytać zadań." message={load.message} onRetry={reload} />}
 
-      {load.status === "ready" && load.tasks.length === 0 && <p className="screen-empty">Brak zadań cyklicznych.</p>}
+      {load.status === "ready" && load.data.length === 0 && <p className="screen-empty">Brak zadań cyklicznych.</p>}
 
-      {load.status === "ready" && load.tasks.length > 0 && (
+      {load.status === "ready" && load.data.length > 0 && (
         <ul className="tasks-list">
-          {load.tasks.map((task) => (
+          {load.data.map((task) => (
             <li key={task.id} className="tasks-row">
               <div className="tasks-row-main">
                 <span className="tasks-row-title">{task.title}</span>
@@ -100,7 +62,7 @@ export function RecurringTasksScreen() {
                 type="button"
                 className="icon-button"
                 onClick={() => remove(task)}
-                disabled={action.status === "saving"}
+                disabled={busy}
                 aria-label={`Usuń zadanie ${task.title}`}
               >
                 ✕

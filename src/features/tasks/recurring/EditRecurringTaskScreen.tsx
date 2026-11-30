@@ -1,37 +1,17 @@
-import { useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router";
+import { useLoad } from "../../../shared/load-state";
+import { RetryError } from "../../../shared/ui/StatusMessages";
 import { RecurringTaskForm } from "./RecurringTaskForm";
-import { getTasks, updateTask, type Task } from "../tasks";
+import { getTasks, updateTask } from "../tasks";
 import "../Tasks.css";
-
-type Load =
-  | { status: "loading" }
-  | { status: "error"; message: string }
-  | { status: "missing" }
-  | { status: "ready"; task: Task };
 
 /** Edit form of one recurring task; done occurrences are kept. */
 export function EditRecurringTaskScreen() {
   const { id } = useParams();
   const navigate = useNavigate();
-  const [load, setLoad] = useState<Load>({ status: "loading" });
-  const [reloadCount, setReloadCount] = useState(0);
-
-  useEffect(() => {
-    let cancelled = false;
-    setLoad({ status: "loading" });
-    getTasks().then(
-      ({ tasks }) => {
-        if (cancelled) return;
-        const task = tasks.find((t) => t.id === id);
-        setLoad(task ? { status: "ready", task } : { status: "missing" });
-      },
-      (error: Error) => !cancelled && setLoad({ status: "error", message: error.message }),
-    );
-    return () => {
-      cancelled = true;
-    };
-  }, [id, reloadCount]);
+  // null = no task with this id
+  const { load, reload } = useLoad(async () => (await getTasks()).tasks.find((t) => t.id === id) ?? null, [id]);
+  const task = load.status === "ready" ? load.data : undefined;
 
   return (
     <div className="tasks">
@@ -45,23 +25,16 @@ export function EditRecurringTaskScreen() {
       </header>
 
       {load.status === "loading" && <p className="status">Wczytywanie…</p>}
-      {load.status === "error" && (
-        <div className="status is-error" role="alert">
-          <span>Nie udało się wczytać zadania. {load.message}</span>
-          <button type="button" className="button" onClick={() => setReloadCount((n) => n + 1)}>
-            Spróbuj ponownie
-          </button>
-        </div>
-      )}
-      {load.status === "missing" && <p className="screen-empty">Nie znaleziono zadania - mogło zostać usunięte.</p>}
+      {load.status === "error" && <RetryError text="Nie udało się wczytać zadania." message={load.message} onRetry={reload} />}
+      {task === null && <p className="screen-empty">Nie znaleziono zadania - mogło zostać usunięte.</p>}
 
-      {load.status === "ready" && (
+      {task && (
         <>
           <p className="screen-count">Zmiana reguły nie usuwa historii wykonań.</p>
           <RecurringTaskForm
-            initial={load.task}
-            onSave={async (task) => {
-              await updateTask(load.task.id, task);
+            initial={task}
+            onSave={async (changed) => {
+              await updateTask(task.id, changed);
               navigate("/tasks/recurring");
             }}
           />
