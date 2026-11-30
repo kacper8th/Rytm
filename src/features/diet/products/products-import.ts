@@ -11,10 +11,9 @@ import {
   shortList,
   type ImportCheck,
 } from "../diet-import";
-import { getMealPlanVariants } from "../meal-plans/meal-plans";
-import { getMeals } from "../meals/meals";
 import { getProducts, NUTRIENTS, saveProducts, type Product } from "./products";
 import { PRODUCT_COLUMNS } from "./products-export";
+import { productBlockers } from "./products-usage";
 
 /**
  * Import of a products CSV file (the export's format). See documentation: Modules/Diet/Products → Import.
@@ -78,23 +77,7 @@ export async function checkProductsFile(text: string): Promise<ImportCheck> {
   // replace: products not in the file are deleted — not when the base still uses them
   const deleted = getProducts().filter((p) => !seen.has(p.id));
   const deletedIds = new Set(deleted.map((p) => p.id));
-  const name = (id: string) => deleted.find((p) => p.id === id)?.name ?? id;
-  const blockers: string[] = [];
-  for (const meal of getMeals()) {
-    const used = [...meal.ingredients, ...Object.values(meal.gains).flatMap((g) => g.items)];
-    for (const id of new Set(used.map((i) => i.productId).filter((id) => deletedIds.has(id)))) {
-      blockers.push(`Produkt „${name(id)}” jest w daniu „${meal.name}”.`);
-    }
-  }
-  for (const variant of getMealPlanVariants()) {
-    for (const plan of variant.plans) {
-      for (const item of plan.items) {
-        if (item.kind === "product" && deletedIds.has(item.productId)) {
-          blockers.push(`Produkt „${name(item.productId)}” jest w jadłospisie „${plan.name}” (${variant.name}).`);
-        }
-      }
-    }
-  }
+  const blockers = productBlockers(deletedIds);
   const usage = deleted.length > 0 ? await getDietUsage() : null;
   const sum = (counts: Record<string, number>) => deleted.reduce((total, p) => total + (counts[p.id] ? 1 : 0), 0);
 

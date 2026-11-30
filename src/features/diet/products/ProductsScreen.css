@@ -43,6 +43,15 @@
   padding: 0 var(--space-4) var(--space-4);
 }
 
+.products-nutrients {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.products-actions {
+  margin: 0;
+}
+
 .products-details-title {
   margin: 0 0 var(--space-2);
   font-size: var(--font-size-xs);
@@ -70,8 +79,9 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* PC: table */
-.products-table-wrap {
+/* PC: table, and the details panel of the opened product above it */
+.products-table-wrap,
+.products-panel {
   display: none;
 }
 
@@ -79,6 +89,35 @@
   .products .diet-sort,
   .products .diet-rows {
     display: none;
+  }
+
+  .products-panel {
+    display: grid;
+    gap: var(--space-4);
+    margin-bottom: var(--space-4);
+    padding: var(--space-4);
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    scroll-margin-top: var(--space-4);
+  }
+
+  .products-panel-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: var(--space-3);
+  }
+
+  .products-panel-title {
+    margin: 0;
+    font-size: var(--font-size-lg);
+    font-weight: 700;
+  }
+
+  /* nutrient groups side by side */
+  .products-panel .products-nutrients {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 
   .products-table-wrap {
@@ -155,6 +194,32 @@
   .products-table tbody tr:hover th,
   .products-table tbody tr:hover td {
     background: var(--color-surface-raised);
+  }
+
+  .products-table tbody tr.is-open th,
+  .products-table tbody tr.is-open td {
+    background: var(--color-surface-raised);
+  }
+
+  .products-table tbody tr.is-open .diet-row-name {
+    color: var(--color-accent);
+  }
+
+  /* the product name opens its details panel */
+  .products-table-open {
+    display: block;
+    width: 100%;
+    padding: 0;
+    background: none;
+    border: none;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+  }
+
+  .products-table-open:hover .diet-row-name {
+    color: var(--color-accent);
   }
 
   .products-sort-button {

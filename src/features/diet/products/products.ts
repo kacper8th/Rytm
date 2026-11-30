@@ -1,7 +1,7 @@
 import { request } from "../../../shared/api";
 import type { ImportResult } from "../../../shared/ui/ImportButton";
 import { matchesWords } from "../../../shared/text";
-import { dietBase } from "../diet-base";
+import { dietBase, removeProductFromBase, setProductInBase } from "../diet-base";
 
 /**
  * Products — part of the Diet base in the database (see ../diet-base.ts).
@@ -110,6 +110,29 @@ export function getProductWarnings(): ProductWarning[] {
       ? [{ productId: product.id, type: "kcal", kcal, estimatedKcal: Math.round(estimatedKcal) }]
       : [];
   });
+}
+
+/** Must match NAME_MAX in functions/_lib/diet-base.ts (name, category and brand). */
+export const PRODUCT_TEXT_MAX = 200;
+
+/** Categories of all products, sorted — suggestions in the product form. */
+export function getProductCategories(): string[] {
+  return [...new Set(getProducts().map((p) => p.category))].sort(new Intl.Collator("pl").compare);
+}
+
+/**
+ * Edit in the app: saves one product (a known id replaces it, a new id adds it) and puts it into the loaded base —
+ * PUT /api/diet-base/products with mode "add", so the server checks it as in an import.
+ */
+export async function saveProduct(product: Product): Promise<void> {
+  await saveProducts([product], "add");
+  setProductInBase(product);
+}
+
+/** Deletes the product (DELETE /api/diet-base/products/:id) and removes it from the loaded base. */
+export async function deleteProduct(productId: string): Promise<void> {
+  await request(`/api/diet-base/products/${encodeURIComponent(productId)}`, { method: "DELETE" });
+  removeProductFromBase(productId);
 }
 
 /**

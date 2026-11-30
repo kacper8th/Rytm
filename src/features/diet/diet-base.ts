@@ -99,6 +99,20 @@ export const addPlanToBase = (variantId: string, plan: MealPlan) =>
 /** After a plan was deleted on the server. */
 export const removePlanFromBase = (planId: string) => updatePlansInBase((v) => v.plans.filter((p) => p.id !== planId));
 
+/** After a product was saved on the server: replaces the product with the same id, or adds it at the end (the list order). */
+export function setProductInBase(product: Product) {
+  const current = dietBase();
+  const known = current.productsById.has(product.id);
+  const products = known ? current.products.map((p) => (p.id === product.id ? product : p)) : [...current.products, product];
+  setBase({ ...current, products }, false);
+}
+
+/** After a product was deleted on the server. */
+export function removeProductFromBase(productId: string) {
+  const current = dietBase();
+  setBase({ ...current, products: current.products.filter((p) => p.id !== productId) }, false);
+}
+
 /** After a meal was saved on the server: replaces the meal with the same id, or adds it at the end (the list order). */
 export function setMealInBase(meal: Meal) {
   const current = dietBase();

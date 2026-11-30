@@ -1,6 +1,7 @@
-import { useMemo, useState } from "react";
-import { Link } from "react-router";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { Link, useLocation } from "react-router";
 import {
+  deleteProduct,
   getProducts,
   getProductWarnings,
   NUTRIENT_GROUPS,
@@ -15,12 +16,20 @@ import { toIsoDate } from "../../../shared/dates";
 import { ExportButton } from "../../../shared/ui/ExportButton";
 import { ImportButton } from "../../../shared/ui/ImportButton";
 import { checkProductsFile } from "./products-import";
+import { collapseOnClick } from "../../../shared/ui/collapseOnClick";
 import { DietRow } from "../DietRow";
+import { getDietUsage } from "../diet-base";
+import { ProductForm } from "./ProductForm";
+import { productBlockers } from "./products-usage";
+import type { ProductsLocationState } from "./NewProductScreen";
 import "./ProductsScreen.css";
 import "../DietList.css";
 
 type SortKey = "name" | NutrientKey;
 type Sort = { key: SortKey; descending: boolean };
+
+/** Deleting the opened product; on error the details stay open with the message. */
+type Deleting = { status: "idle" } | { status: "saving" } | { status: "error"; message: string };
 
 const collator = new Intl.Collator("pl");
 const number = new Intl.NumberFormat("pl-PL", { maximumFractionDigits: 2 });
@@ -61,8 +70,28 @@ function productSubtitle(product: Product): string {
 
 export function ProductsScreen() {
   const [sort, setSort] = useState<Sort>({ key: "name", descending: false });
-  const [openId, setOpenId] = useState<string | null>(null);
+  const location = useLocation();
+  // a product just added on the New product screen opens on return
+  const [openId, setOpenId] = useState<string | null>(
+    () => (location.state as ProductsLocationState | null)?.openId ?? null,
+  );
   const [query, setQuery] = useState("");
+  const [editing, setEditing] = useState(false);
+  const [deleting, setDeleting] = useState<Deleting>({ status: "idle" });
+  const rowsRef = useRef<HTMLUListElement>(null);
+  const panelRef = useRef<HTMLElement>(null);
+
+  // the product opened on return may be far down the list: bring its card into view once (first render only)
+  useEffect(() => {
+    if ((location.state as ProductsLocationState | null)?.openId) {
+      rowsRef.current?.querySelector(".diet-row.is-open")?.scrollIntoView({ block: "start" });
+    }
+  }, []);
+
+  // PC: the details panel is above the table, so it is brought into view when a product opens (hidden on the phone)
+  useEffect(() => {
+    if (openId) panelRef.current?.scrollIntoView({ block: "nearest" });
+  }, [openId]);
 
   const allProducts = getProducts();
   const warnings = getProductWarnings();
@@ -70,6 +99,92 @@ export function ProductsScreen() {
     () => sortProducts(allProducts.filter((p) => productMatches(p, query)), sort),
     [allProducts, query, sort],
   );
+
+  const openProduct = allProducts.find((p) => p.id === openId) ?? null;
+
+  /** Opens a product (or none); closes the edit form without saving. */
+  function open(productId: string | null) {
+    setOpenId(productId);
+    setEditing(false);
+    setDeleting({ status: "idle" });
+  }
+
+  async function removeProduct(product: Product) {
+    const blockers = productBlockers(new Set([product.id]));
+    if (blockers.length > 0) {
+      setDeleting({ status: "error", message: `${blockers.join(" ")} Najpierw usuń go stamtąd.` });
+      return;
+    }
+    setDeleting({ status: "saving" });
+    let question = `Usunąć produkt „${product.name}”? Nie da się tego cofnąć w aplikacji.`;
+    try {
+      const usage = await getDietUsage();
+      const missing = [
+        usage.pantry.includes(product.id) ? "magazyn" : "",
+        usage.shoppingLists[product.id] ? `listy zakupów: ${usage.shoppingLists[product.id]}` : "",
+        usage.weekDays.products[product.id] ? `dni planu tygodnia: ${usage.weekDays.products[product.id]}` : "",
+      ].filter(Boolean);
+      if (missing.length > 0) question += `\n\nPokażą go jako brakujący - ${missing.join(", ")}.`;
+    } catch (error) {
+      setDeleting({ status: "error", message: `Nie udało się sprawdzić, gdzie produkt jest użyty. ${(error as Error).message}` });
+      return;
+    }
+    if (!window.confirm(question)) {
+      setDeleting({ status: "idle" });
+      return;
+    }
+    try {
+      await deleteProduct(product.id);
+      open(null);
+    } catch (error) {
+      setDeleting({ status: "error", message: `Nie udało się usunąć. ${(error as Error).message}` });
+    }
+  }
+
+  const busyDeleting = deleting.status === "saving";
+
+  /**
+   * Details of the opened product: buttons and all nutrients, or the edit form instead of them.
+   * `inline` = in the card on the phone, where a click in the nutrients collapses the card (not on the buttons,
+   * which change data); in the PC panel it does not.
+   */
+  const details = (product: Product, inline: boolean) =>
+    editing ? (
+      <ProductForm key={product.id} product={product} onSaved={() => setEditing(false)} onCancel={() => setEditing(false)} />
+    ) : (
+      <>
+        <div className="actions products-actions">
+          <button type="button" className="button" disabled={busyDeleting} onClick={() => setEditing(true)}>
+            Edytuj
+          </button>
+          <button type="button" className="button" disabled={busyDeleting} onClick={() => void removeProduct(product)}>
+            {busyDeleting ? "Usuwanie…" : "Usuń produkt"}
+          </button>
+        </div>
+        {deleting.status === "error" && (
+          <p className="status is-error" role="alert">
+            {deleting.message}
+          </p>
+        )}
+        <div className="products-nutrients" onClick={inline ? collapseOnClick(() => open(null)) : undefined}>
+          {NUTRIENT_GROUPS.map(({ group, label }) => (
+            <section key={group} className="products-details-group">
+              <h2 className="products-details-title">{label}</h2>
+              <dl className="products-details-list">
+                {NUTRIENTS.filter((n) => n.group === group).map((n) => (
+                  <div key={n.key} className={sort.key === n.key ? "is-sorted" : undefined}>
+                    <dt>{n.label}</dt>
+                    <dd>
+                      <Amount value={product.nutrients[n.key]} unit={n.unit} />
+                    </dd>
+                  </div>
+                ))}
+              </dl>
+            </section>
+          ))}
+        </div>
+      </>
+    );
 
   function sortBy(key: SortKey) {
     setSort((current) =>
@@ -96,6 +211,9 @@ export function ProductsScreen() {
         </p>
         <ExportButton onExport={() => downloadFile(`produkty-${toIsoDate(new Date())}.csv`, exportProducts())} />
         <ImportButton id="products" check={checkProductsFile} />
+        <Link to="/diet/products/new" className="button is-primary">
+          Nowy produkt
+        </Link>
       </header>
 
       <input
@@ -143,16 +261,15 @@ export function ProductsScreen() {
       </div>
 
       {/* phone: list of cards */}
-      <ul className="diet-rows">
+      <ul className="diet-rows" ref={rowsRef}>
         {products.map((product) => {
           const isOpen = openId === product.id;
           return (
             <DietRow
               key={product.id}
               open={isOpen}
-              onToggle={() => setOpenId(isOpen ? null : product.id)}
+              onToggle={() => open(isOpen ? null : product.id)}
               detailsClassName="products-details"
-              collapseOnDetailsClick
               summary={
                 <>
                   <span className="products-item-main">
@@ -181,27 +298,29 @@ export function ProductsScreen() {
                 </>
               }
             >
-              {NUTRIENT_GROUPS.map(({ group, label }) => (
-                <section key={group} className="products-details-group">
-                  <h2 className="products-details-title">{label}</h2>
-                  <dl className="products-details-list">
-                    {NUTRIENTS.filter((n) => n.group === group).map((n) => (
-                      <div key={n.key} className={sort.key === n.key ? "is-sorted" : undefined}>
-                        <dt>{n.label}</dt>
-                        <dd>
-                          <Amount value={product.nutrients[n.key]} unit={n.unit} />
-                        </dd>
-                      </div>
-                    ))}
-                  </dl>
-                </section>
-              ))}
+              {details(product, true)}
             </DietRow>
           );
         })}
       </ul>
 
-      {/* PC: table with all columns, click a header to sort */}
+      {/* PC: details of the product opened from the table, above it */}
+      {openProduct && (
+        <aside className="products-panel" ref={panelRef}>
+          <header className="products-panel-header">
+            <div>
+              <h2 className="products-panel-title">{openProduct.name}</h2>
+              <span className="products-item-sub">{productSubtitle(openProduct)}</span>
+            </div>
+            <button type="button" className="button" onClick={() => open(null)}>
+              Zamknij
+            </button>
+          </header>
+          {details(openProduct, false)}
+        </aside>
+      )}
+
+      {/* PC: table with all columns, click a header to sort, click a name to open the product */}
       <div className="products-table-wrap">
         <table className="products-table">
           <thead>
@@ -231,10 +350,17 @@ export function ProductsScreen() {
           </thead>
           <tbody>
             {products.map((product) => (
-              <tr key={product.id}>
+              <tr key={product.id} className={product.id === openId ? "is-open" : undefined}>
                 <th scope="row" className="products-table-name">
-                  <span className="diet-row-name">{product.name}</span>
-                  <span className="products-item-sub">{productSubtitle(product)}</span>
+                  <button
+                    type="button"
+                    className="products-table-open"
+                    aria-expanded={product.id === openId}
+                    onClick={() => open(product.id === openId ? null : product.id)}
+                  >
+                    <span className="diet-row-name">{product.name}</span>
+                    <span className="products-item-sub">{productSubtitle(product)}</span>
+                  </button>
                 </th>
                 {NUTRIENTS.map((n) => (
                   <td key={n.key} className={"products-table-num" + (sort.key === n.key ? " is-sorted" : "")}>

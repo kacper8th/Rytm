@@ -1,0 +1,52 @@
+/* Edit form of a product (ProductForm): fields one under another, nutrients as label + value rows, buttons at the end. */
+
+.product-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.product-form-hint {
+  margin: 0;
+  font-size: var(--font-size-xs);
+  color: var(--color-text-muted);
+}
+
+/* phone: one nutrient per row; PC: as many columns as fit */
+.product-form-nutrients {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: var(--space-1) var(--space-4);
+}
+
+.product-form-nutrient {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  color: var(--color-text);
+  font-size: var(--font-size-md);
+}
+
+.product-form-nutrient-value {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.product-form-nutrient-value .input {
+  width: 5.5em;
+  text-align: right;
+  cursor: text;
+}
+
+.product-form-nutrient-value .input.is-invalid {
+  border-color: var(--color-accent);
+}
+
+/* units of one width, so the inputs line up */
+.product-form-unit {
+  width: 2.5em;
+  font-size: var(--font-size-xs);
+  color: var(--color-text-muted);
+}
