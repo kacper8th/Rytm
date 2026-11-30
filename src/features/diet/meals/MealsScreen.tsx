@@ -108,7 +108,11 @@ export function MealsScreen() {
   /** Details of the opened meal: buttons and the details, or the edit form instead of them. */
   const details = (meal: Meal) =>
     editing ? (
-      <MealForm key={meal.id} meal={meal} onSaved={() => setEditing(false)} onCancel={() => setEditing(false)} />
+      <MealForm key={meal.id} meal={meal} onSaved={(saved) => {
+            // the preview steps may no longer fit the new gains, so the preview starts again from 0
+            setSteps(({ [saved.id]: _, ...rest }) => rest);
+            setEditing(false);
+          }} onCancel={() => setEditing(false)} />
     ) : (
       <>
         <div className="actions meals-actions">

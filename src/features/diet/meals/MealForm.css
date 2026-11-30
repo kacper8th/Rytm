@@ -73,3 +73,52 @@
   flex-direction: column;
   gap: var(--space-2);
 }
+
+/* Gains (MealGainFields): one block per macro - label and max, then its products in ingredient rows. */
+.meal-form-hint {
+  margin: 0 0 var(--space-2);
+  font-size: var(--font-size-xs);
+}
+
+.meal-form-gain {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-2) 0;
+  border-top: 1px solid var(--color-border);
+}
+
+.meal-form-gain-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.meal-form-gain-label {
+  color: var(--color-text);
+  font-size: var(--font-size-md);
+  font-weight: 600;
+}
+
+.meal-form-gain-max {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.meal-form-gain-max .input {
+  width: 4.5em;
+  text-align: right;
+}
+
+.meal-form-gain-max .input.is-invalid {
+  border-color: var(--color-accent);
+}
+
+.meal-form-gain .meal-form-ingredients,
+.meal-form-gain .status {
+  margin: 0;
+}
+

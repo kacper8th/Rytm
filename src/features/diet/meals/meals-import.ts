@@ -15,7 +15,7 @@ import {
 import { getMealPlanVariants } from "../meal-plans/meal-plans";
 import { getProducts } from "../products/products";
 import { GAIN_LABELS, MEAL_COLUMNS } from "./meals-export";
-import { GAIN_MACROS, getMeals, MEAL_TAGS, saveMeals, type GainMacro, type Meal, type MealItem, type MealTag } from "./meals";
+import { GAIN_MACROS, getMeals, MEAL_TAGS, plansOverGainMax, saveMeals, type GainMacro, type Meal, type MealItem, type MealTag } from "./meals";
 
 /**
  * Import of a meals CSV file (the export's "long" format: one row = one property of a meal).
@@ -147,21 +147,12 @@ export async function checkMealsFile(text: string): Promise<ImportCheck> {
   }
 
   // saved meal plans must still fit the changed meals (gain steps within max)
-  for (const variant of getMealPlanVariants()) {
-    for (const plan of variant.plans) {
-      for (const item of plan.items) {
-        const changed = item.kind === "meal" ? drafts.get(item.mealId)?.meal : undefined;
-        if (!changed || item.kind !== "meal") continue;
-        for (const [key, steps] of Object.entries(item.steps) as [GainMacro, number][]) {
-          const max = changed.gains[key]?.max ?? 0;
-          if (steps > max) {
-            log.error(
-              null,
-              `Jadłospis „${plan.name}” (${variant.name}) ma ${steps} kroków przyrostu ${GAIN_LABELS[key]} dania „${changed.name}”, a nowy max to ${max}.`,
-            );
-          }
-        }
-      }
+  for (const { meal: changed } of drafts.values()) {
+    for (const { plan, variant, key, steps, max } of plansOverGainMax(changed)) {
+      log.error(
+        null,
+        `Jadłospis „${plan}” (${variant}) ma ${steps} kroków przyrostu ${GAIN_LABELS[key]} dania „${changed.name}”, a nowy max to ${max}.`,
+      );
     }
   }
 

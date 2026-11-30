@@ -2,7 +2,25 @@ import { useState, type KeyboardEvent } from "react";
 import { capitalize } from "../../../shared/text";
 import { findProduct, type Product } from "../products/products";
 import { ProductGramsPicker } from "../products/ProductGramsPicker";
-import { GAIN_MACROS, MEAL_NAME_MAX, MEAL_TAGS, saveMeal, type Meal, type MealTag } from "./meals";
+import {
+  GAIN_MACROS,
+  MEAL_NAME_MAX,
+  MEAL_TAGS,
+  plansOverGainMax,
+  saveMeal,
+  type GainMacro,
+  type Meal,
+  type MealGain,
+  type MealTag,
+} from "./meals";
+import {
+  isValidGainMax,
+  isValidGrams,
+  MealGainFields,
+  parseGrams,
+  type GainAdding,
+  type GainRows,
+} from "./MealGainFields";
 import "./MealForm.css";
 
 type MealFormProps = {
@@ -18,16 +36,24 @@ type Saving = { status: "idle" } | { status: "saving" } | { status: "error"; mes
 /** An ingredient row of the form; grams as typed. */
 type IngredientRow = { productId: string; grams: string };
 
-/** Grams typed in a field ("1,5" allowed); NaN when not a number. */
-function parseGrams(text: string): number {
-  return text.trim() ? Number(text.replace(",", ".")) : NaN;
+/** Gains of the form as saved; call only when every gain is valid. */
+function toMealGains(rows: GainRows): Partial<Record<GainMacro, MealGain>> {
+  const gains: Partial<Record<GainMacro, MealGain>> = {};
+  for (const { key } of GAIN_MACROS) {
+    const row = rows[key];
+    if (!row) continue;
+    gains[key] = {
+      max: Number(row.max.trim()),
+      items: row.items.map((item) => ({ productId: item.productId, grams: parseGrams(item.grams) })),
+    };
+  }
+  return gains;
 }
 
-const isValidGrams = (grams: number) => Number.isFinite(grams) && grams > 0;
-
 /**
- * Edit form of a meal: name, tags, recipe, ingredients (grams, remove, add); "Zapisz" saves the whole meal,
- * "Anuluj" leaves it unchanged. Gains are kept as they are, so an ingredient used in a gain cannot be removed.
+ * Edit form of a meal: name, tags, recipe, ingredients (grams, remove, add) and gains (max, products of a step);
+ * "Zapisz" saves the whole meal, "Anuluj" leaves it unchanged. An ingredient used in a gain cannot be removed
+ * until it is removed from the gain.
  */
 export function MealForm({ meal, onSaved, onCancel }: MealFormProps) {
   // a new meal keeps its id between attempts, so a retry after an error saves the same meal
@@ -43,13 +69,29 @@ export function MealForm({ meal, onSaved, onCancel }: MealFormProps) {
   // adding an ingredient: null = closed
   const [adding, setAdding] = useState<{ query: string; product: Product | null; grams: string } | null>(null);
 
-  const gains = meal?.gains ?? {};
+  const [gains, setGains] = useState<GainRows>(() => {
+    const rows: GainRows = {};
+    for (const { key } of GAIN_MACROS) {
+      const gain = meal?.gains[key];
+      if (gain) rows[key] = { max: String(gain.max), items: gain.items.map((i) => ({ productId: i.productId, grams: String(i.grams) })) };
+    }
+    return rows;
+  });
+  const [addingGain, setAddingGain] = useState<GainAdding>(null);
   const gainProducts = new Set(GAIN_MACROS.flatMap(({ key }) => gains[key]?.items.map((item) => item.productId) ?? []));
 
   const busy = saving.status === "saving";
   const trimmedName = name.trim();
   const ingredientsValid = ingredients.length > 0 && ingredients.every((row) => isValidGrams(parseGrams(row.grams)));
-  const canSave = !busy && trimmedName !== "" && ingredientsValid && adding === null;
+  const gainsValid = GAIN_MACROS.every(({ key }) => {
+    const gain = gains[key];
+    return !gain || (isValidGainMax(gain.max) && gain.items.every((item) => isValidGrams(parseGrams(item.grams))));
+  });
+  // saved meal plans must still fit the new max of each gain (checked again by the server); only when the maxes are valid
+  const stepConflicts =
+    meal && gainsValid ? plansOverGainMax({ ...meal, gains: toMealGains(gains) }) : [];
+  const canSave =
+    !busy && trimmedName !== "" && ingredientsValid && gainsValid && stepConflicts.length === 0 && adding === null && addingGain === null;
 
   const addingDuplicate = adding?.product ? ingredients.some((row) => row.productId === adding.product!.id) : false;
   const canAdd = adding?.product != null && !addingDuplicate && isValidGrams(parseGrams(adding.grams));
@@ -92,7 +134,7 @@ export function MealForm({ meal, onSaved, onCancel }: MealFormProps) {
         tags: [...tags],
         recipe: trimmedRecipe || null,
         ingredients: ingredients.map((row) => ({ productId: row.productId, grams: parseGrams(row.grams) })),
-        gains,
+        gains: toMealGains(gains),
       };
       await saveMeal(saved);
       onSaved(saved);
@@ -200,6 +242,27 @@ export function MealForm({ meal, onSaved, onCancel }: MealFormProps) {
         )}
       </fieldset>
 
+      <MealGainFields
+        gains={gains}
+        onGains={setGains}
+        ingredientIds={ingredients.map((row) => row.productId)}
+        adding={addingGain}
+        onAdding={setAddingGain}
+        disabled={busy}
+      />
+      {stepConflicts.length > 0 && (
+        <div className="status is-error" role="alert">
+          <p>Zapisane jadłospisy mają więcej kroków przyrostu, niż pozwala nowy max - zmień je najpierw albo zwiększ max:</p>
+          <ul>
+            {stepConflicts.map((c) => (
+              <li key={`${c.variant}|${c.plan}|${c.key}`}>
+                „{c.plan}” ({c.variant}) - {GAIN_MACROS.find((m) => m.key === c.key)!.label.toLowerCase()}: {c.steps} kroków, max {c.max}
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+
       <label className="field">
         <span>Przepis - tekst albo link</span>
         <textarea className="input" rows={4} value={recipe} onChange={(e) => setRecipe(e.target.value)} />
@@ -213,7 +276,7 @@ export function MealForm({ meal, onSaved, onCancel }: MealFormProps) {
           Anuluj
         </button>
       </div>
-      {adding && <p className="status">Najpierw dodaj składnik albo anuluj dodawanie.</p>}
+      {(adding || addingGain) && <p className="status">Najpierw dodaj produkt albo anuluj dodawanie.</p>}
       {saving.status === "error" && (
         <p className="status is-error" role="alert">
           Nie udało się zapisać. {saving.message}

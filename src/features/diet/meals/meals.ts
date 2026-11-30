@@ -117,6 +117,23 @@ export function plansUsingMeal(mealId: string): string[] {
   );
 }
 
+/** A saved meal plan with more gain steps than the meal now allows. */
+export type GainStepConflict = { plan: string; variant: string; key: GainMacro; steps: number; max: number };
+
+/** Saved meal plans whose gain steps no longer fit the meal (a removed gain counts as max 0) — such a meal cannot be saved. */
+export function plansOverGainMax(meal: Meal): GainStepConflict[] {
+  return dietBase().variants.flatMap((variant) =>
+    variant.plans.flatMap((plan) =>
+      plan.items.flatMap((item) => {
+        if (item.kind !== "meal" || item.mealId !== meal.id) return [];
+        return (Object.entries(item.steps) as [GainMacro, number][])
+          .map(([key, steps]) => ({ plan: plan.name, variant: variant.name, key, steps, max: meal.gains[key]?.max ?? 0 }))
+          .filter((conflict) => conflict.steps > conflict.max);
+      }),
+    ),
+  );
+}
+
 /**
  * Edit in the app: saves one meal (a known id replaces it, a new id adds it) and puts it into the loaded base —
  * PUT /api/diet-base/meals with mode "add", so the server checks it as in an import.
