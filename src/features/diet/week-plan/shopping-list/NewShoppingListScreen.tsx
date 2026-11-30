@@ -1,10 +1,10 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router";
-import { createShoppingList, defaultRange, itemsToBuy, loadRangeItems, rangeError, type RangeItems } from "./shopping-list";
+import { useLoad } from "../../../../shared/load-state";
+import { RetryError } from "../../../../shared/ui/StatusMessages";
+import { createShoppingList, defaultRange, itemsToBuy, loadRangeItems, rangeError } from "./shopping-list";
 import "./ShoppingList.css";
 import "../../DietList.css";
-
-type Preview = { status: "loading" } | { status: "error"; message: string } | { status: "ready"; range: RangeItems };
 
 type Save = { status: "idle" } | { status: "saving" } | { status: "error"; message: string };
 
@@ -16,26 +16,14 @@ export function NewShoppingListScreen() {
   const navigate = useNavigate();
   const [from, setFrom] = useState(() => dateParam(params.get("from")) ?? defaultRange().from);
   const [to, setTo] = useState(() => dateParam(params.get("to")) ?? defaultRange().to);
-  const [preview, setPreview] = useState<Preview>({ status: "loading" });
-  const [reloadCount, setReloadCount] = useState(0);
   const [save, setSave] = useState<Save>({ status: "idle" });
 
   const error = rangeError(from, to);
 
-  useEffect(() => {
-    if (error) return;
-    let cancelled = false;
-    setPreview({ status: "loading" });
-    loadRangeItems(from, to).then(
-      (range) => !cancelled && setPreview({ status: "ready", range }),
-      (e: Error) => !cancelled && setPreview({ status: "error", message: e.message }),
-    );
-    return () => {
-      cancelled = true;
-    };
-  }, [from, to, error, reloadCount]);
+  // An invalid range is not loaded (null).
+  const { load: preview, reload } = useLoad(async () => (error ? null : loadRangeItems(from, to)), [from, to, error]);
 
-  const range = !error && preview.status === "ready" ? preview.range : null;
+  const range = !error && preview.status === "ready" ? preview.data : null;
   const toBuy = range ? itemsToBuy(range.items).length : 0;
   const pantryCount = range ? range.items.length - toBuy : 0;
   const canCreate = range !== null && range.plannedDays > 0 && range.items.length > 0 && save.status !== "saving";
@@ -76,14 +64,7 @@ export function NewShoppingListScreen() {
       ) : (
         <>
           {preview.status === "loading" && <p className="status">Ładowanie planu…</p>}
-          {preview.status === "error" && (
-            <div className="status is-error" role="alert">
-              <span>Nie udało się wczytać planu. {preview.message}</span>
-              <button type="button" className="button" onClick={() => setReloadCount((n) => n + 1)}>
-                Spróbuj ponownie
-              </button>
-            </div>
-          )}
+          {preview.status === "error" && <RetryError text="Nie udało się wczytać planu." message={preview.message} onRetry={reload} />}
           {range && (
             <p className="diet-target">
               Zaplanowane: {range.plannedDays}/{range.rangeDays} dni · produkty: {toBuy}

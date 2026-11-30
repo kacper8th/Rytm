@@ -1,16 +1,13 @@
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { Link } from "react-router";
+import { useAction, useLoad } from "../../../shared/load-state";
+import { ActionStatus, RetryError } from "../../../shared/ui/StatusMessages";
 import { capitalize } from "../../../shared/text";
 import { number } from "../meals/MealDetails";
 import { getProducts, type Product } from "../products/products";
 import { getPantry, removeFromPantry, setPantryGrams, type PantryItem } from "./pantry";
 import "./Pantry.css";
 import "../DietList.css";
-
-type Load = { status: "loading" } | { status: "error"; message: string } | { status: "ready"; items: PantryItem[] };
-
-/** Saving an edit or a removal; on error the user can retry the same action. */
-type Action = { status: "idle" } | { status: "saving" } | { status: "error"; message: string; retry: () => void };
 
 type Row = { item: PantryItem; product: Product };
 
@@ -42,46 +39,17 @@ function groupItems(items: readonly PantryItem[]) {
 }
 
 export function PantryScreen() {
-  const [load, setLoad] = useState<Load>({ status: "loading" });
-  const [reloadCount, setReloadCount] = useState(0);
-  const [action, setAction] = useState<Action>({ status: "idle" });
   const [editing, setEditing] = useState<string | null>(null);
 
-  useEffect(() => {
-    let cancelled = false;
-    setLoad({ status: "loading" });
-    getPantry().then(
-      (items) => !cancelled && setLoad({ status: "ready", items }),
-      (error: Error) => !cancelled && setLoad({ status: "error", message: error.message }),
-    );
-    return () => {
-      cancelled = true;
-    };
-  }, [reloadCount]);
+  const { load, reload, setData } = useLoad(getPantry, []);
+  const { action, run, dismiss, busy } = useAction();
 
-  const items = load.status === "ready" ? load.items : null;
+  const items = load.status === "ready" ? load.data : null;
   const { groups, missing } = useMemo(() => groupItems(items ?? []), [items]);
-
-  function run(task: () => Promise<void>) {
-    const attempt = async () => {
-      setAction({ status: "saving" });
-      try {
-        await task();
-        setAction({ status: "idle" });
-      } catch (error) {
-        setAction({ status: "error", message: (error as Error).message, retry: () => void attempt() });
-      }
-    };
-    void attempt();
-  }
 
   /** Puts an item as saved into the pantry (null = removed). */
   function replaceItem(productId: string, saved: PantryItem | null) {
-    setLoad((prev) => {
-      if (prev.status !== "ready") return prev;
-      const next = prev.items.flatMap((i) => (i.productId !== productId ? [i] : saved ? [saved] : []));
-      return { status: "ready", items: next };
-    });
+    setData((items) => items.flatMap((i) => (i.productId !== productId ? [i] : saved ? [saved] : [])));
   }
 
   function saveGrams(productId: string, grams: number) {
@@ -96,8 +64,6 @@ export function PantryScreen() {
     });
   }
 
-  const busy = action.status === "saving";
-
   return (
     <div className="pantry">
       <header className="screen-header">
@@ -108,29 +74,11 @@ export function PantryScreen() {
         {items && <p className="screen-count">Produkty: {items.length}</p>}
       </header>
 
-      {action.status === "saving" && <p className="status">Zapisywanie…</p>}
-      {action.status === "error" && (
-        <div className="status is-error" role="alert">
-          <span>Nie udało się zapisać. {action.message}</span>
-          <button type="button" className="button" onClick={action.retry}>
-            Spróbuj ponownie
-          </button>
-          <button type="button" className="button" onClick={() => setAction({ status: "idle" })}>
-            Zamknij
-          </button>
-        </div>
-      )}
+      <ActionStatus action={action} errorText="Nie udało się zapisać." onDismiss={dismiss} />
 
       {load.status === "loading" && <p className="screen-empty">Ładowanie…</p>}
 
-      {load.status === "error" && (
-        <div className="status is-error" role="alert">
-          <span>Nie udało się wczytać magazynu. {load.message}</span>
-          <button type="button" className="button" onClick={() => setReloadCount((n) => n + 1)}>
-            Spróbuj ponownie
-          </button>
-        </div>
-      )}
+      {load.status === "error" && <RetryError text="Nie udało się wczytać magazynu." message={load.message} onRetry={reload} />}
 
       {items && (
         <>

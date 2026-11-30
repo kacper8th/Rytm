@@ -1,16 +1,16 @@
-import { useEffect, useMemo, useState } from "react";
+import { useMemo } from "react";
 import { Link, useSearchParams } from "react-router";
+import { useLoad } from "../../../../shared/load-state";
+import { RetryError } from "../../../../shared/ui/StatusMessages";
 import { number } from "../../meals/MealDetails";
 import { isOffTarget, TARGET_TOLERANCE } from "../../meal-plans/meal-plans";
 import { NUTRIENT_GROUPS, NUTRIENTS, type NutrientKey } from "../../products/products";
 import { DAYS_IN_WEEK, weekFromParam, weekLabel } from "../../../../shared/dates";
-import { getWeekPlan, type WeekPlan } from "../week-plan";
+import { getWeekPlan } from "../week-plan";
 import { NORM_PROFILE, NORMS } from "./norms";
 import { weekStatistics, type EnergyMacro, type WeekStatistics } from "./week-statistics";
 import "./WeekStatisticsScreen.css";
 import "../../DietList.css";
-
-type Load = { status: "loading" } | { status: "error"; message: string } | { status: "ready"; plan: WeekPlan };
 
 const signed = new Intl.NumberFormat("pl-PL", { maximumFractionDigits: 1, signDisplay: "exceptZero" });
 const percent = new Intl.NumberFormat("pl-PL", { maximumFractionDigits: 0 });
@@ -20,22 +20,10 @@ const ENERGY_MACROS: EnergyMacro[] = ["protein", "fat", "carbs"];
 export function WeekStatisticsScreen() {
   const [params] = useSearchParams();
   const weekStart = weekFromParam(params.get("week"));
-  const [load, setLoad] = useState<Load>({ status: "loading" });
-  const [reloadCount, setReloadCount] = useState(0);
 
-  useEffect(() => {
-    let cancelled = false;
-    setLoad({ status: "loading" });
-    getWeekPlan(weekStart).then(
-      (plan) => !cancelled && setLoad({ status: "ready", plan }),
-      (error: Error) => !cancelled && setLoad({ status: "error", message: error.message }),
-    );
-    return () => {
-      cancelled = true;
-    };
-  }, [weekStart, reloadCount]);
+  const { load, reload } = useLoad(() => getWeekPlan(weekStart), [weekStart]);
 
-  const stats = useMemo(() => (load.status === "ready" ? weekStatistics(load.plan.days) : null), [load]);
+  const stats = useMemo(() => (load.status === "ready" ? weekStatistics(load.data.days) : null), [load]);
 
   return (
     <div className="week-stats">
@@ -49,14 +37,7 @@ export function WeekStatisticsScreen() {
 
       {load.status === "loading" && <p className="screen-empty">Ładowanie…</p>}
 
-      {load.status === "error" && (
-        <div className="status is-error" role="alert">
-          <span>Nie udało się wczytać planu. {load.message}</span>
-          <button type="button" className="button" onClick={() => setReloadCount((n) => n + 1)}>
-            Spróbuj ponownie
-          </button>
-        </div>
-      )}
+      {load.status === "error" && <RetryError text="Nie udało się wczytać planu." message={load.message} onRetry={reload} />}
 
       {load.status === "ready" &&
         (stats ? (

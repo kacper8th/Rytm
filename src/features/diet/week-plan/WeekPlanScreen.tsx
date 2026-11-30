@@ -1,5 +1,7 @@
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router";
+import { useAction, useLoad } from "../../../shared/load-state";
+import { ActionStatus, RetryError } from "../../../shared/ui/StatusMessages";
 import { number } from "../meals/MealDetails";
 import {
   getMealPlanVariants,
@@ -33,77 +35,43 @@ import {
   type WeekPlan,
   type WeekPlanDay,
   type WeekPlanSource,
-  type WeekSummary,
 } from "./week-plan";
 import { DietRow } from "../DietRow";
 import "./WeekPlanScreen.css";
 import "../DietList.css";
 
-type Load = { status: "loading" } | { status: "error"; message: string } | { status: "ready"; plan: WeekPlan };
-
-/** Saving or clearing a day; on error the user can retry the same action. */
-type Action = { status: "idle" } | { status: "saving" } | { status: "error"; message: string; retry: () => void };
-
 export function WeekPlanScreen() {
   // The shown week lives in the URL (?week=), so returning from Week statistics opens the same week.
   const [params, setParams] = useSearchParams();
   const weekStart = weekFromParam(params.get("week"));
-  const [load, setLoad] = useState<Load>({ status: "loading" });
-  const [reloadCount, setReloadCount] = useState(0);
   const [openDay, setOpenDay] = useState<number | null>(null);
   const [pickingDay, setPickingDay] = useState<number | null>(null);
   const [copying, setCopying] = useState(false);
-  const [action, setAction] = useState<Action>({ status: "idle" });
 
-  useEffect(() => {
-    let cancelled = false;
-    setLoad({ status: "loading" });
-    getWeekPlan(weekStart).then(
-      (plan) => !cancelled && setLoad({ status: "ready", plan }),
-      (error: Error) => !cancelled && setLoad({ status: "error", message: error.message }),
-    );
-    return () => {
-      cancelled = true;
-    };
-  }, [weekStart, reloadCount]);
-
-  const busy = action.status === "saving";
+  const { load, reload, setData } = useLoad(() => getWeekPlan(weekStart), [weekStart]);
+  const { action, run, dismiss, busy } = useAction();
 
   function goToWeek(week: string) {
     setParams({ week }, { replace: true });
     setOpenDay(null);
     setPickingDay(null);
     setCopying(false);
-    setAction({ status: "idle" });
+    dismiss();
   }
 
   /** Puts the saved day into the loaded week (null = day cleared). */
   function replaceDay(day: number, saved: WeekPlanDay | null) {
-    setLoad((prev) => {
-      if (prev.status !== "ready") return prev;
-      const days = prev.plan.days.filter((d) => d.day !== day);
+    setData((plan) => {
+      const days = plan.days.filter((d) => d.day !== day);
       if (saved) days.push(saved);
       days.sort((a, b) => a.day - b.day);
-      return { status: "ready", plan: { ...prev.plan, days } };
+      return { ...plan, days };
     });
-  }
-
-  function run(task: () => Promise<void>) {
-    const attempt = async () => {
-      setAction({ status: "saving" });
-      try {
-        await task();
-        setAction({ status: "idle" });
-      } catch (error) {
-        setAction({ status: "error", message: (error as Error).message, retry: () => void attempt() });
-      }
-    };
-    void attempt();
   }
 
   function startPicking(day: number) {
     setPickingDay(day);
-    setAction({ status: "idle" });
+    dismiss();
     window.scrollTo({ top: 0 });
   }
 
@@ -126,7 +94,7 @@ export function WeekPlanScreen() {
 
   function startCopying() {
     setCopying(true);
-    setAction({ status: "idle" });
+    dismiss();
     window.scrollTo({ top: 0 });
   }
 
@@ -138,7 +106,7 @@ export function WeekPlanScreen() {
     if (plannedDays > 0 && !window.confirm(question)) return;
     run(async () => {
       const plan = await copyWeek(weekStart, from);
-      setLoad({ status: "ready", plan });
+      setData(() => plan);
       setCopying(false);
       setOpenDay(null);
     });
@@ -148,7 +116,7 @@ export function WeekPlanScreen() {
     if (!window.confirm(`Wyczyścić cały tydzień ${weekLabel(weekStart)}? Zaplanowane dni: ${plannedDays}.`)) return;
     run(async () => {
       await clearWeek(weekStart);
-      setLoad((prev) => (prev.status === "ready" ? { status: "ready", plan: { ...prev.plan, days: [] } } : prev));
+      setData((plan) => ({ ...plan, days: [] }));
       setOpenDay(null);
     });
   }
@@ -173,63 +141,45 @@ export function WeekPlanScreen() {
         disabled={busy}
       />
 
-      {action.status === "saving" && <p className="status">Zapisywanie…</p>}
-      {action.status === "error" && (
-        <div className="status is-error" role="alert">
-          <span>Nie udało się zapisać. {action.message}</span>
-          <button type="button" className="button" onClick={action.retry}>
-            Spróbuj ponownie
-          </button>
-          <button type="button" className="button" onClick={() => setAction({ status: "idle" })}>
-            Zamknij
-          </button>
-        </div>
-      )}
+      <ActionStatus action={action} errorText="Nie udało się zapisać." onDismiss={dismiss} />
 
       {load.status === "loading" && <p className="screen-empty">Ładowanie…</p>}
 
-      {load.status === "error" && (
-        <div className="status is-error" role="alert">
-          <span>Nie udało się wczytać planu. {load.message}</span>
-          <button type="button" className="button" onClick={() => setReloadCount((n) => n + 1)}>
-            Spróbuj ponownie
-          </button>
-        </div>
-      )}
+      {load.status === "error" && <RetryError text="Nie udało się wczytać planu." message={load.message} onRetry={reload} />}
 
       {load.status === "ready" &&
         (copying ? (
           <WeekCopyPicker
             weekStart={weekStart}
             busy={busy}
-            onPick={(from) => copyFrom(from, load.plan.days.length)}
+            onPick={(from) => copyFrom(from, load.data.days.length)}
             onCancel={() => {
               setCopying(false);
-              setAction({ status: "idle" });
+              dismiss();
             }}
           />
         ) : pickingDay !== null ? (
           <PlanPicker
             title={dayLabel(weekStart, pickingDay)}
-            current={load.plan.days.find((d) => d.day === pickingDay)?.source ?? null}
+            current={load.data.days.find((d) => d.day === pickingDay)?.source ?? null}
             busy={busy}
             onPick={(plan) => pick(pickingDay, plan)}
             onCancel={() => {
               setPickingDay(null);
-              setAction({ status: "idle" });
+              dismiss();
             }}
           />
         ) : (
           <WeekDays
             weekStart={weekStart}
-            plan={load.plan}
+            plan={load.data}
             openDay={openDay}
             busy={busy}
             onToggle={(day) => setOpenDay(openDay === day ? null : day)}
             onPick={startPicking}
             onClear={clear}
             onCopyWeek={startCopying}
-            onClearWeek={() => clearAll(load.plan.days.length)}
+            onClearWeek={() => clearAll(load.data.days.length)}
           />
         ))}
     </div>
@@ -511,24 +461,10 @@ type WeekCopyPickerProps = {
   onCancel: () => void;
 };
 
-type WeeksLoad = { status: "loading" } | { status: "error"; message: string } | { status: "ready"; weeks: WeekSummary[] };
-
 /** List of weeks with saved days; tapping one copies it into the shown week. */
 function WeekCopyPicker({ weekStart, busy, onPick, onCancel }: WeekCopyPickerProps) {
-  const [weeks, setWeeks] = useState<WeeksLoad>({ status: "loading" });
-  const [reloadCount, setReloadCount] = useState(0);
 
-  useEffect(() => {
-    let cancelled = false;
-    setWeeks({ status: "loading" });
-    listWeeks().then(
-      (list) => !cancelled && setWeeks({ status: "ready", weeks: list.filter((w) => w.weekStart !== weekStart) }),
-      (error: Error) => !cancelled && setWeeks({ status: "error", message: error.message }),
-    );
-    return () => {
-      cancelled = true;
-    };
-  }, [weekStart, reloadCount]);
+  const { load: weeks, reload } = useLoad(async () => (await listWeeks()).filter((w) => w.weekStart !== weekStart), [weekStart]);
 
   return (
     <section className="week-picker">
@@ -541,21 +477,14 @@ function WeekCopyPicker({ weekStart, busy, onPick, onCancel }: WeekCopyPickerPro
 
       {weeks.status === "loading" && <p className="screen-empty">Ładowanie…</p>}
 
-      {weeks.status === "error" && (
-        <div className="status is-error" role="alert">
-          <span>Nie udało się wczytać tygodni. {weeks.message}</span>
-          <button type="button" className="button" onClick={() => setReloadCount((n) => n + 1)}>
-            Spróbuj ponownie
-          </button>
-        </div>
-      )}
+      {weeks.status === "error" && <RetryError text="Nie udało się wczytać tygodni." message={weeks.message} onRetry={reload} />}
 
       {weeks.status === "ready" &&
-        (weeks.weeks.length === 0 ? (
+        (weeks.data.length === 0 ? (
           <p className="screen-empty">Brak innych zaplanowanych tygodni.</p>
         ) : (
           <ul className="diet-rows week-picker-list">
-            {weeks.weeks.map((week) => (
+            {weeks.data.map((week) => (
               <li key={week.weekStart} className="diet-row">
                 <button
                   type="button"

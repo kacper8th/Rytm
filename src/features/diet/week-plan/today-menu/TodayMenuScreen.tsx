@@ -1,5 +1,7 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Link } from "react-router";
+import { useLoad } from "../../../../shared/load-state";
+import { RetryError } from "../../../../shared/ui/StatusMessages";
 import { itemsTotals } from "../../meal-plans/meal-plans";
 import { PlanCardSummary, PlanItems } from "../../meal-plans/PlanItems";
 import { currentWeekStart, dayLabel, todayIn } from "../../../../shared/dates";
@@ -8,27 +10,13 @@ import "../WeekPlanScreen.css";
 import "./TodayMenuScreen.css";
 import "../../DietList.css";
 
-/** `saved` is undefined when today has no plan. */
-type Load = { status: "loading" } | { status: "error"; message: string } | { status: "ready"; saved?: WeekPlanDay };
-
 /** Read-only view of today's day from the week plan; the day is set when the screen opens. */
 export function TodayMenuScreen() {
   const [weekStart] = useState(currentWeekStart);
   const [day] = useState(() => todayIn(weekStart)!);
-  const [load, setLoad] = useState<Load>({ status: "loading" });
-  const [reloadCount, setReloadCount] = useState(0);
 
-  useEffect(() => {
-    let cancelled = false;
-    setLoad({ status: "loading" });
-    getWeekPlan(weekStart).then(
-      (plan) => !cancelled && setLoad({ status: "ready", saved: plan.days.find((d) => d.day === day) }),
-      (error: Error) => !cancelled && setLoad({ status: "error", message: error.message }),
-    );
-    return () => {
-      cancelled = true;
-    };
-  }, [weekStart, day, reloadCount]);
+  // undefined = no plan for today
+  const { load, reload } = useLoad(async () => (await getWeekPlan(weekStart)).days.find((d) => d.day === day), [weekStart, day]);
 
   return (
     <div className="today-menu">
@@ -41,18 +29,11 @@ export function TodayMenuScreen() {
 
       {load.status === "loading" && <p className="screen-empty">Ładowanie…</p>}
 
-      {load.status === "error" && (
-        <div className="status is-error" role="alert">
-          <span>Nie udało się wczytać planu. {load.message}</span>
-          <button type="button" className="button" onClick={() => setReloadCount((n) => n + 1)}>
-            Spróbuj ponownie
-          </button>
-        </div>
-      )}
+      {load.status === "error" && <RetryError text="Nie udało się wczytać planu." message={load.message} onRetry={reload} />}
 
       {load.status === "ready" &&
-        (load.saved ? (
-          <TodayDay title={dayLabel(weekStart, day)} saved={load.saved} />
+        (load.data ? (
+          <TodayDay title={dayLabel(weekStart, day)} saved={load.data} />
         ) : (
           <div className="today-menu-empty">
             <p className="screen-empty">Na dziś nie ma planu.</p>

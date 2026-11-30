@@ -1,5 +1,7 @@
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router";
+import { useAction, useLoad } from "../../../../shared/load-state";
+import { ActionStatus, RetryError } from "../../../../shared/ui/StatusMessages";
 import { number } from "../../meals/MealDetails";
 import { dateLabel, dateRangeLabel } from "../../../../shared/dates";
 import { capitalize } from "../../../../shared/text";
@@ -21,11 +23,6 @@ import { removeManual, setAddedGrams, setOwnItem } from "./manual-items/manual-i
 import { ManualItemControls } from "./manual-items/ManualItemControls";
 import "./ShoppingList.css";
 import "../../DietList.css";
-
-type Load = { status: "loading" } | { status: "error"; message: string } | { status: "ready"; list: ShoppingList };
-
-/** Saving a check or deleting the list; on error the user can retry the same action. */
-type Action = { status: "idle" } | { status: "saving" } | { status: "error"; message: string; retry: () => void };
 
 type SortKey = "name" | "grams";
 type Sort = { key: SortKey; descending: boolean };
@@ -104,9 +101,6 @@ function groupItems(
 export function ShoppingListScreen() {
   const { id = "" } = useParams();
   const navigate = useNavigate();
-  const [load, setLoad] = useState<Load>({ status: "loading" });
-  const [reloadCount, setReloadCount] = useState(0);
-  const [action, setAction] = useState<Action>({ status: "idle" });
   const [sort, setSort] = useState<Sort>({ key: "name", descending: false });
   const [hideChecked, setHideChecked] = useState(readHideChecked);
   const [openProduct, setOpenProduct] = useState<string | null>(null);
@@ -114,19 +108,10 @@ export function ShoppingListScreen() {
   /** "Pokaż z magazynu" — not remembered; every opening starts with pantry products hidden. */
   const [showPantry, setShowPantry] = useState(false);
 
-  useEffect(() => {
-    let cancelled = false;
-    setLoad({ status: "loading" });
-    getShoppingList(id).then(
-      (list) => !cancelled && setLoad({ status: "ready", list }),
-      (error: Error) => !cancelled && setLoad({ status: "error", message: error.message }),
-    );
-    return () => {
-      cancelled = true;
-    };
-  }, [id, reloadCount]);
+  const { load, reload, setData } = useLoad(() => getShoppingList(id), [id]);
+  const { action, run, dismiss, busy } = useAction();
 
-  const list = load.status === "ready" ? load.list : null;
+  const list = load.status === "ready" ? load.data : null;
   const groups = useMemo(() => {
     if (!list) return [];
     const shown = list.items.filter(
@@ -144,25 +129,8 @@ export function ShoppingListScreen() {
     [list],
   );
 
-  function run(task: () => Promise<void>) {
-    const attempt = async () => {
-      setAction({ status: "saving" });
-      try {
-        await task();
-        setAction({ status: "idle" });
-      } catch (error) {
-        setAction({ status: "error", message: (error as Error).message, retry: () => void attempt() });
-      }
-    };
-    void attempt();
-  }
-
   function setChecked(productId: string, checked: boolean) {
-    setLoad((prev) => {
-      if (prev.status !== "ready") return prev;
-      const items = prev.list.items.map((i) => (i.productId === productId ? { ...i, checked } : i));
-      return { status: "ready", list: { ...prev.list, items } };
-    });
+    setData((list) => ({ ...list, items: list.items.map((i) => (i.productId === productId ? { ...i, checked } : i)) }));
   }
 
   /** Shows the change at once and saves it; on error the check is undone. */
@@ -182,11 +150,10 @@ export function ShoppingListScreen() {
 
   /** Puts an item as saved into the list (null = removed). */
   function replaceItem(productId: string, saved: ShoppingListItem | null) {
-    setLoad((prev) => {
-      if (prev.status !== "ready") return prev;
-      const items = prev.list.items.flatMap((i) => (i.productId !== productId ? [i] : saved ? [saved] : []));
-      return { status: "ready", list: { ...prev.list, items } };
-    });
+    setData((list) => ({
+      ...list,
+      items: list.items.flatMap((i) => (i.productId !== productId ? [i] : saved ? [saved] : [])),
+    }));
   }
 
   function saveAddedGrams(item: ShoppingListItem, grams: number) {
@@ -237,29 +204,11 @@ export function ShoppingListScreen() {
         )}
       </header>
 
-      {action.status === "saving" && <p className="status">Zapisywanie…</p>}
-      {action.status === "error" && (
-        <div className="status is-error" role="alert">
-          <span>Nie udało się zapisać. {action.message}</span>
-          <button type="button" className="button" onClick={action.retry}>
-            Spróbuj ponownie
-          </button>
-          <button type="button" className="button" onClick={() => setAction({ status: "idle" })}>
-            Zamknij
-          </button>
-        </div>
-      )}
+      <ActionStatus action={action} errorText="Nie udało się zapisać." onDismiss={dismiss} />
 
       {load.status === "loading" && <p className="screen-empty">Ładowanie…</p>}
 
-      {load.status === "error" && (
-        <div className="status is-error" role="alert">
-          <span>Nie udało się wczytać listy. {load.message}</span>
-          <button type="button" className="button" onClick={() => setReloadCount((n) => n + 1)}>
-            Spróbuj ponownie
-          </button>
-        </div>
-      )}
+      {load.status === "error" && <RetryError text="Nie udało się wczytać listy." message={load.message} onRetry={reload} />}
 
       {list && (
         <>
@@ -353,7 +302,7 @@ export function ShoppingListScreen() {
                         type="checkbox"
                         className="shopping-check"
                         checked={item.checked}
-                        disabled={action.status === "saving"}
+                        disabled={busy}
                         aria-label={`Kupione: ${item.name}`}
                         onChange={() => toggle(item)}
                       />
@@ -399,7 +348,7 @@ export function ShoppingListScreen() {
                             <ManualItemControls
                               key={`${item.addedGrams}-${item.name}-${item.amount}`}
                               item={item}
-                              busy={action.status === "saving"}
+                              busy={busy}
                               onSaveGrams={(grams) => saveAddedGrams(item, grams)}
                               onSaveOwn={(name, amount) => saveOwnItem(item, name, amount)}
                               onRemove={() => removeAddition(item)}
@@ -415,7 +364,7 @@ export function ShoppingListScreen() {
           ))}
 
           <div className="actions shopping-delete">
-            <button type="button" className="button" disabled={action.status === "saving"} onClick={() => remove(list)}>
+            <button type="button" className="button" disabled={busy} onClick={() => remove(list)}>
               Usuń listę
             </button>
           </div>

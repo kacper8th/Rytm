@@ -1,28 +1,15 @@
-import { useEffect, useState } from "react";
 import { Link } from "react-router";
+import { useLoad } from "../../../../shared/load-state";
+import { RetryError } from "../../../../shared/ui/StatusMessages";
 import { dateRangeLabel } from "../../../../shared/dates";
-import { listShoppingLists, type ShoppingListSummary } from "./shopping-list";
+import { listShoppingLists } from "./shopping-list";
 import "./ShoppingList.css";
 import "../../DietList.css";
 
-type Load = { status: "loading" } | { status: "error"; message: string } | { status: "ready"; lists: ShoppingListSummary[] };
-
 /** Saved shopping lists, newest first. */
 export function ShoppingListsScreen() {
-  const [load, setLoad] = useState<Load>({ status: "loading" });
-  const [reloadCount, setReloadCount] = useState(0);
 
-  useEffect(() => {
-    let cancelled = false;
-    setLoad({ status: "loading" });
-    listShoppingLists().then(
-      (lists) => !cancelled && setLoad({ status: "ready", lists }),
-      (error: Error) => !cancelled && setLoad({ status: "error", message: error.message }),
-    );
-    return () => {
-      cancelled = true;
-    };
-  }, [reloadCount]);
+  const { load, reload } = useLoad(listShoppingLists, []);
 
   return (
     <div className="shopping">
@@ -41,21 +28,14 @@ export function ShoppingListsScreen() {
 
       {load.status === "loading" && <p className="screen-empty">Ładowanie…</p>}
 
-      {load.status === "error" && (
-        <div className="status is-error" role="alert">
-          <span>Nie udało się wczytać list. {load.message}</span>
-          <button type="button" className="button" onClick={() => setReloadCount((n) => n + 1)}>
-            Spróbuj ponownie
-          </button>
-        </div>
-      )}
+      {load.status === "error" && <RetryError text="Nie udało się wczytać list." message={load.message} onRetry={reload} />}
 
       {load.status === "ready" &&
-        (load.lists.length === 0 ? (
+        (load.data.length === 0 ? (
           <p className="screen-empty">Brak list zakupów.</p>
         ) : (
           <ul className="diet-rows">
-            {load.lists.map((list) => (
+            {load.data.map((list) => (
               <li key={list.id} className="diet-row">
                 <Link to={`/diet/shopping-lists/${list.id}`} className="diet-row-summary shopping-link">
                   <span className="diet-row-name">{dateRangeLabel(list.from, list.to)}</span>
