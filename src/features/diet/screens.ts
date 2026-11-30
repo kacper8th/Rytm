@@ -2,6 +2,7 @@ import { withDietBase } from "./DietBaseGate";
 import { DietScreen as DietView } from "./DietScreen";
 import { ProductsScreen as ProductsView } from "./products/ProductsScreen";
 import { MealsScreen as MealsView } from "./meals/MealsScreen";
+import { NewMealScreen as NewMealView } from "./meals/NewMealScreen";
 import { MealPlansScreen as MealPlansView } from "./meal-plans/MealPlansScreen";
 import { WeekPlanScreen as WeekPlanView } from "./week-plan/WeekPlanScreen";
 import { TodayMenuScreen as TodayMenuView } from "./week-plan/today-menu/TodayMenuScreen";
@@ -21,6 +22,7 @@ import { AddPantryItemScreen as AddPantryItemView } from "./pantry/AddPantryItem
 export const DietScreen = withDietBase(DietView);
 export const ProductsScreen = withDietBase(ProductsView);
 export const MealsScreen = withDietBase(MealsView);
+export const NewMealScreen = withDietBase(NewMealView);
 export const MealPlansScreen = withDietBase(MealPlansView);
 export const WeekPlanScreen = withDietBase(WeekPlanView);
 export const TodayMenuScreen = withDietBase(TodayMenuView);

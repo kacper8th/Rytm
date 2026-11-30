@@ -20,3 +20,56 @@
   color: var(--color-text);
   font-size: var(--font-size-md);
 }
+
+/* Ingredients: name, grams, "Usuń" (or the gain note) in one row; the name wraps on a phone. */
+.meal-form-ingredients {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: 0 0 var(--space-2);
+  padding: 0;
+  list-style: none;
+}
+
+.meal-form-ingredient {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--color-text);
+  font-size: var(--font-size-md);
+}
+
+.meal-form-ingredient-name {
+  overflow-wrap: anywhere;
+}
+
+.meal-form-ingredient-grams {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.meal-form-ingredient-grams .input {
+  width: 5.5em;
+  text-align: right;
+}
+
+.meal-form-ingredient-grams .input.is-invalid {
+  border-color: var(--color-accent);
+}
+
+.meal-form-ingredient-note {
+  font-size: var(--font-size-xs);
+  color: var(--color-text-muted);
+}
+
+.meal-form-empty {
+  margin: 0 0 var(--space-2);
+}
+
+.meal-form-add {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}

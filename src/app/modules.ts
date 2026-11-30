@@ -66,6 +66,7 @@ export const MODULES: AppModule[] = [
       { path: "today", Component: lazyScreen(diet, "TodayMenuScreen") },
       { path: "products", Component: lazyScreen(diet, "ProductsScreen") },
       { path: "meals", Component: lazyScreen(diet, "MealsScreen") },
+      { path: "meals/new", Component: lazyScreen(diet, "NewMealScreen") },
       { path: "meal-plans", Component: lazyScreen(diet, "MealPlansScreen") },
       { path: "week-plan", Component: lazyScreen(diet, "WeekPlanScreen") },
       { path: "week-plan/statistics", Component: lazyScreen(diet, "WeekStatisticsScreen") },

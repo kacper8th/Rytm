@@ -1,5 +1,5 @@
-import { useMemo, useState } from "react";
-import { Link } from "react-router";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { Link, useLocation } from "react-router";
 import { MACROS_ON_CARD, MealDetails, nutrientShort, number } from "./MealDetails";
 import {
   deleteMeal,
@@ -12,6 +12,7 @@ import {
   type Meal,
 } from "./meals";
 import { MealForm } from "./MealForm";
+import type { MealsLocationState } from "./NewMealScreen";
 import { matchesWords } from "../../../shared/text";
 import { exportMeals } from "./meals-export";
 import { downloadFile } from "../../../shared/csv";
@@ -41,7 +42,17 @@ const SORT_OPTIONS: { key: SortKey; label: string }[] = [
 
 export function MealsScreen() {
   const [sort, setSort] = useState<Sort>({ key: "name", descending: false });
-  const [openId, setOpenId] = useState<string | null>(null);
+  const location = useLocation();
+  // a meal just added on the New meal screen opens on return
+  const [openId, setOpenId] = useState<string | null>(() => (location.state as MealsLocationState | null)?.openId ?? null);
+  const rowsRef = useRef<HTMLUListElement>(null);
+
+  // the meal opened on return may be far down the list: bring its card into view once (first render only)
+  useEffect(() => {
+    if ((location.state as MealsLocationState | null)?.openId) {
+      rowsRef.current?.querySelector(".diet-row.is-open")?.scrollIntoView({ block: "start" });
+    }
+  }, []);
   const [query, setQuery] = useState("");
   /** Gain steps chosen per meal — only a preview, nothing is saved. */
   const [steps, setSteps] = useState<Record<string, GainSteps>>({});
@@ -142,6 +153,9 @@ export function MealsScreen() {
         </p>
         <ExportButton onExport={() => downloadFile(`posilki-${toIsoDate(new Date())}.csv`, exportMeals())} />
         <ImportButton id="meals" check={checkMealsFile} />
+        <Link to="/diet/meals/new" className="button is-primary">
+          Nowe danie
+        </Link>
       </header>
 
       <input
@@ -184,7 +198,7 @@ export function MealsScreen() {
       </div>
 
       <div className="diet-layout">
-        <ul className="diet-rows">
+        <ul className="diet-rows" ref={rowsRef}>
           {meals.map((meal) => {
             const isOpen = openId === meal.id;
             const totals = baseTotals.get(meal.id)!;

@@ -1,42 +1,101 @@
-import { useState } from "react";
+import { useState, type KeyboardEvent } from "react";
 import { capitalize } from "../../../shared/text";
-import { MEAL_NAME_MAX, MEAL_TAGS, saveMeal, type Meal, type MealTag } from "./meals";
+import { findProduct, type Product } from "../products/products";
+import { ProductGramsPicker } from "../products/ProductGramsPicker";
+import { GAIN_MACROS, MEAL_NAME_MAX, MEAL_TAGS, saveMeal, type Meal, type MealTag } from "./meals";
 import "./MealForm.css";
 
 type MealFormProps = {
-  meal: Meal;
+  /** The meal to edit; missing = a new meal (new id, no tags, no gains). */
+  meal?: Meal;
   /** After a successful save; the saved meal is already in the loaded base. */
-  onSaved: () => void;
+  onSaved: (meal: Meal) => void;
   onCancel: () => void;
 };
 
 type Saving = { status: "idle" } | { status: "saving" } | { status: "error"; message: string };
 
+/** An ingredient row of the form; grams as typed. */
+type IngredientRow = { productId: string; grams: string };
+
+/** Grams typed in a field ("1,5" allowed); NaN when not a number. */
+function parseGrams(text: string): number {
+  return text.trim() ? Number(text.replace(",", ".")) : NaN;
+}
+
+const isValidGrams = (grams: number) => Number.isFinite(grams) && grams > 0;
+
 /**
- * Edit form of a meal: name, tags, recipe; "Zapisz" saves the whole meal, "Anuluj" leaves it unchanged.
- * Ingredients and gains are kept as they are.
+ * Edit form of a meal: name, tags, recipe, ingredients (grams, remove, add); "Zapisz" saves the whole meal,
+ * "Anuluj" leaves it unchanged. Gains are kept as they are, so an ingredient used in a gain cannot be removed.
  */
 export function MealForm({ meal, onSaved, onCancel }: MealFormProps) {
-  const [name, setName] = useState(meal.name);
-  const [tags, setTags] = useState<readonly MealTag[]>(meal.tags);
-  const [recipe, setRecipe] = useState(meal.recipe ?? "");
+  // a new meal keeps its id between attempts, so a retry after an error saves the same meal
+  const [id] = useState(() => meal?.id ?? crypto.randomUUID());
+  const [name, setName] = useState(meal?.name ?? "");
+  const [tags, setTags] = useState<readonly MealTag[]>(meal?.tags ?? []);
+  const [recipe, setRecipe] = useState(meal?.recipe ?? "");
+  const [ingredients, setIngredients] = useState<IngredientRow[]>(
+    () => meal?.ingredients.map((item) => ({ productId: item.productId, grams: String(item.grams) })) ?? [],
+  );
   const [saving, setSaving] = useState<Saving>({ status: "idle" });
+
+  // adding an ingredient: null = closed
+  const [adding, setAdding] = useState<{ query: string; product: Product | null; grams: string } | null>(null);
+
+  const gains = meal?.gains ?? {};
+  const gainProducts = new Set(GAIN_MACROS.flatMap(({ key }) => gains[key]?.items.map((item) => item.productId) ?? []));
 
   const busy = saving.status === "saving";
   const trimmedName = name.trim();
+  const ingredientsValid = ingredients.length > 0 && ingredients.every((row) => isValidGrams(parseGrams(row.grams)));
+  const canSave = !busy && trimmedName !== "" && ingredientsValid && adding === null;
+
+  const addingDuplicate = adding?.product ? ingredients.some((row) => row.productId === adding.product!.id) : false;
+  const canAdd = adding?.product != null && !addingDuplicate && isValidGrams(parseGrams(adding.grams));
 
   function toggleTag(tag: MealTag, on: boolean) {
     // kept in the order of MEAL_TAGS, as the import saves them
     setTags((current) => MEAL_TAGS.filter((t) => (t === tag ? on : current.includes(t))));
   }
 
+  function setRowGrams(productId: string, grams: string) {
+    setIngredients((rows) => rows.map((row) => (row.productId === productId ? { ...row, grams } : row)));
+  }
+
+  function removeRow(productId: string) {
+    setIngredients((rows) => rows.filter((row) => row.productId !== productId));
+  }
+
+  function addIngredient() {
+    if (!adding?.product || !canAdd) return;
+    const { product, grams } = adding;
+    setIngredients((rows) => [...rows, { productId: product.id, grams }]);
+    setAdding(null);
+  }
+
+  /** Enter in the add fields adds the ingredient instead of submitting the whole form. */
+  function onAddKeyDown(e: KeyboardEvent) {
+    if (e.key !== "Enter") return;
+    e.preventDefault();
+    addIngredient();
+  }
+
   async function save() {
-    if (!trimmedName || busy) return;
+    if (!canSave) return;
     setSaving({ status: "saving" });
     try {
       const trimmedRecipe = recipe.trim();
-      await saveMeal({ ...meal, name: capitalize(trimmedName), tags: [...tags], recipe: trimmedRecipe || null });
-      onSaved();
+      const saved: Meal = {
+        id,
+        name: capitalize(trimmedName),
+        tags: [...tags],
+        recipe: trimmedRecipe || null,
+        ingredients: ingredients.map((row) => ({ productId: row.productId, grams: parseGrams(row.grams) })),
+        gains,
+      };
+      await saveMeal(saved);
+      onSaved(saved);
     } catch (error) {
       setSaving({ status: "error", message: (error as Error).message });
     }
@@ -67,19 +126,94 @@ export function MealForm({ meal, onSaved, onCancel }: MealFormProps) {
         </div>
       </fieldset>
 
+      <fieldset className="field">
+        <legend>Składniki</legend>
+        {ingredients.length === 0 ? (
+          <p className="meal-form-empty">Brak składników - dodaj co najmniej jeden.</p>
+        ) : (
+          <ul className="meal-form-ingredients">
+            {ingredients.map((row) => {
+              const productName = findProduct(row.productId)?.name ?? "Nieznany produkt";
+              const inGain = gainProducts.has(row.productId);
+              const invalid = !isValidGrams(parseGrams(row.grams));
+              return (
+                <li key={row.productId} className="meal-form-ingredient">
+                  <span className="meal-form-ingredient-name">{productName}</span>
+                  <span className="meal-form-ingredient-grams">
+                    <input
+                      type="number"
+                      inputMode="decimal"
+                      min="0"
+                      step="any"
+                      className={"input" + (invalid ? " is-invalid" : "")}
+                      aria-label={`Ilość (g): ${productName}`}
+                      aria-invalid={invalid}
+                      value={row.grams}
+                      onChange={(e) => setRowGrams(row.productId, e.target.value)}
+                    />
+                    g
+                  </span>
+                  {inGain ? (
+                    <span className="meal-form-ingredient-note">w przyroście</span>
+                  ) : (
+                    <button type="button" className="button" onClick={() => removeRow(row.productId)}>
+                      Usuń
+                    </button>
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+        )}
+        {ingredients.some((row) => !isValidGrams(parseGrams(row.grams))) && (
+          <p className="status is-error">Ilość każdego składnika musi być większa od 0.</p>
+        )}
+
+        {adding ? (
+          <div className="meal-form-add" onKeyDown={onAddKeyDown}>
+            <ProductGramsPicker
+              query={adding.query}
+              onQuery={(query) => setAdding({ ...adding, query })}
+              product={adding.product}
+              onProduct={(product) => setAdding({ ...adding, product })}
+              grams={adding.grams}
+              onGrams={(grams) => setAdding({ ...adding, grams })}
+            />
+            {addingDuplicate && (
+              <p className="status is-error">Ten produkt już jest w daniu - zmień jego ilość na liście.</p>
+            )}
+            <div className="actions">
+              <button type="button" className="button is-primary" disabled={!canAdd} onClick={addIngredient}>
+                Dodaj
+              </button>
+              <button type="button" className="button" onClick={() => setAdding(null)}>
+                Anuluj dodawanie
+              </button>
+            </div>
+          </div>
+        ) : (
+          <div className="actions">
+            <button type="button" className="button" disabled={busy} onClick={() => setAdding({ query: "", product: null, grams: "" })}>
+              Dodaj składnik
+            </button>
+          </div>
+        )}
+      </fieldset>
+
       <label className="field">
         <span>Przepis - tekst albo link</span>
         <textarea className="input" rows={4} value={recipe} onChange={(e) => setRecipe(e.target.value)} />
       </label>
 
       <div className="actions">
-        <button type="submit" className="button is-primary" disabled={busy || !trimmedName}>
+        <button type="submit" className="button is-primary" disabled={!canSave}>
           {busy ? "Zapisywanie…" : "Zapisz"}
         </button>
         <button type="button" className="button" disabled={busy} onClick={onCancel}>
           Anuluj
         </button>
       </div>
+      {adding && <p className="status">Najpierw dodaj składnik albo anuluj dodawanie.</p>}
       {saving.status === "error" && (
         <p className="status is-error" role="alert">
           Nie udało się zapisać. {saving.message}
