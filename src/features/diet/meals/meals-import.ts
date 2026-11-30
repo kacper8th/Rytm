@@ -11,7 +11,7 @@ import {
   ImportLog,
   shortList,
   type ImportCheck,
-} from "../diet-import";
+} from "../../../shared/import";
 import { getMealPlanVariants } from "../meal-plans/meal-plans";
 import { getProducts } from "../products/products";
 import { GAIN_LABELS, MEAL_COLUMNS } from "./meals-export";

@@ -75,6 +75,9 @@ export const rowToExercise = (row: ExerciseRow): Exercise => ({
 const isText = (v: unknown, max: number): v is string =>
   typeof v === "string" && v.trim() === v && v.length > 0 && v.length <= max;
 
+/** Characters a variant name or id cannot have: the CSV export writes variants as "Name [id]; Name [id]". */
+const VARIANT_RESERVED = /[;[\]]/;
+
 /** An array of ids from `allowed`, each once; or an error. */
 function idList(v: unknown, allowed: ReadonlySet<string>, field: string): string[] | string {
   if (!Array.isArray(v)) return `${field} must be an array.`;
@@ -93,6 +96,9 @@ function parseVariants(v: unknown): Variant[] | string {
   for (const item of v) {
     if (!isRecord(item) || !isId(item.id) || !isText(item.name, NAME_MAX)) {
       return `variants: {id: text of 1–100 characters, name: text of 1–${NAME_MAX} characters} expected.`;
+    }
+    if (VARIANT_RESERVED.test(item.id) || VARIANT_RESERVED.test(item.name)) {
+      return `variants: id and name cannot contain ";", "[" or "]".`;
     }
     if (variants.some((x) => x.id === item.id)) return `variants: id ${item.id} appears twice.`;
     if (variants.some((x) => x.name.toLowerCase() === (item.name as string).toLowerCase())) {
@@ -136,10 +142,16 @@ export function parseExercise(v: unknown, existing: ReadonlySet<string>): Exerci
   return { id, name, type, description, main, supporting, equipment, equipmentOptions, variants };
 }
 
-/** Body { items: [Exercise], mode: "add" }, or an error. "replace" comes with the CSV import. */
-export function parseExercises(body: unknown, existing: ReadonlySet<string>): Exercise[] | string {
+export type SaveMode = "add" | "replace";
+
+/**
+ * Body { items: [Exercise], mode: "add" | "replace" }, or an error. "add" comes from the edit form and the import,
+ * "replace" (delete the exercises not in items) only from the import.
+ */
+export function parseExercises(body: unknown, existing: ReadonlySet<string>): { items: Exercise[]; mode: SaveMode } | string {
   if (!isRecord(body)) return "Body must be { items, mode }.";
-  if ((body.mode ?? "add") !== "add") return '`mode` must be "add".';
+  const mode = body.mode ?? "add";
+  if (mode !== "add" && mode !== "replace") return '`mode` must be "add" or "replace".';
   if (!Array.isArray(body.items) || body.items.length < 1 || body.items.length > ITEMS_MAX) {
     return `items must be an array of 1–${ITEMS_MAX} exercises.`;
   }
@@ -150,7 +162,7 @@ export function parseExercises(body: unknown, existing: ReadonlySet<string>): Ex
     if (items.some((x) => x.id === exercise.id)) return `Exercise ${exercise.id} appears twice.`;
     items.push(exercise);
   }
-  return items;
+  return { items, mode };
 }
 
 /** What a training set refers to; the shape of SetExercise in training-sets.ts. */

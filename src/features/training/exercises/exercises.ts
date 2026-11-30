@@ -1,4 +1,5 @@
 import { request } from "../../../shared/api";
+import type { ImportMode, ImportResult } from "../../../shared/ui/ImportButton";
 import { EQUIPMENT, EXERCISE_TYPES, MUSCLE_GROUPS } from "./exercises.data";
 
 /**
@@ -47,6 +48,10 @@ export type Exercise = {
 export const EXERCISE_NAME_MAX = 100;
 export const EXERCISE_DESCRIPTION_MAX = 500;
 export const VARIANTS_MAX = 20;
+/** Most exercises one save sends (ITEMS_MAX on the server). */
+export const EXERCISES_SAVE_MAX = 200;
+/** Characters a variant name or id cannot have: the CSV export writes variants as "Name [id]; Name [id]". */
+export const VARIANT_RESERVED = /[;[\]]/;
 
 /** An empty value means "all". */
 export type ExerciseFilters = {
@@ -115,16 +120,25 @@ export function findExercise(id: string): Exercise | undefined {
  * the end of the base order. The server refuses a change that removes a variant or an equipment option used in a set.
  */
 export async function saveExercise(exercise: Exercise): Promise<void> {
-  await request("/api/training-exercises", {
-    method: "PUT",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ items: [exercise], mode: "add" }),
-  });
+  await saveExercises([exercise], "add");
   const current = exercises ?? [];
   exercises = byId.has(exercise.id)
     ? current.map((e) => (e.id === exercise.id ? exercise : e))
     : [...current, exercise];
   byId = new Map(exercises.map((e) => [e.id, e]));
+}
+
+/**
+ * Import: saves the exercises (a known id updates, a new id adds; "replace" also deletes the exercises not in the
+ * list) — PUT /api/training-exercises. The base is not changed here; the import loads it again after the save.
+ */
+export async function saveExercises(items: readonly Exercise[], mode: ImportMode): Promise<ImportResult> {
+  const response = await request("/api/training-exercises", {
+    method: "PUT",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ items, mode }),
+  });
+  return (await response.json()) as ImportResult;
 }
 
 /** Deletes the exercise (DELETE /api/training-exercises/:id) and removes it from the loaded base. */

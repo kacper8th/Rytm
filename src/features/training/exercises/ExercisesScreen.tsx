@@ -1,6 +1,12 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, useLocation } from "react-router";
+import { downloadFile } from "../../../shared/csv";
+import { toIsoDate } from "../../../shared/dates";
+import { ExportButton } from "../../../shared/ui/ExportButton";
+import { ImportButton } from "../../../shared/ui/ImportButton";
 import { ExerciseForm } from "./ExerciseForm";
+import { exportExercises } from "./exercises-export";
+import { checkExercisesFile } from "./exercises-import";
 import { exerciseBlockers } from "./exercises-usage";
 import {
   deleteExercise,
@@ -108,14 +114,14 @@ export function ExercisesScreen() {
 
   return (
     <div className="exercises">
-      <header className="screen-header has-action">
-        <div>
-          <Link to="/training" className="screen-back">
-            ← Trening
-          </Link>
-          <h1 className="screen-title">Ćwiczenia</h1>
-        </div>
-        <Link to="/training/exercises/new" className="button is-primary">
+      <header className="screen-header">
+        <Link to="/training" className="screen-back">
+          ← Trening
+        </Link>
+        <h1 className="screen-title">Ćwiczenia</h1>
+        <ExportButton onExport={() => downloadFile(`cwiczenia-${toIsoDate(new Date())}.csv`, exportExercises())} />
+        <ImportButton id="exercises" check={checkExercisesFile} />
+        <Link to="/training/exercises/new" className="button is-primary exercises-new">
           + Nowe ćwiczenie
         </Link>
       </header>

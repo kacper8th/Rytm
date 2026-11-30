@@ -1,8 +1,8 @@
-import { normalize } from "../../shared/text";
-import type { ImportCheck, ImportMode, ImportResult } from "../../shared/ui/ImportButton";
+import { normalize } from "./text";
+import type { ImportCheck, ImportMode, ImportResult } from "./ui/ImportButton";
 
 /**
- * Rules shared by the CSV imports of products, meals and meal plans.
+ * Rules shared by the CSV imports (Diet: products, meals, meal plans; Training: exercises).
  * See documentation: Modules/Diet/Decision 005 - Diet data in the database → Import.
  */
 
@@ -41,12 +41,13 @@ export function checkHeader(header: string[] | undefined, expected: readonly str
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-/** Ids of the Diet base are UUIDs: 36 characters, groups 8-4-4-4-12. */
+/** New ids are UUIDs: 36 characters, groups 8-4-4-4-12. */
 export const isUuid = (value: string) => UUID.test(value);
 
 /**
  * The id for a row's `ID` cell: empty → a new UUID (rows of one new item share it by `newKey`, e.g. the name),
- * a UUID → that id (known: update, unknown: add with this id), anything else → error (null).
+ * a known id → that id (update; it need not be a UUID, e.g. the exercises moved from code), a UUID → that id
+ * (add with this id), anything else → error (null).
  */
 export class IdResolver {
   private newIds = new Map<string, string>();
@@ -63,6 +64,7 @@ export class IdResolver {
       }
       return id;
     }
+    if (this.known.has(value)) return value;
     if (!isUuid(value)) {
       log.error(row, `${column} „${value}” nie jest poprawnym UUID - zostaw puste dla nowego elementu.`);
       return null;

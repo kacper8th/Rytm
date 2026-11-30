@@ -10,7 +10,7 @@ import {
   ImportLog,
   shortList,
   type ImportCheck,
-} from "../diet-import";
+} from "../../../shared/import";
 import { getProducts, NUTRIENTS, saveProducts, type Product } from "./products";
 import { PRODUCT_COLUMNS } from "./products-export";
 import { productBlockers } from "./products-usage";

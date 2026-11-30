@@ -9,7 +9,7 @@ import {
   IdResolver,
   ImportLog,
   type ImportCheck,
-} from "../diet-import";
+} from "../../../shared/import";
 import { GAIN_MACROS, getMeals, type GainSteps } from "../meals/meals";
 import { getProducts, type NutrientKey } from "../products/products";
 import { MEAL_PLAN_COLUMNS } from "./meal-plans-export";

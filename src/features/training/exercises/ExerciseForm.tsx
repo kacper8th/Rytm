@@ -8,6 +8,7 @@ import {
   getExerciseTypes,
   getMuscleGroups,
   saveExercise,
+  VARIANT_RESERVED,
   VARIANTS_MAX,
   type EquipmentId,
   type Exercise,
@@ -96,6 +97,7 @@ export function ExerciseForm({ exercise, onSaved, onCancel }: ExerciseFormProps)
     if (options.length === 1) return "Sprzęt do wyboru - zaznacz co najmniej dwie pozycje albo żadnej.";
     if (variantNames.some((n) => n === "")) return "Wpisz nazwę każdego wariantu albo go usuń.";
     if (new Set(variantNames).size < variantNames.length) return "Nazwy wariantów nie mogą się powtarzać.";
+    if (variantNames.some((n) => VARIANT_RESERVED.test(n))) return "Nazwa wariantu nie może zawierać znaków ; [ ].";
     return null;
   }
   const currentProblem = problem();

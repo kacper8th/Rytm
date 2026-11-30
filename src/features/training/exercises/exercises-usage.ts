@@ -1,4 +1,4 @@
-import { getSets } from "../plan/training-plan";
+import { getSets, type TrainingSet } from "../plan/training-plan";
 import { equipmentName, type Exercise } from "./exercises";
 
 /**
@@ -7,8 +7,22 @@ import { equipmentName, type Exercise } from "./exercises";
  * Loads the sets from the server (the Exercises screen does not keep them). Messages are Polish, one per set and item.
  */
 export async function exerciseBlockers(before: Exercise, after: Exercise | null): Promise<string[]> {
+  return blockersIn(await getSets(), before, after);
+}
+
+/** A change of one exercise: `after` null = deleted. */
+export type ExerciseChange = { before: Exercise; after: Exercise | null };
+
+/** exerciseBlockers() for many changes (the import), the sets loaded once; one list of messages per change. */
+export async function exercisesBlockers(changes: readonly ExerciseChange[]): Promise<string[][]> {
+  if (changes.length === 0) return [];
+  const sets = await getSets();
+  return changes.map(({ before, after }) => blockersIn(sets, before, after));
+}
+
+function blockersIn(sets: readonly TrainingSet[], before: Exercise, after: Exercise | null): string[] {
   const blockers = new Set<string>();
-  for (const set of await getSets()) {
+  for (const set of sets) {
     for (const item of set.exercises) {
       if (item.exerciseId !== before.id) continue;
       if (!after) {
