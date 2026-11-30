@@ -99,6 +99,20 @@ export const addPlanToBase = (variantId: string, plan: MealPlan) =>
 /** After a plan was deleted on the server. */
 export const removePlanFromBase = (planId: string) => updatePlansInBase((v) => v.plans.filter((p) => p.id !== planId));
 
+/** After a meal was saved on the server: replaces the meal with the same id, or adds it at the end (the list order). */
+export function setMealInBase(meal: Meal) {
+  const current = dietBase();
+  const known = current.mealsById.has(meal.id);
+  const meals = known ? current.meals.map((m) => (m.id === meal.id ? meal : m)) : [...current.meals, meal];
+  setBase({ ...current, meals }, false);
+}
+
+/** After a meal was deleted on the server. */
+export function removeMealFromBase(mealId: string) {
+  const current = dietBase();
+  setBase({ ...current, meals: current.meals.filter((m) => m.id !== mealId) }, false);
+}
+
 /** Where the user's saved data uses items of the base — for an import that replaces data (GET /api/diet-base/usage). */
 export type DietUsage = {
   pantry: string[];

@@ -1,7 +1,17 @@
 import { useMemo, useState } from "react";
 import { Link } from "react-router";
 import { MACROS_ON_CARD, MealDetails, nutrientShort, number } from "./MealDetails";
-import { getMeals, mealIngredients, mealTotals, type GainMacro, type GainSteps, type Meal } from "./meals";
+import {
+  deleteMeal,
+  getMeals,
+  mealIngredients,
+  mealTotals,
+  plansUsingMeal,
+  type GainMacro,
+  type GainSteps,
+  type Meal,
+} from "./meals";
+import { MealForm } from "./MealForm";
 import { matchesWords } from "../../../shared/text";
 import { exportMeals } from "./meals-export";
 import { downloadFile } from "../../../shared/csv";
@@ -15,6 +25,9 @@ import "../DietList.css";
 
 type SortKey = "name" | "kcal" | "protein" | "fat" | "carbs";
 type Sort = { key: SortKey; descending: boolean };
+
+/** Deleting the opened meal; on error the details stay open with the message. */
+type Deleting = { status: "idle" } | { status: "saving" } | { status: "error"; message: string };
 
 const collator = new Intl.Collator("pl");
 
@@ -32,6 +45,8 @@ export function MealsScreen() {
   const [query, setQuery] = useState("");
   /** Gain steps chosen per meal — only a preview, nothing is saved. */
   const [steps, setSteps] = useState<Record<string, GainSteps>>({});
+  const [editing, setEditing] = useState(false);
+  const [deleting, setDeleting] = useState<Deleting>({ status: "idle" });
 
   const allMeals = getMeals();
   /** Totals of the base meal (no gain), used on the list and for sorting. */
@@ -52,6 +67,59 @@ export function MealsScreen() {
   }, [allMeals, baseTotals, query, sort]);
 
   const openMeal = allMeals.find((meal) => meal.id === openId) ?? null;
+
+  /** Opens a meal (or none); closes the edit form without saving. */
+  function open(mealId: string | null) {
+    setOpenId(mealId);
+    setEditing(false);
+    setDeleting({ status: "idle" });
+  }
+
+  async function removeMeal(meal: Meal) {
+    const plans = plansUsingMeal(meal.id);
+    if (plans.length > 0) {
+      const names = plans.map((name) => `„${name}”`).join(", ");
+      setDeleting({ status: "error", message: `Danie jest w jadłospisach: ${names}. Najpierw usuń je stamtąd.` });
+      return;
+    }
+    if (!window.confirm(`Usunąć danie „${meal.name}”? Nie da się tego cofnąć w aplikacji.`)) return;
+    setDeleting({ status: "saving" });
+    try {
+      await deleteMeal(meal.id);
+      open(null);
+    } catch (error) {
+      setDeleting({ status: "error", message: `Nie udało się usunąć. ${(error as Error).message}` });
+    }
+  }
+
+  const busyDeleting = deleting.status === "saving";
+
+  /** Details of the opened meal: buttons and the details, or the edit form instead of them. */
+  const details = (meal: Meal) =>
+    editing ? (
+      <MealForm key={meal.id} meal={meal} onSaved={() => setEditing(false)} onCancel={() => setEditing(false)} />
+    ) : (
+      <>
+        <div className="actions meals-actions">
+          <button type="button" className="button" disabled={busyDeleting} onClick={() => setEditing(true)}>
+            Edytuj
+          </button>
+          <button type="button" className="button" disabled={busyDeleting} onClick={() => void removeMeal(meal)}>
+            {busyDeleting ? "Usuwanie…" : "Usuń danie"}
+          </button>
+        </div>
+        {deleting.status === "error" && (
+          <p className="status is-error" role="alert">
+            {deleting.message}
+          </p>
+        )}
+        <MealDetails
+          meal={meal}
+          steps={steps[meal.id] ?? {}}
+          onStep={(key, change) => changeStep(meal.id, key, change)}
+        />
+      </>
+    );
 
   /** Steps stay within 0…max, even when clicks come faster than the buttons get disabled. */
   function changeStep(mealId: string, key: GainMacro, change: number) {
@@ -124,8 +192,7 @@ export function MealsScreen() {
               <DietRow
                 key={meal.id}
                 open={isOpen}
-                onToggle={() => setOpenId(isOpen ? null : meal.id)}
-                collapseOnDetailsClick
+                onToggle={() => open(isOpen ? null : meal.id)}
                 summary={
                   <>
                     <span className="meals-item-main">
@@ -147,11 +214,7 @@ export function MealsScreen() {
                 }
               >
                 {/* phone: details under the card */}
-                <MealDetails
-                  meal={meal}
-                  steps={steps[meal.id] ?? {}}
-                  onStep={(key, change) => changeStep(meal.id, key, change)}
-                />
+                {details(meal)}
               </DietRow>
             );
           })}
@@ -163,11 +226,7 @@ export function MealsScreen() {
             <div className="diet-details">
               <h2 className="diet-panel-title">{openMeal.name}</h2>
               <Tags meal={openMeal} />
-              <MealDetails
-                meal={openMeal}
-                steps={steps[openMeal.id] ?? {}}
-                onStep={(key, change) => changeStep(openMeal.id, key, change)}
-              />
+              {details(openMeal)}
             </div>
           ) : (
             <p className="diet-panel-empty">Wybierz danie z listy.</p>

@@ -159,3 +159,8 @@
     grid-column: 1 / -1;
   }
 }
+
+/* Buttons above the details of a meal ("Edytuj", "Usuń danie"). */
+.meals-actions {
+  margin-bottom: var(--space-3);
+}

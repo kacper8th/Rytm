@@ -1,6 +1,6 @@
 import { request } from "../../../shared/api";
 import type { ImportResult } from "../../../shared/ui/ImportButton";
-import { dietBase } from "../diet-base";
+import { dietBase, removeMealFromBase, setMealInBase } from "../diet-base";
 import { findProduct, NUTRIENTS, nutrientAmount, type NutrientKey, type Product } from "../products/products";
 
 /**
@@ -103,6 +103,33 @@ export function mealTotals(ingredients: readonly MealIngredient[]): Record<Nutri
 /** A recipe starting with http(s) is shown as a link. */
 export function isRecipeLink(recipe: string): boolean {
   return /^https?:\/\//.test(recipe.trim());
+}
+
+/** Must match NAME_MAX in functions/_lib/diet-base.ts. */
+export const MEAL_NAME_MAX = 200;
+
+/** Names of the meal plans that use the meal — such a meal cannot be deleted. */
+export function plansUsingMeal(mealId: string): string[] {
+  return dietBase().variants.flatMap((variant) =>
+    variant.plans
+      .filter((plan) => plan.items.some((item) => item.kind === "meal" && item.mealId === mealId))
+      .map((plan) => (dietBase().variants.length > 1 ? `${plan.name} (${variant.name})` : plan.name)),
+  );
+}
+
+/**
+ * Edit in the app: saves one meal (a known id replaces it, a new id adds it) and puts it into the loaded base —
+ * PUT /api/diet-base/meals with mode "add", so the server checks it as in an import.
+ */
+export async function saveMeal(meal: Meal): Promise<void> {
+  await saveMeals([meal], "add");
+  setMealInBase(meal);
+}
+
+/** Deletes the meal (DELETE /api/diet-base/meals/:id) and removes it from the loaded base. */
+export async function deleteMeal(mealId: string): Promise<void> {
+  await request(`/api/diet-base/meals/${encodeURIComponent(mealId)}`, { method: "DELETE" });
+  removeMealFromBase(mealId);
 }
 
 /**
