@@ -1,16 +1,13 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Link } from "react-router";
+import { useAction, useLoad } from "../../../shared/load-state";
+import { ActionStatus, RetryError } from "../../../shared/ui/StatusMessages";
 import { BasicDataSection } from "./BasicDataSection";
 import { HealthSection } from "./HealthSection";
 import { getProfile, type Profile } from "./profile";
 import { TrainingTypesSection } from "./TrainingTypesSection";
 import { WeightSection } from "./WeightSection";
 import "./Profile.css";
-
-type Load = { status: "loading" } | { status: "error"; message: string } | { status: "ready"; profile: Profile };
-
-/** Saving a change; on error the user can retry the same action. */
-type Action = { status: "idle" } | { status: "saving" } | { status: "error"; message: string; retry: () => void };
 
 /** What every section gets: the profile, a way to save a change and to put the saved result into the profile. */
 export type SectionProps = {
@@ -24,9 +21,6 @@ export type SectionProps = {
 };
 
 export function ProfileScreen() {
-  const [load, setLoad] = useState<Load>({ status: "loading" });
-  const [reloadCount, setReloadCount] = useState(0);
-  const [action, setAction] = useState<Action>({ status: "idle" });
   const [editMode, setEditMode] = useState(false);
   /** Changes on every entry into edit mode, so the sections start with closed forms and empty fields. */
   const [editCount, setEditCount] = useState(0);
@@ -36,38 +30,12 @@ export function ProfileScreen() {
     setEditMode(true);
   }
 
-  useEffect(() => {
-    let cancelled = false;
-    setLoad({ status: "loading" });
-    getProfile().then(
-      (profile) => !cancelled && setLoad({ status: "ready", profile }),
-      (error: Error) => !cancelled && setLoad({ status: "error", message: error.message }),
-    );
-    return () => {
-      cancelled = true;
-    };
-  }, [reloadCount]);
-
-  function run(task: () => Promise<void>) {
-    const attempt = async () => {
-      setAction({ status: "saving" });
-      try {
-        await task();
-        setAction({ status: "idle" });
-      } catch (error) {
-        setAction({ status: "error", message: (error as Error).message, retry: () => void attempt() });
-      }
-    };
-    void attempt();
-  }
-
-  function update(change: (profile: Profile) => Profile) {
-    setLoad((prev) => (prev.status === "ready" ? { status: "ready", profile: change(prev.profile) } : prev));
-  }
+  const { load, reload, setData } = useLoad(getProfile, []);
+  const { action, run, dismiss, busy } = useAction();
 
   const section =
     load.status === "ready"
-      ? { profile: load.profile, editMode, busy: action.status === "saving", run, update }
+      ? { profile: load.data, editMode, busy, run, update: setData }
       : null;
 
   return (
@@ -91,29 +59,11 @@ export function ProfileScreen() {
         </div>
       </header>
 
-      {action.status === "saving" && <p className="status">Zapisywanie…</p>}
-      {action.status === "error" && (
-        <div className="status is-error" role="alert">
-          <span>Nie udało się zapisać. {action.message}</span>
-          <button type="button" className="button" onClick={action.retry}>
-            Spróbuj ponownie
-          </button>
-          <button type="button" className="button" onClick={() => setAction({ status: "idle" })}>
-            Zamknij
-          </button>
-        </div>
-      )}
+      <ActionStatus action={action} errorText="Nie udało się zapisać." onDismiss={dismiss} />
 
       {load.status === "loading" && <p className="screen-empty">Ładowanie…</p>}
 
-      {load.status === "error" && (
-        <div className="status is-error" role="alert">
-          <span>Nie udało się wczytać profilu. {load.message}</span>
-          <button type="button" className="button" onClick={() => setReloadCount((n) => n + 1)}>
-            Spróbuj ponownie
-          </button>
-        </div>
-      )}
+      {load.status === "error" && <RetryError text="Nie udało się wczytać profilu." message={load.message} onRetry={reload} />}
 
       {section && (
         <>

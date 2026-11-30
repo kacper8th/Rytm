@@ -1,57 +1,30 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Link } from "react-router";
-import { dateLabel, deleteWeight, getProfile, number, type WeightMeasurement } from "../profile";
+import { useAction, useLoad } from "../../../../shared/load-state";
+import { ActionStatus, RetryError } from "../../../../shared/ui/StatusMessages";
+import { dateLabel, deleteWeight, getProfile, number } from "../profile";
 import { monthLabel } from "../../../../shared/dates";
 import { dayLabel, measurementsLabel, weightMonths } from "./weight-history";
 import "../Profile.css";
 import "./WeightHistory.css";
-
-type Load =
-  | { status: "loading" }
-  | { status: "error"; message: string }
-  | { status: "ready"; weights: WeightMeasurement[] };
-
-/** Deleting a measurement; on error the user can retry it. */
-type Action = { status: "idle" } | { status: "saving" } | { status: "error"; message: string; retry: () => void };
 
 /** "+0,3", "−0,8", "0". */
 const change = new Intl.NumberFormat("pl-PL", { maximumFractionDigits: 1, signDisplay: "exceptZero" });
 
 /** All weight measurements by month (newest first); only the newest month is expanded at first. */
 export function WeightHistoryScreen() {
-  const [load, setLoad] = useState<Load>({ status: "loading" });
-  const [reloadCount, setReloadCount] = useState(0);
-  const [action, setAction] = useState<Action>({ status: "idle" });
   /** Months the user expanded or collapsed; the newest month is expanded unless collapsed. */
   const [toggled, setToggled] = useState<Set<string>>(new Set());
 
-  useEffect(() => {
-    let cancelled = false;
-    setLoad({ status: "loading" });
-    getProfile().then(
-      (profile) => !cancelled && setLoad({ status: "ready", weights: profile.weights }),
-      (error: Error) => !cancelled && setLoad({ status: "error", message: error.message }),
-    );
-    return () => {
-      cancelled = true;
-    };
-  }, [reloadCount]);
+  const { load, reload, setData } = useLoad(async () => (await getProfile()).weights, []);
+  const { action, run, dismiss, busy } = useAction();
 
   function remove(date: string) {
     if (!window.confirm(`Usunąć pomiar wagi z ${dateLabel(date)}?`)) return;
-    const attempt = async () => {
-      setAction({ status: "saving" });
-      try {
-        await deleteWeight(date);
-        setLoad((prev) =>
-          prev.status === "ready" ? { status: "ready", weights: prev.weights.filter((w) => w.date !== date) } : prev,
-        );
-        setAction({ status: "idle" });
-      } catch (error) {
-        setAction({ status: "error", message: (error as Error).message, retry: () => void attempt() });
-      }
-    };
-    void attempt();
+    run(async () => {
+      await deleteWeight(date);
+      setData((weights) => weights.filter((w) => w.date !== date));
+    });
   }
 
   function toggle(month: string) {
@@ -62,8 +35,7 @@ export function WeightHistoryScreen() {
     });
   }
 
-  const months = load.status === "ready" ? weightMonths(load.weights) : [];
-  const busy = action.status === "saving";
+  const months = load.status === "ready" ? weightMonths(load.data) : [];
 
   return (
     <div className="profile">
@@ -72,34 +44,16 @@ export function WeightHistoryScreen() {
           ← Profil
         </Link>
         <h1 className="screen-title">Historia wagi</h1>
-        {load.status === "ready" && load.weights.length > 0 && (
-          <p className="profile-hint">Pomiary: {load.weights.length}</p>
+        {load.status === "ready" && load.data.length > 0 && (
+          <p className="profile-hint">Pomiary: {load.data.length}</p>
         )}
       </header>
 
-      {action.status === "saving" && <p className="status">Zapisywanie…</p>}
-      {action.status === "error" && (
-        <div className="status is-error" role="alert">
-          <span>Nie udało się usunąć. {action.message}</span>
-          <button type="button" className="button" onClick={action.retry}>
-            Spróbuj ponownie
-          </button>
-          <button type="button" className="button" onClick={() => setAction({ status: "idle" })}>
-            Zamknij
-          </button>
-        </div>
-      )}
+      <ActionStatus action={action} errorText="Nie udało się usunąć." onDismiss={dismiss} />
 
       {load.status === "loading" && <p className="screen-empty">Ładowanie…</p>}
 
-      {load.status === "error" && (
-        <div className="status is-error" role="alert">
-          <span>Nie udało się wczytać pomiarów. {load.message}</span>
-          <button type="button" className="button" onClick={() => setReloadCount((n) => n + 1)}>
-            Spróbuj ponownie
-          </button>
-        </div>
-      )}
+      {load.status === "error" && <RetryError text="Nie udało się wczytać pomiarów." message={load.message} onRetry={reload} />}
 
       {load.status === "ready" && months.length === 0 && <p className="screen-empty">Brak pomiarów.</p>}
 

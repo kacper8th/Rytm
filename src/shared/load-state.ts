@@ -66,6 +66,8 @@ export function useAction() {
     };
     void attempt();
   }, []);
+  /** Hides a failed save without retrying it. */
+  const dismiss = useCallback(() => setAction({ status: "idle" }), []);
 
-  return { action, run, busy: action.status === "saving" };
+  return { action, run, dismiss, busy: action.status === "saving" };
 }
