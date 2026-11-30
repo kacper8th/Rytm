@@ -1,8 +1,11 @@
-import { EQUIPMENT, EXERCISE_TYPES, EXERCISES, MUSCLE_GROUPS } from "./exercises.data";
+import { request } from "../../../shared/api";
+import { EQUIPMENT, EXERCISE_TYPES, MUSCLE_GROUPS } from "./exercises.data";
 
 /**
- * Exercises — fixed data kept in exercises.data.ts.
- * See documentation: Modules/Training/Exercises, Decisions/Decision 002 - Data.
+ * Exercises — the exercise base, stored in D1 (/api/training-exercises); muscle groups, equipment and types are
+ * fixed lists in exercises.data.ts. The base is loaded once per app session; after that getExercises / findExercise
+ * read it synchronously. Screens that use it are shown inside ExercisesGate, which loads it first.
+ * See documentation: Modules/Training/Exercises, Modules/Training/Decisions/Decision 006 - Exercises in the database.
  */
 
 export type MuscleGroup = (typeof MUSCLE_GROUPS)[number];
@@ -16,37 +19,28 @@ export type ExerciseTypeId = ExerciseType["id"];
 
 /** Another way of doing the exercise; muscle groups and equipment come from the exercise. */
 export type Variant = {
-  /** Unique within its exercise; saved data will refer to the exercise id + this id. */
+  /** Unique within its exercise; saved data refers to the exercise id + this id. */
   id: string;
   /** Name shown in the interface (Polish). */
   name: string;
 };
 
-/** At least one of the two: what is always needed, and what to choose from. */
-type ExerciseEquipment =
-  | {
-      /** The exercise uses all of them. */
-      equipment: readonly [EquipmentId, ...EquipmentId[]];
-      /** The exercise uses one of them. */
-      equipmentOptions?: readonly [EquipmentId, EquipmentId, ...EquipmentId[]];
-    }
-  | {
-      equipment?: undefined;
-      equipmentOptions: readonly [EquipmentId, EquipmentId, ...EquipmentId[]];
-    };
-
-export type Exercise = ExerciseEquipment & {
-  /** Stable — saved data will refer to an exercise by this id, so never change it. */
+export type Exercise = {
+  /** Stable — saved data refers to an exercise by this id, so it never changes. */
   id: string;
   /** Name shown in the interface (Polish). */
   name: string;
   type: ExerciseTypeId;
-  /** Short reminder of the technique, 1–3 sentences (Polish). */
-  description?: string;
+  /** Short reminder of the technique, 1–3 sentences (Polish); null when none. */
+  description: string | null;
   /** At least one group. */
-  main: readonly [MuscleGroupId, ...MuscleGroupId[]];
-  supporting: readonly MuscleGroupId[];
-  variants?: readonly Variant[];
+  main: MuscleGroupId[];
+  supporting: MuscleGroupId[];
+  /** The exercise uses all of them. */
+  equipment: EquipmentId[];
+  /** The exercise uses one of them; none or at least two. An exercise has at least one of the two equipment lists. */
+  equipmentOptions: EquipmentId[];
+  variants: Variant[];
 };
 
 /** An empty value means "all". */
@@ -56,13 +50,59 @@ export type ExerciseFilters = {
   type: ExerciseTypeId | "";
 };
 
+let exercises: Exercise[] | null = null;
+let byId = new Map<string, Exercise>();
+let loading: Promise<void> | null = null;
+const listeners = new Set<() => void>();
+
+/** Number of loads from the server — ExercisesGate shows the screen anew after a load. */
+let loadCount = 0;
+export const exercisesLoadCount = () => loadCount;
+export function subscribeExercises(listener: () => void): () => void {
+  listeners.add(listener);
+  return () => listeners.delete(listener);
+}
+
+export const areExercisesLoaded = () => exercises !== null;
+
+/** Number of the latest load started, and of the latest one put into the base. */
+let startedLoads = 0;
+let appliedLoad = 0;
+
+/**
+ * Loads the base from the server; `force` loads it again. When loads overlap, a response older than the one already
+ * in the base is ignored.
+ */
+export function loadExercises(force = false): Promise<void> {
+  if (exercises && !force) return Promise.resolve();
+  if (loading && !force) return loading;
+  const number = ++startedLoads;
+  const current: Promise<void> = request("/api/training-exercises")
+    .then((response) => response.json() as Promise<Exercise[]>)
+    .then((loaded) => {
+      if (number < appliedLoad) return;
+      appliedLoad = number;
+      exercises = loaded;
+      byId = new Map(loaded.map((exercise) => [exercise.id, exercise]));
+      loadCount++;
+      listeners.forEach((listener) => listener());
+    })
+    .finally(() => {
+      if (loading === current) loading = null;
+    });
+  loading = current;
+  return current;
+}
+
+/** The loaded base, in the order of the server. Only used inside ExercisesGate, so it is always loaded there. */
 export function getExercises(): readonly Exercise[] {
-  return EXERCISES;
+  if (!exercises) throw new Error("Exercises not loaded — the screen must be inside ExercisesGate.");
+  return exercises;
 }
 
 /** undefined = no exercise with this id (e.g. a saved set refers to an exercise removed from the base). */
 export function findExercise(id: string): Exercise | undefined {
-  return EXERCISES.find((exercise) => exercise.id === id);
+  return byId.get(id);
 }
 
 /** Name of the equipment, or null for an unknown id. */
@@ -86,9 +126,7 @@ export function getExerciseTypes(): readonly ExerciseType[] {
 export function exerciseMatches(exercise: Exercise, filters: ExerciseFilters): boolean {
   const { muscleGroup, equipment, type } = filters;
   if (muscleGroup && ![...exercise.main, ...exercise.supporting].includes(muscleGroup)) return false;
-  if (equipment && ![...(exercise.equipment ?? []), ...(exercise.equipmentOptions ?? [])].includes(equipment)) {
-    return false;
-  }
+  if (equipment && ![...exercise.equipment, ...exercise.equipmentOptions].includes(equipment)) return false;
   if (type && exercise.type !== type) return false;
   return true;
 }

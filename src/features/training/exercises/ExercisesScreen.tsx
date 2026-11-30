@@ -118,7 +118,7 @@ export function ExercisesScreen() {
               <ExerciseLine label="Pomocnicze" value={groupsOf(exercise.supporting)} />
             )}
             <ExerciseLine label="Sprzęt" value={equipmentOf(exercise)} />
-            {exercise.variants && (
+            {exercise.variants.length > 0 && (
               <ExerciseLine label="Warianty" value={exercise.variants.map((v) => v.name).join(", ")} />
             )}
           </li>

@@ -357,7 +357,7 @@ function ExerciseRow({ row, position, isFirst, isLast, onChange, onMove, onRemov
           />
         </label>
 
-        {exercise?.variants && (
+        {exercise && exercise.variants.length > 0 && (
           <label className="field">
             <span>Wariant</span>
             <select value={row.variantId} onChange={(e) => onChange({ variantId: e.target.value })}>
@@ -371,7 +371,7 @@ function ExerciseRow({ row, position, isFirst, isLast, onChange, onMove, onRemov
           </label>
         )}
 
-        {exercise?.equipmentOptions && (
+        {exercise && exercise.equipmentOptions.length > 0 && (
           <label className="field">
             <span>Sprzęt</span>
             <select value={row.equipmentId} onChange={(e) => onChange({ equipmentId: e.target.value })}>
