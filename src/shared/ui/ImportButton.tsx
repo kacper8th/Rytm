@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useRef, useState, type ReactNode } from "react";
 import "./ImportButton.css";
 
 /** "add" adds and updates; "replace" also deletes what is not in the file. */
@@ -50,18 +50,16 @@ type State =
 const MAX_LINES = 20;
 
 /**
- * "Importuj CSV" button for a screen header. The chosen file is checked first; the result offers "Dopisz" (add and
- * update) and "Zastąp" (also delete what is not in the file — asked to confirm, as it cannot be undone).
- * Nothing is saved before one of them.
+ * CSV import of a screen: `button` ("Importuj CSV") goes into the screen header, `panel` (the message after a save,
+ * the check result) right after the header, so the panel does not push the header's other buttons below it.
+ * The chosen file is checked first; the result offers "Dopisz" (add and update) and "Zastąp" (also delete what is
+ * not in the file — asked to confirm, as it cannot be undone). Nothing is saved before one of them.
+ * @param id keeps the message after a save apart from other screens' imports, e.g. "products"
  */
-export function ImportButton({
-  id,
-  check,
-}: {
-  /** Keeps the message after a save apart from other screens' imports, e.g. "products". */
-  id: string;
-  check: (text: string) => ImportCheck | Promise<ImportCheck>;
-}) {
+export function useImport(
+  id: string,
+  check: (text: string) => ImportCheck | Promise<ImportCheck>,
+): { button: ReactNode; panel: ReactNode } {
   const input = useRef<HTMLInputElement>(null);
   const [state, setState] = useState<State>({ status: "idle" });
   const [notice, setNotice] = useState(() => notices.get(id) ?? null);
@@ -109,7 +107,7 @@ export function ImportButton({
 
   const close = () => setState({ status: "idle" });
 
-  return (
+  const button = (
     <>
       <button type="button" className="button import-button" onClick={() => input.current?.click()}>
         Importuj CSV
@@ -125,6 +123,11 @@ export function ImportButton({
           if (file) void read(file);
         }}
       />
+    </>
+  );
+
+  const panel = (
+    <>
       {notice && state.status === "idle" && (
         <p className="import-notice" role="status">
           <span>{notice}</span>
@@ -143,6 +146,8 @@ export function ImportButton({
       )}
     </>
   );
+
+  return { button, panel };
 }
 
 function ImportPanel({

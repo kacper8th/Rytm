@@ -21,7 +21,7 @@ import { downloadFile } from "../../../shared/csv";
 import { toIsoDate } from "../../../shared/dates";
 import { slugify } from "../../../shared/text";
 import { ExportButton } from "../../../shared/ui/ExportButton";
-import { ImportButton } from "../../../shared/ui/ImportButton";
+import { useImport } from "../../../shared/ui/ImportButton";
 import { NameForm } from "../../../shared/ui/NameForm";
 import { checkMealPlansFile } from "./meal-plans-import";
 import { DietRow } from "../DietRow";
@@ -35,6 +35,7 @@ type Saving = { status: "idle" } | { status: "saving" } | { status: "error"; mes
 type NewDraft = { key: number; name: string; items: readonly MealPlanItem[] };
 
 export function MealPlansScreen() {
+  const csvImport = useImport("meal-plans", checkMealPlansFile);
   const variants = getMealPlanVariants();
   const [variantId, setVariantId] = useState(rememberedVariantId() ?? variants[0]?.id ?? "");
   const [openId, setOpenId] = useState<string | null>(null);
@@ -56,8 +57,9 @@ export function MealPlansScreen() {
     return (
       <div className="meal-plans page-wide">
         <PlansHeader count={0}>
-          <ImportButton id="meal-plans" check={checkMealPlansFile} />
+          {csvImport.button}
         </PlansHeader>
+        {csvImport.panel}
         <p className="screen-empty">Brak jadłospisów.</p>
       </div>
     );
@@ -179,8 +181,9 @@ export function MealPlansScreen() {
             downloadFile(`jadlospisy-${slugify(variant.name)}-${toIsoDate(new Date())}.csv`, exportMealPlanVariant(variant))
           }
         />
-        <ImportButton id="meal-plans" check={checkMealPlansFile} />
+        {csvImport.button}
       </PlansHeader>
+      {csvImport.panel}
 
       <div className="diet-sort">
         <label className="diet-sort-label" htmlFor="meal-plans-variant">

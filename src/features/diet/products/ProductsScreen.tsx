@@ -14,7 +14,7 @@ import { exportProducts } from "./products-export";
 import { downloadFile } from "../../../shared/csv";
 import { toIsoDate } from "../../../shared/dates";
 import { ExportButton } from "../../../shared/ui/ExportButton";
-import { ImportButton } from "../../../shared/ui/ImportButton";
+import { useImport } from "../../../shared/ui/ImportButton";
 import { checkProductsFile } from "./products-import";
 import { collapseOnClick } from "../../../shared/ui/collapseOnClick";
 import { DietRow } from "../DietRow";
@@ -69,6 +69,7 @@ function productSubtitle(product: Product): string {
 }
 
 export function ProductsScreen() {
+  const csvImport = useImport("products", checkProductsFile);
   const [sort, setSort] = useState<Sort>({ key: "name", descending: false });
   const location = useLocation();
   // a product just added on the New product screen opens on return
@@ -210,11 +211,12 @@ export function ProductsScreen() {
           100 g
         </p>
         <ExportButton onExport={() => downloadFile(`produkty-${toIsoDate(new Date())}.csv`, exportProducts())} />
-        <ImportButton id="products" check={checkProductsFile} />
+        {csvImport.button}
         <Link to="/diet/products/new" className="button is-primary">
           Nowy produkt
         </Link>
       </header>
+      {csvImport.panel}
 
       <input
         type="search"

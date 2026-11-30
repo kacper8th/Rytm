@@ -3,7 +3,7 @@ import { Link, useLocation } from "react-router";
 import { downloadFile } from "../../../shared/csv";
 import { toIsoDate } from "../../../shared/dates";
 import { ExportButton } from "../../../shared/ui/ExportButton";
-import { ImportButton } from "../../../shared/ui/ImportButton";
+import { useImport } from "../../../shared/ui/ImportButton";
 import { ExerciseForm } from "./ExerciseForm";
 import { exportExercises } from "./exercises-export";
 import { checkExercisesFile } from "./exercises-import";
@@ -37,6 +37,7 @@ function ExerciseLine({ label, value }: { label: string; value: string }) {
 type Deleting = { status: "idle" } | { status: "saving"; id: string } | { status: "error"; id: string; message: string };
 
 export function ExercisesScreen() {
+  const csvImport = useImport("exercises", checkExercisesFile);
   const [filters, setFilters] = useState<ExerciseFilters>({ muscleGroup: "", equipment: "", type: "" });
   const location = useLocation();
   // an exercise just added on the New exercise screen is shown on return
@@ -120,11 +121,12 @@ export function ExercisesScreen() {
         </Link>
         <h1 className="screen-title">Ćwiczenia</h1>
         <ExportButton onExport={() => downloadFile(`cwiczenia-${toIsoDate(new Date())}.csv`, exportExercises())} />
-        <ImportButton id="exercises" check={checkExercisesFile} />
+        {csvImport.button}
         <Link to="/training/exercises/new" className="button is-primary exercises-new">
           + Nowe ćwiczenie
         </Link>
       </header>
+      {csvImport.panel}
 
       <div className="exercises-filters">
         <select

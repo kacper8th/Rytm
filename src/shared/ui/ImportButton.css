@@ -1,5 +1,4 @@
-/* the look comes from the shared .button (controls.css); only the place in the header is here */
-.import-button {
+/* the look comes from the shared .button (controls.css); only the place in the header is here */.import-button {
   margin-top: var(--space-2);
   margin-left: var(--space-2);
 }
@@ -9,8 +8,9 @@
   border-color: var(--color-accent);
 }
 
+/* panel and message stand right after the screen header: its margin-bottom is the gap above them */
 .import-panel {
-  margin-top: var(--space-3);
+  margin: 0 0 var(--space-4);
   padding: var(--space-3);
   background: var(--color-surface);
   border: 1px solid var(--color-border);
@@ -79,7 +79,7 @@
   max-width: 100%;
   align-items: center;
   gap: var(--space-2);
-  margin: var(--space-2) 0 0;
+  margin: 0 0 var(--space-4);
   padding: var(--space-1) var(--space-1) var(--space-1) var(--space-3);
   background: var(--color-surface);
   border: 1px solid var(--color-success);

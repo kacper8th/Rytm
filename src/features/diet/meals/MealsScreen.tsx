@@ -18,7 +18,7 @@ import { exportMeals } from "./meals-export";
 import { downloadFile } from "../../../shared/csv";
 import { toIsoDate } from "../../../shared/dates";
 import { ExportButton } from "../../../shared/ui/ExportButton";
-import { ImportButton } from "../../../shared/ui/ImportButton";
+import { useImport } from "../../../shared/ui/ImportButton";
 import { checkMealsFile } from "./meals-import";
 import { DietRow } from "../DietRow";
 import "./MealsScreen.css";
@@ -41,6 +41,7 @@ const SORT_OPTIONS: { key: SortKey; label: string }[] = [
 ];
 
 export function MealsScreen() {
+  const csvImport = useImport("meals", checkMealsFile);
   const [sort, setSort] = useState<Sort>({ key: "name", descending: false });
   const location = useLocation();
   // a meal just added on the New meal screen opens on return
@@ -156,11 +157,12 @@ export function MealsScreen() {
           {query ? `${meals.length} z ${allMeals.length}` : allMeals.length} dań
         </p>
         <ExportButton onExport={() => downloadFile(`posilki-${toIsoDate(new Date())}.csv`, exportMeals())} />
-        <ImportButton id="meals" check={checkMealsFile} />
+        {csvImport.button}
         <Link to="/diet/meals/new" className="button is-primary">
           Nowe danie
         </Link>
       </header>
+      {csvImport.panel}
 
       <input
         type="search"
